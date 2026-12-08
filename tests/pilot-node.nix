@@ -186,9 +186,12 @@ in {
       pilot.wait_until_succeeds("test -e /var/lib/moss-node/.restarted-after-join", timeout=600)
       pilot.wait_until_succeeds("test $(journalctl -u moss-node --no-pager | grep -c 'Daemon ready.') -ge 2", timeout=300)
       assert pilot.succeed("systemctl show moss-node-join -p Result --value").strip() == "success"
+      # The restarted daemon re-enables the group a moment after it reports
+      # ready; on a loaded runner a single read can still see DISABLED
+      # (CI run 48116299987). Wait for the state, like the waits above.
+      pilot.wait_until_succeeds("${wdockerCmd "list-groups pilot"} | grep -q ENABLED", timeout=300)
       groups = pilot.succeed("${wdockerCmd "list-groups pilot"}")
       pilot.log(groups)
-      assert "ENABLED" in groups, groups
       pilot.succeed("${wdockerCmd "list-apps pilot"} | grep -q \"installed_app_id: 'group#\"")
 
       # It runs the fork binary, on the hub's bootstrap and relay.
