@@ -110,6 +110,7 @@
     };
     smokeTest = import ../tests/edgenode-smoke-vm.nix args;
     metricsTest = import ../tests/conductor-metrics-vm.nix args;
+    restartTest = import ../tests/conductor-restart-vm.nix args;
     happTest = import ../tests/happ-installer-vm.nix args;
     # ---- Holoport install (ADR-017) --------------------------------------
     #
@@ -222,6 +223,7 @@
         adminCall
         smokeTest
         metricsTest
+        restartTest
         happTest
         onX86
         holoportInstall
