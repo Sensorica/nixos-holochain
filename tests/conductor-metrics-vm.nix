@@ -5,18 +5,21 @@
 # module's own timer against a real conductor of each line rather than
 # asserting that the prefix is right.
 {
+  adminCall,
   edgenodeNode,
+  hcOnPath,
   pkgs,
   roomToWork,
   ...
 }: {
   name,
+  line ? "0.7",
   nodeExtra ? {},
 }:
 pkgs.testers.nixosTest {
   inherit name;
   nodes.machine = {
-    imports = [edgenodeNode roomToWork nodeExtra];
+    imports = [edgenodeNode hcOnPath roomToWork nodeExtra];
     services.holochain-edgenode = {
       enable = true;
       metricsExporter.enable = true;
@@ -24,6 +27,8 @@ pkgs.testers.nixosTest {
     };
   };
   testScript = ''
+    import json
+
     machine.wait_for_unit("holochain-conductor.service")
     machine.wait_for_unit("prometheus-node-exporter.service")
     machine.wait_for_unit("holochain-conductor-metrics.timer")
@@ -63,5 +68,20 @@ pkgs.testers.nixosTest {
     # list-apps answered on this line too, with no app installed; an
     # unanswered call would leave the line out rather than write 0.
     assert 'holochain_conductor_apps{conductor="Holochain",status="enabled"} 0' in series, series
+
+    # The exporter parses the conductor's own reply, so assert the reply
+    # shape it reads, straight from this line's admin API: the transport
+    # stats under transport_stats, the blocked-message counts beside them.
+    # A change in either shape would turn the gauges above into silent
+    # zeros, which the up series alone cannot show.
+    raw = machine.succeed("${adminCall.${line}} dump-network-stats")
+    machine.log("dump-network-stats reply:\n" + raw)
+    reply = json.loads(raw)
+    assert set(reply) >= {"transport_stats", "blocked_message_counts"}, f"unexpected top-level keys: {sorted(reply)}"
+    transport = reply["transport_stats"]
+    assert isinstance(transport["backend"], str) and transport["backend"], f"no backend: {transport}"
+    assert isinstance(transport["peer_urls"], list), f"peer_urls is not a list: {transport}"
+    assert isinstance(transport["connections"], list), f"connections is not a list: {transport}"
+    assert isinstance(reply["blocked_message_counts"], dict), f"blocked_message_counts is not a map: {reply}"
   '';
 }

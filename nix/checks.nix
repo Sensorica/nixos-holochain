@@ -9,7 +9,7 @@
     shared,
     ...
   }: let
-    inherit (shared) bootstrapTest dinoAdventureHapp edgenodeNode fixtureTextfiles happTest holochainRulesFile jqLib kandoHapp metricsChecks metricsTest monitor on06 onX86 servicesTest smokeTest;
+    inherit (shared) bootstrapTest dinoAdventureHapp edgenodeNode fixtureTextfiles happTest holochainRulesFile jqLib kandoHapp metricsChecks metricsTest monitor on06 onX86 restartTest servicesTest smokeTest;
     args = shared;
   in {
     checks = {
@@ -105,8 +105,18 @@
       # is the 0.6 half of "both lines produce it".
       vmTestConductorMetrics-0_6 = metricsTest {
         name = "holochain-conductor-metrics-0_6";
+        line = "0.6";
         nodeExtra = on06;
       };
+      # The 0.7 line's own run, and the exporter's reading of the 0.7
+      # dump-network-stats reply.
+      vmTestConductorMetrics-0_7 = metricsTest {
+        name = "holochain-conductor-metrics-0_7";
+        line = "0.7";
+      };
+      # The conductor's lair keystore opens again after a stop, a restart
+      # and a kill (lightningrodlabs/moss#236).
+      vmTestConductorRestart = restartTest {name = "holochain-conductor-restart";};
       # Two 0.6 edgenodes find each other through a holochain-bootstrap
       # server with no internet, over its plain-HTTP relay.
       vmTestBootstrap = bootstrapTest {name = "holochain-bootstrap";};
