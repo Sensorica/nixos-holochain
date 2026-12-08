@@ -38,6 +38,11 @@ in {
         {
           services.holochain-edgenode.enable = true;
 
+          systemd.tmpfiles.rules = [
+            "d /var/lib/secrets 0700 root root - -"
+            "f /var/lib/secrets/grafana-admin-password 0400 root root - observability-vm"
+          ];
+
           virtualisation.vmVariant.virtualisation = {
             memorySize = 4096;
             cores = 2;
@@ -51,7 +56,7 @@ in {
     # before deploying a fleet:
     #   nixos-rebuild build-vm --flake .#observability-vm
     #   ./result/bin/run-observability-vm-vm
-    # then http://localhost:13000 (admin / workshop2026). Grafana and
+    # then http://localhost:13000 (admin / observability-vm). Grafana and
     # Prometheus are forwarded to the host so a real browser can reach
     # them; nothing else is.
     nixosConfigurations.observability-vm = nixpkgs.lib.nixosSystem {
@@ -75,6 +80,9 @@ in {
           services.holochain-grafana = {
             enable = true;
             scrapeTargets = ["127.0.0.1:9100"];
+            # A throwaway VM's password, written at boot; a real host
+            # creates this file itself and never commits the password.
+            adminPasswordFile = "/var/lib/secrets/grafana-admin-password";
             # Without this the forwarded ports connect and then hang: the
             # NixOS firewall drops them inside the guest.
             openFirewall = true;

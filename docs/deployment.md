@@ -294,7 +294,7 @@ nix build .#nixosConfigurations.observability-vm.config.system.build.vm
 ./result/bin/run-observability-vm-vm
 ```
 
-Then open <http://localhost:13000> (admin / workshop2026). Grafana's home page is **What is this machine running?**, opened on the machine Grafana runs on; Prometheus itself is on <http://localhost:19090>. Give it a couple of minutes: the conductor needs a minute or more to come up, the metrics timer fires every 10 seconds in this VM, and the panels need a few points before they draw a line.
+Then open <http://localhost:13000> (admin / observability-vm, the password the VM writes at boot). Grafana's home page is **What is this machine running?**, opened on the machine Grafana runs on; Prometheus itself is on <http://localhost:19090>. Give it a couple of minutes: the conductor needs a minute or more to come up, the metrics timer fires every 10 seconds in this VM, and the panels need a few points before they draw a line.
 
 Five dashboards ship, all tagged `holochain`, each titled with the one question its reader asks, and each linking to the others:
 

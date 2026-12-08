@@ -23,6 +23,7 @@ Nothing has been released yet. This section records what `main` holds after the 
 - `services.holochain-windtunnel` is rewritten, and its options `conductorAdminPort` and `metricsPort` are removed. The old module was a placeholder that only raised a warning, so no behaviour is lost, but a configuration that sets either option no longer evaluates. (#17)
 - `services.holochain-edgenode.openFirewall` no longer opens the admin port, and `allowedOrigins` now governs the app interface only. The admin interface takes its origins from the new `adminAllowedOrigins`, default `holochain_websocket`. A configuration that reached the admin API from another machine or from a browser has to open that path explicitly. (#21)
 - `services.holochain-edgenode.dataDir` must be under `/var/lib/`; an assertion rejects any other path. (#21)
+- `services.holochain-grafana.adminPassword` is removed, and with it the default password `workshop2026`. `adminPasswordFile` is required whenever the module is enabled, and an assertion says so when it is missing. A host that relied on the default creates `/var/lib/secrets/grafana-admin-password` (root, mode 0400) and sets `adminPasswordFile` to it. (#87)
 
 ### Added
 

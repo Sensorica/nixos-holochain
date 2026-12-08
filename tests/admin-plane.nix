@@ -15,6 +15,7 @@
         nixos-holochain.nixosModules.holochain-grafana
       ];
       services.holochain-grafana.enable = true;
+      services.holochain-grafana.adminPasswordFile = "/var/lib/secrets/grafana-admin-password";
       # recursiveUpdate, not `//`: a shallow merge of `grafana.cookieSecure`
       # would drop `grafana.domain`, and with it the setting under test.
       services.admin-plane =
