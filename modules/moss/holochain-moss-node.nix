@@ -89,9 +89,29 @@
       sleep 10
     done
 
+    # join-group installs the group app and then enables it; on a slow machine
+    # the enable step can fail after the install, leaving the group DISABLED
+    # (#120), and no restart enables it again. So until the join's restart is
+    # recorded, every group still DISABLED is enabled here. After that a
+    # disabled group is the operator's choice and is left alone.
+    enableJoined() {
+      [ -e ${stateDir}/.restarted-after-join ] && return 0
+      "$wdocker" list-groups ${lib.escapeShellArg cfg.name} 2>/dev/null |
+        grep -oE '^uhC0k[A-Za-z0-9_-]+[[:space:]]+DISABLED' | cut -d' ' -f1 |
+        while read -r hash; do
+          if "$wdocker" enable-group ${lib.escapeShellArg cfg.name} "$hash" >/dev/null 2>&1; then
+            echo "moss-node-join: enabled group $hash, which the join had left disabled"
+          else
+            echo "moss-node-join: could not enable group $hash; retrying on the next start" >&2
+            return 1
+          fi
+        done
+    }
+
     # Asks for the restart unless the restart unit has already recorded one.
     needRestart() {
       if [ ! -e ${stateDir}/.restarted-after-join ]; then
+        enableJoined || exit 1
         echo "moss-node-join: restarting the node so Moss sees the group online"
         touch ${stateDir}/.restart-after-join
       fi
