@@ -1934,44 +1934,14 @@ true
 
 
 
-## services\.holochain-grafana\.adminPassword
-
-
-
-Grafana administrator password\. The default is the workshop’s shared
-password, kept as a default so a fleet works out of the box on a lab
-network\.
-
-It ends up world-readable in the Nix store, so it is a lab convenience
-and not a secret, and nixpkgs warns about it on every evaluation\. On
-anything reachable from outside the lab use ` adminPasswordFile `, which
-takes precedence over this option\.
-
-
-
-*Type:*
-string
-
-
-
-*Default:*
-
-```nix
-"workshop2026"
-```
-
-*Declared by:*
- - [modules/fleet/holochain-grafana\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/fleet/holochain-grafana.nix)
-
-
-
 ## services\.holochain-grafana\.adminPasswordFile
 
 
 
 Path on the target machine to a file holding the Grafana administrator
-password\. When set it takes precedence over ` adminPassword `, and the
-password never enters the Nix store: systemd hands the file to Grafana
+password\. Required whenever the module is enabled: there is no
+default password, and no option takes one in clear\. The password
+never enters the Nix store: systemd hands the file to Grafana
 as a credential (` LoadCredential `), and Grafana reads it through a
 ` $__file{...} ` reference\.
 
@@ -3070,6 +3040,8 @@ null
 
 ## services\.holochain-services\.units
 
+
+
 The systemd units this node runs that the Holochain dashboards watch,
 each with the name a person reads for it; a value is that name, or
 ` { name; conductor; version; holochainVersion; } `, where ` version ` is
@@ -3133,8 +3105,6 @@ attribute set of ((submodule) or string convertible to it)
 
 
 ## services\.holochain-services\.units\.\<name>\.conductor
-
-
 
 For a unit that runs a Holochain conductor, the ` conductor ` label
 its readings carry (` services.holochain-edgenode.conductorMetrics.name `

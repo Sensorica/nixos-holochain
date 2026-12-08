@@ -44,6 +44,8 @@
               networking.hostName = "monitor";
               system.stateVersion = "26.05";
               services.holochain-grafana.enable = true;
+              # Evaluated, never booted: the file is not read.
+              services.holochain-grafana.adminPasswordFile = "/var/lib/secrets/grafana-admin-password";
             }
           ]
           ++ extra;

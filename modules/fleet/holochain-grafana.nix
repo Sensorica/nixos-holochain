@@ -253,7 +253,16 @@
   edgenodeExports = (config.services.holochain-edgenode.enable or false) && (config.services.holochain-edgenode.metricsExporter.enable or false);
 in {
   # The services this node runs, by name, for the dashboards.
-  imports = [../holochain/holochain-services.nix];
+  imports = [
+    ../holochain/holochain-services.nix
+    # A password option kept the password in the world-readable store and
+    # defaulted to the workshop's shared one (#87).
+    (lib.mkRemovedOptionModule ["services" "holochain-grafana" "adminPassword"] ''
+      Grafana's administrator password is read from a file only: set
+      services.holochain-grafana.adminPasswordFile to a root-owned file
+      outside the Nix store.
+    '')
+  ];
 
   options.services.holochain-grafana = {
     enable = lib.mkEnableOption "Prometheus + Grafana observability for Holochain fleet";
@@ -391,21 +400,6 @@ in {
       description = "Grafana administrator account.";
     };
 
-    adminPassword = lib.mkOption {
-      type = lib.types.str;
-      default = "workshop2026";
-      description = ''
-        Grafana administrator password. The default is the workshop's shared
-        password, kept as a default so a fleet works out of the box on a lab
-        network.
-
-        It ends up world-readable in the Nix store, so it is a lab convenience
-        and not a secret, and nixpkgs warns about it on every evaluation. On
-        anything reachable from outside the lab use `adminPasswordFile`, which
-        takes precedence over this option.
-      '';
-    };
-
     adminPasswordFile = lib.mkOption {
       # Not a store path: a path literal in a flake would copy the password
       # into the world-readable store, the one thing this option exists to avoid.
@@ -417,8 +411,9 @@ in {
       example = "/var/lib/secrets/grafana-admin-password";
       description = ''
         Path on the target machine to a file holding the Grafana administrator
-        password. When set it takes precedence over `adminPassword`, and the
-        password never enters the Nix store: systemd hands the file to Grafana
+        password. Required whenever the module is enabled: there is no
+        default password, and no option takes one in clear. The password
+        never enters the Nix store: systemd hands the file to Grafana
         as a credential (`LoadCredential`), and Grafana reads it through a
         `$__file{...}` reference.
 
@@ -617,10 +612,7 @@ in {
           # the path by the running service, so nothing but the path reaches
           # the Nix store. nixpkgs recognises this form and drops its
           # plaintext-password warning.
-          admin_password =
-            if cfg.adminPasswordFile != null
-            then credential "admin_password"
-            else cfg.adminPassword;
+          admin_password = credential "admin_password";
 
           # Same file provider: only the path reaches the store.
           secret_key = secretKeyPath;
@@ -729,6 +721,12 @@ in {
       addressNamed;
 
     assertions = [
+      {
+        assertion = cfg.adminPasswordFile != null;
+        message = ''
+          services.holochain-grafana.adminPasswordFile must be set: Grafana has no default administrator password. Point it at a root-owned file outside the Nix store, for example /var/lib/secrets/grafana-admin-password; the option's description gives the commands to create it.
+        '';
+      }
       {
         assertion = sharedNodeNames == [];
         message = ''
