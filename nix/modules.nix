@@ -4,8 +4,8 @@
   ...
 }: {
   flake = {
-    # Reusable modules for downstream consumers.
-    # The Sensorica fleet that exercises them lives in examples/sensorica-fleet.
+    # Reusable modules for downstream consumers; examples/community-node
+    # is a fleet of two that uses them.
     nixosModules = let
       # The bootstrap server's package comes from this flake rather than
       # from the consumer's `inputs`, which need not carry a holonix 0.6
@@ -40,12 +40,6 @@
       # the fleet's Headscale (AD6). Not part of `default`: a fleet turns it
       # on where it wants remote access, and names its server once.
       remote-access = ../modules/fleet/remote-access.nix;
-
-      # The Sensorica workshop event profile (#33): package, hApps and
-      # network seed for the workshop, layered on top of
-      # `holochain-edgenode`. Not part of `default` on purpose; see the
-      # comment at the top of the module.
-      sensorica-event-node = ../modules/sensorica-event-node.nix;
 
       # A Moss always-online node as a service, with its readings and page
       # (#28). Not part of `default`: it runs a second conductor. The

@@ -108,7 +108,7 @@ pkgs.runCommand "dht-metrics-jq" {
   # A Moss names file: the group's name, one chat's name, a part
   # table per kind. The unnamed chat keeps its number.
   cat > moss-names.json <<'EOF'
-  {"apps":{"group#4zHNh4L9G9Lr7b6l/lmOORVbiNB2CaUzjKoqLgUR7UE=#null":{"name":"Sensorica"},
+  {"apps":{"group#4zHNh4L9G9Lr7b6l/lmOORVbiNB2CaUzjKoqLgUR7UE=#null":{"name":"Commons"},
            "applet#uhc$e$krun4ink$1nl$paibamp$j$j3r$t$egt$57b$rc$ue$c$2j$bd$1a$k$hbh$g$p$zu$l$":{"name":"General chat"}},
    "kinds":{"Vines":{"rVines":"Messages","rFiles":"Files"},
             "Group":{"group":"Members and tools","foyer":"Foyer","assets":"Shared assets"}}}
@@ -117,7 +117,7 @@ pkgs.runCommand "dht-metrics-jq" {
   cat named.prom
   promtool check metrics < named.prom
   keys_match named.prom
-  grep -qxF "holochain_dht_info{$group,app_name=\"Sensorica\",app_kind=\"Group\",part_name=\"Members and tools\",network_label=\"Sensorica: Members and tools\"} 1" named.prom
+  grep -qxF "holochain_dht_info{$group,app_name=\"Commons\",app_kind=\"Group\",part_name=\"Members and tools\",network_label=\"Commons: Members and tools\"} 1" named.prom
   grep -qxF 'holochain_dht_info{conductor="Moss",app_id="applet#uhc$e$krun4ink$1nl$paibamp$j$j3r$t$egt$57b$rc$ue$c$2j$bd$1a$k$hbh$g$p$zu$l$",role="rVines",dna="uhC0kjGGg7aTaaHUDdSQgoqNAGekaa9rYCe0DjK6RwDr5KaaRaZeD",app_name="General chat",app_kind="Vines",part_name="Messages",network_label="General chat: Messages"} 1' named.prom
   grep -qF 'app_name="Vines 1",app_kind="Vines",part_name="Messages",network_label="Vines 1: Messages"} 1' named.prom
   # Names never touch the data series.
@@ -139,7 +139,7 @@ pkgs.runCommand "dht-metrics-jq" {
   cat moss-down.prom
   promtool check metrics < moss-down.prom
   names_unique moss-down.prom
-  grep -qxF "holochain_app_info{conductor=\"Moss\",app_id=\"$G\",app_name=\"Sensorica\",app_kind=\"Group\",status=\"expected\"} 1" moss-down.prom
+  grep -qxF "holochain_app_info{conductor=\"Moss\",app_id=\"$G\",app_name=\"Commons\",app_kind=\"Group\",status=\"expected\"} 1" moss-down.prom
   grep -qxF "holochain_app_info{conductor=\"Moss\",app_id=\"$A1\",app_name=\"General chat\",app_kind=\"Vines\",status=\"expected\"} 1" moss-down.prom
   grep -qxF "holochain_app_info{conductor=\"Moss\",app_id=\"$A2\",app_name=\"Tool\",app_kind=\"Tool\",status=\"expected\"} 1" moss-down.prom
   jq '.expected = [.apps | keys[]] + ["applet#uhc$x", "applet#uhc$y"] | del(.apps[].name)' moss-seen.json > moss-bare-seen.json

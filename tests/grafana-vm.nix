@@ -469,7 +469,7 @@ pkgs.testers.nixosTest {
     # The Moss node's shape: the connected chat and the group in step,
     # the chat nobody else opened alone and grey, not red.
     wait_values('max by (network_label) (holochain:dht_state:named{conductor="Moss"})', "q-moss-states", {
-        "Sensorica: Members and tools": "5", "Sensorica: Foyer": "5", "Sensorica: Shared assets": "5",
+        "Commons: Members and tools": "5", "Commons: Foyer": "5", "Commons: Shared assets": "5",
         "General chat: Messages": "5", "General chat: Files": "5",
         "Vines 1: Messages": "3", "Vines 1: Files": "3",
     }, "network_label")

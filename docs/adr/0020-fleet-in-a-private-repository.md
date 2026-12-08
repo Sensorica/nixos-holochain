@@ -38,4 +38,4 @@ This decision supersedes [ADR-005](0005-fleet-becomes-an-example.md), which kept
 
 ## Later record
 
-- The private repository was created on 2026-11-15 ([#84](https://github.com/Sensorica/nixos-holochain/issues/84)); the move is [#85](https://github.com/Sensorica/nixos-holochain/issues/85).
+- The private repository was created on 2026-11-15 ([#84](https://github.com/Sensorica/nixos-holochain/issues/84)); the move is [#85](https://github.com/Sensorica/nixos-holochain/issues/85), which also replaced the fleet under `examples/` with the neutral `examples/community-node`, and removed the event profile from the flake's module exports.

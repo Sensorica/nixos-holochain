@@ -122,7 +122,7 @@ in {
       baseDomain = lib.mkOption {
         type = lib.types.str;
         default = "tailnet.internal";
-        example = "sensorica.internal";
+        example = "lab.internal";
         description = ''
           MagicDNS suffix: inside the tailnet machines answer as
           `<hostname>.<baseDomain>`. Headscale refuses to start when the

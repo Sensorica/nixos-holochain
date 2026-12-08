@@ -1,6 +1,6 @@
 # Moss always-online node
 
-A Moss group stays reachable when at least one member is online. `wdocker` is Moss's headless node: a Holochain conductor plus a daemon that joins a group, answers Moss's presence pings and installs the group's tagged tools. This page runs it two ways: as a NixOS service (#28), which is how the Sensorica Holoports run it, and by hand on any x86_64 Linux machine with Nix.
+A Moss group stays reachable when at least one member is online. `wdocker` is Moss's headless node: a Holochain conductor plus a daemon that joins a group, answers Moss's presence pings and installs the group's tagged tools. This page runs it two ways: as a NixOS service (#28), which is how the pilot's Holoports run it, and by hand on any x86_64 Linux machine with Nix.
 
 ## As a NixOS service
 
@@ -9,10 +9,10 @@ A Moss group stays reachable when at least one member is online. `wdocker` is Mo
 ```nix
 services.holochain-moss-node = {
   enable = true;
-  name = "sensorica";
+  name = "commons";
   passwordFile = "/var/lib/secrets/moss-node-password";
-  group = "Sensorica";
-  dashboard.title = "Is the Sensorica group always online?";
+  group = "Commons";
+  dashboard.title = "Is the Commons group always online?";
 };
 ```
 

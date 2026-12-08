@@ -46,16 +46,14 @@ jobs:
           test "$holonix_ref" = main-0.7
           test "$nixpkgs_ref" = nixos-26.05
 
-      - name: Example fleet against this checkout
-        working-directory: examples/sensorica-fleet
+      - name: Example against this checkout
+        working-directory: examples/community-node
         run: |
-          for host in sensorica-holoport-01 sensorica-holoport-02 sensorica-holoport-03 sensorica-holoport-04 sensorica-holoport-05 workshop-iso; do
+          for host in node-01 node-02; do
             echo "Evaluating $host..."
             nix eval --override-input nixos-holochain "$GITHUB_WORKSPACE" \
               ".#nixosConfigurations.$host.config.system.build.toplevel.drvPath"
           done
-          nix eval --json --override-input nixos-holochain "$GITHUB_WORKSPACE" \
-            .#colmena --apply 'h: builtins.attrNames (removeAttrs h ["meta"])'
 
       # The templates are the adoption path, so they are checked the way a
       # stranger uses them: initialised into an empty directory and evaluated
@@ -121,8 +119,8 @@ jobs:
       - name: nix flake check (root)
         run: nix flake check --no-build --all-systems --show-trace
 
-      - name: nix flake check (example fleet against this checkout)
-        working-directory: examples/sensorica-fleet
+      - name: nix flake check (example against this checkout)
+        working-directory: examples/community-node
         run: nix flake check --no-build --show-trace --override-input nixos-holochain "$GITHUB_WORKSPACE"
 
       # The flake's own nixConfig points at holochain-ci.cachix.org and this

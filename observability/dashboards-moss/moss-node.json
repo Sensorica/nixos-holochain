@@ -1,11 +1,10 @@
 {
   "uid": "moss-node",
-  "title": "Sensorica group on the homelab",
-  "description": "Is the Sensorica group served by this Moss node? Whether the always-online node is up, reaches the group and each of its tools, holds what the others hold, and whether any tool has been left with nobody.",
+  "title": "Is the Moss group always online?",
+  "description": "Is the Moss group served by this Moss node? Whether the always-online node is up, reaches the group and each of its tools, holds what the others hold, and whether any tool has been left with nobody.",
   "tags": [
     "holochain",
-    "moss",
-    "sensorica"
+    "moss"
   ],
   "timezone": "browser",
   "schemaVersion": 39,
@@ -266,7 +265,7 @@
       "id": 3,
       "type": "stat",
       "title": "Group reaches others",
-      "description": "How many other computers the node reaches in the Sensorica group itself, counting its weakest part. 0 means nobody else in the group is online, or the node cannot reach them.",
+      "description": "How many other computers the node reaches in the group itself, counting its weakest part. 0 means nobody else in the group is online, or the node cannot reach them.",
       "datasource": {
         "type": "prometheus",
         "uid": "holochain-prometheus"

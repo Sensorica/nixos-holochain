@@ -10,8 +10,7 @@ on:
     paths:
       - 'docs/**'
       - 'book.toml'
-      - 'examples/sensorica-fleet/README.md'
-      - 'workshop/**'
+      - 'examples/*/README.md'
       - 'templates/*/README.md'
       - 'happs/README.md'
       - 'CONTRIBUTING.md'
@@ -20,8 +19,7 @@ on:
     paths:
       - 'docs/**'
       - 'book.toml'
-      - 'examples/sensorica-fleet/README.md'
-      - 'workshop/**'
+      - 'examples/*/README.md'
       - 'templates/*/README.md'
       - 'happs/README.md'
       - 'CONTRIBUTING.md'

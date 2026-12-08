@@ -1,7 +1,7 @@
 [book]
 title = "nixos-holochain"
 description = "Declarative NixOS modules for Holochain edgenodes, their hApps and the monitoring around them, from one Holoport to a workshop fleet."
-authors = ["Sensorica"]
+authors = ["The nixos-holochain contributors"]
 language = "en"
 src = "docs"
 

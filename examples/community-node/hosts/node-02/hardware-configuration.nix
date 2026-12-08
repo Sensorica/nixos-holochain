@@ -1,9 +1,11 @@
-# Placeholder hardware configuration so the fleet evaluates without the target
-# machine. The disk layout is the Holoport one of ADR-017 (GPT, bios_grub, ESP
-# `boot`, root `nixos`, swap `swap`), so on a Holoport partitioned that way this file boots as written.
+# Placeholder hardware configuration so the fleet evaluates before the target
+# machine exists. The disk layout is the one the nixos-holochain deployment
+# runbook creates: GPT, a 1 MiB bios_grub partition, a vfat ESP labelled `boot`,
+# an ext4 root labelled `nixos` and swap labelled `swap`. On a machine
+# partitioned that way this file boots as written, on legacy BIOS and on UEFI.
 # Replace it with the output of
 #   nixos-generate-config --show-hardware-config
-# run on the machine itself, keeping nothing: the boot loader is set in hosts/common.nix, so
+# run on that machine, keeping nothing: the boot loader is set in hosts/common.nix, so
 # replacing this file does not lose it. See ../../README.md.
 {
   lib,

@@ -4,6 +4,8 @@
 - **Date:** 2026-08-28
 - **Source:** [#1](https://github.com/Sensorica/nixos-holochain/issues/1), issue description, section "Decisions (ADRs, continuing the numbering of the May design doc)"; amendment from the section "Amendments" of the same description
 
+Since [#85](https://github.com/Sensorica/nixos-holochain/issues/85), the lab's name and the names of its hosts and paths are replaced inside quotes by a description in square brackets.
+
 ## Context
 
 From the state of the repository recorded in #1 when the decision was taken (verified 2026-08-28):
@@ -24,7 +26,7 @@ The record states no consequences beyond the decision itself.
 
 From #1, section "Amendments", entry timed 01:45:
 
-> **ADR-012 revised.** SSH public keys are not secrets: the example commits the operator public keys in `examples/sensorica-fleet/hosts/common.nix` (`users.users.sensorica.openssh.authorizedKeys.keys`, placeholder line for the operator to paste theirs). Reason: a flake only sees git-tracked files, so a gitignored `secrets/sensorica.pub` behind `builtins.pathExists` is never in the evaluated source and the fleet would deploy with no authorized key. Private keys, tokens and passphrases never enter git; that half stands. Detail: interim review comment on #2.
+> **ADR-012 revised.** SSH public keys are not secrets: the example commits the operator public keys in `[the fleet's]/hosts/common.nix` (`users.users.[operator].openssh.authorizedKeys.keys`, placeholder line for the operator to paste theirs). Reason: a flake only sees git-tracked files, so a gitignored `secrets/[operator].pub` behind `builtins.pathExists` is never in the evaluated source and the fleet would deploy with no authorized key. Private keys, tokens and passphrases never enter git; that half stands. Detail: interim review comment on #2.
 
 ## Later record
 

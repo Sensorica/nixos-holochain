@@ -1,6 +1,6 @@
 # Introduction
 
-nixos-holochain runs a Holochain conductor, its hApps and the monitoring around them from a NixOS flake you write yourself. It was built at [Sensorica](https://sensorica.co) for a room of five Holoports, and it is meant for anyone in the Holochain community who wants an edgenode they can read, change and roll back.
+nixos-holochain runs a Holochain conductor, its hApps and the monitoring around them from a NixOS flake you write yourself. It was first built for a room of five Holoports, and it is meant for anyone in the Holochain community who wants an edgenode they can read, change and roll back.
 
 ## The gap it fills
 
@@ -12,25 +12,25 @@ These modules are that middle path. One `nixos-rebuild` brings up a conductor wi
 
 ## What is in the repository
 
-- **Seven NixOS modules.** `holochain-edgenode` is the core: conductor, in-process lair keystore, an idempotent hApp installer and optional metrics, on both the 0.7 and the 0.6 Holochain lines from one option set. `holochain-grafana` adds Prometheus and Grafana for a fleet, `holochain-http-gateway` serves chosen zome functions over HTTP, `holochain-bootstrap` runs your own bootstrap and relay server, and `holochain-windtunnel` lends a machine to the Holochain Foundation's test cluster, off by default. `holochain-moss-node` runs a Moss group's always-online node beside the edgenode, and `sensorica-event-node` is the Sensorica workshop's profile (Holochain line, hApps and network seed) layered on it.
+- **Six NixOS modules.** `holochain-edgenode` is the core: conductor, in-process lair keystore, an idempotent hApp installer and optional metrics, on both the 0.7 and the 0.6 Holochain lines from one option set. `holochain-grafana` adds Prometheus and Grafana for a fleet, `holochain-http-gateway` serves chosen zome functions over HTTP, `holochain-bootstrap` runs your own bootstrap and relay server, and `holochain-windtunnel` lends a machine to the Holochain Foundation's test cluster, off by default. `holochain-moss-node` runs a Moss group's always-online node beside the edgenode.
 
 - **Two flake templates.** `nix flake init -t github:Sensorica/nixos-holochain#minimal` writes one edgenode; `#fleet` writes five nodes with Grafana, a Colmena hive and a live ISO.
 
-- **A worked fleet.** `examples/sensorica-fleet` is the Sensorica Lab's own flake: five Holoports, an operator desk and a workshop ISO.
+- **A worked example.** `examples/community-node` is a flake of two nodes that share one hApp on one network seed, with Grafana on the first; it is also the system the Holoport install test installs and boots.
 
 - **NixOS VM tests for every module**, built in CI, so a claim in these pages about what a module does has a test behind it.
 
 ## Where it stands
 
-The modules work and are VM-tested on Holochain 0.7.0 and 0.6.3. The open work is hardware: deploying the full five-machine fleet to real Holoports is tracked in issues [#8](https://github.com/Sensorica/nixos-holochain/issues/8) to [#12](https://github.com/Sensorica/nixos-holochain/issues/12). The project is licensed [MIT](https://github.com/Sensorica/nixos-holochain/blob/main/LICENSE) and succeeds the archived [Sensorica/holoports-workshop](https://github.com/Sensorica/holoports-workshop).
+The modules work and are VM-tested on Holochain 0.7.0 and 0.6.3. The project is licensed [MIT](https://github.com/Sensorica/nixos-holochain/blob/main/LICENSE) and succeeds the archived [holoports-workshop](https://github.com/Sensorica/holoports-workshop).
 
 ## Three ways through this book
 
-**You are installing a Holoport**, at a workshop or as the operator of a fleet. Start with the [Deployment guide](deployment.md), which walks a Holoport from an empty disk to a verified conductor, then read [The Sensorica Lab fleet](sensorica-fleet.md) for how the lab's machines are laid out. Workshop participants have a [handout](workshop/participant-handout.md) and a [pre-flight checklist](workshop/preflight-checklist.md); facilitators have their own [guide](workshop/facilitator-guide.md).
+**You are installing a Holoport**, alone or as the operator of a fleet. Start with the [Deployment guide](deployment.md), which walks a Holoport from an empty disk to a verified conductor, then read [Example: two community nodes](examples/community-node.md) for a fleet laid out in its own flake.
 
 **You run NixOS and want the modules on your own machines.** Read the [Architecture](architecture.md) for how the conductor, the installer and the observability stack fit together, then keep the [Module options](module-options.md) reference open. [Starting from a template](templates/minimal.md) gets a first node evaluating, [hApp bundles](happs.md) covers where `.happ` files come from, and [Moss always-online node](moss-node.md) runs a Moss group's headless node.
 
-**You want to change the code.** [Contributing](contributing.md) sets the rules: open an issue first, every new module ships a VM test, and the option reference is regenerated in the same commit as any option change. [Releasing](releasing.md) is how a version is tagged, and the [architecture decision records](adr/README.md) are the design decisions behind the code. The [archive](archive/README.md) records the December 2025 HolOS workshop this project grew out of.
+**You want to change the code.** [Contributing](contributing.md) sets the rules: open an issue first, every new module ships a VM test, and the option reference is regenerated in the same commit as any option change. [Releasing](releasing.md) is how a version is tagged, and the [architecture decision records](adr/README.md) are the design decisions behind the code.
 
 ## Building this book
 
