@@ -72,6 +72,7 @@ Nothing has been released yet. This section records what `main` holds after the 
 - The `holochain_conductor_*_total` counters are running totals across closed connections instead of sums over the connections open at that moment, and the metrics timer also calls `list-apps` and `dump-network-metrics`. (#35, #47)
 - `nixosModules.default` also imports `holochain-bootstrap`, which is off until enabled. (#62)
 - The example fleet's hosts are `sensorica-holoport-01` to `sensorica-holoport-05`, take their Holochain line and hApps from `sensorica-event-node`, and gain an operator desk, per-host switches and the Moss node on `sensorica-holoport-01`. Its `nixos-holochain` input follows `main`. (#59, #67, #68)
+- The root `flake.lock` takes nixpkgs `nixos-26.05` at `3c1b4ae` (2026-12-05) instead of `f5c082a` (2026-09-25), and CI installs Nix with `cachix/install-nix-action@v32` instead of `v31`. (#52)
 
 ### Fixed
 
