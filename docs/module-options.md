@@ -181,7 +181,7 @@ string
 
 
 
-Directory node_exporter’s textfile collector reads; it must already exist (the edgenode’s metrics exporter creates it)\. Pointing it elsewhere writes a file nobody scrapes, and a missing directory fails the check in the journal\.
+Directory node_exporter’s textfile collector reads; it must already exist (the edgenode’s metrics exporter and ` services.holochain-grafana ` create it)\. Pointing it elsewhere writes a file nobody scrapes, and a missing directory fails the check in the journal\.
 
 
 
@@ -191,7 +191,7 @@ string
 
 
 *Default:*
-the edgenode’s ` metricsExporter.textfileDirectory ` when that module is imported, else ` /var/lib/prometheus-node-exporter-text `
+` services.holochain-services.textfileDirectory `, which the edgenode’s metrics exporter and ` services.holochain-grafana ` set to the directory their node_exporter reads, else ` /var/lib/prometheus-node-exporter-text-files `
 
 *Declared by:*
  - [modules/fleet/admin-plane\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/fleet/admin-plane.nix)
