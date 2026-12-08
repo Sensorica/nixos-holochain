@@ -7,29 +7,31 @@
     # Reusable modules for downstream consumers; examples/community-node
     # is a fleet of two that uses them.
     nixosModules = let
-      # The bootstrap server's package comes from this flake rather than
-      # from the consumer's `inputs`, which need not carry a holonix 0.6
-      # input at all. The module file itself declares no default, so this
-      # wrapper is what fills it.
-      bootstrapPackage = {
+      # The line registry (nix/lines.nix, I2) as the module argument
+      # `holochainLines`, read by every module that takes a package from a
+      # line. Its packages come from this flake rather than from the
+      # consumer's `inputs`, which need not carry a holonix 0.6 input at
+      # all. The `key` keeps one copy when several exported modules bring it
+      # into the same system.
+      holochainLines = {
         lib,
         pkgs,
         ...
       }: {
-        services.holochain-bootstrap.package =
-          lib.mkDefault self.packages.${pkgs.stdenv.hostPlatform.system}.bootstrap-srv-0_6;
+        key = "nixos-holochain/holochainLines";
+        _module.args.holochainLines = lib.mkDefault (import ./lines.nix {
+          inherit self inputs;
+          system = pkgs.stdenv.hostPlatform.system;
+        });
       };
+      withLines = module: {imports = [module holochainLines];};
     in {
-      holochain-edgenode = ../modules/holochain/holochain-edgenode.nix;
+      holochain-edgenode = withLines ../modules/holochain/holochain-edgenode.nix;
       holochain-windtunnel = ../modules/holochain/holochain-windtunnel.nix;
-      holochain-http-gateway = ../modules/holochain/holochain-http-gateway.nix;
+      holochain-http-gateway = withLines ../modules/holochain/holochain-http-gateway.nix;
       holochain-grafana = ../modules/fleet/holochain-grafana.nix;
-      holochain-bootstrap = {
-        imports = [../modules/holochain/holochain-bootstrap.nix bootstrapPackage];
-      };
-      default = {
-        imports = [../modules/holochain bootstrapPackage];
-      };
+      holochain-bootstrap = withLines ../modules/holochain/holochain-bootstrap.nix;
+      default = withLines ../modules/holochain;
 
       # The fleet's admin plane: Headscale and optionally a public
       # Grafana behind nginx with ACME. Not part of `default`: one machine
@@ -43,20 +45,8 @@
 
       # A Moss always-online node as a service, with its readings and page
       # (#28). Not part of `default`: it runs a second conductor. The
-      # wdocker package comes from this flake, as the bootstrap server's does.
-      holochain-moss-node = {
-        imports = [
-          ../modules/moss/holochain-moss-node.nix
-          ({
-            lib,
-            pkgs,
-            ...
-          }: {
-            services.holochain-moss-node.package =
-              lib.mkDefault self.packages.${pkgs.stdenv.hostPlatform.system}.wdocker-0_15;
-          })
-        ];
-      };
+      # wdocker package comes from its Moss line in the registry.
+      holochain-moss-node = withLines ../modules/moss/holochain-moss-node.nix;
     };
   };
 }

@@ -17,6 +17,7 @@
 {
   config,
   lib,
+  holochainLines,
   ...
 }: let
   cfg = config.services.holochain-bootstrap;
@@ -86,13 +87,14 @@ in {
 
     package = lib.mkOption {
       type = lib.types.package;
-      defaultText = lib.literalExpression "nixos-holochain.packages.\${system}.bootstrap-srv-0_6";
+      default = holochainLines.lines."0.6".bootstrap;
+      defaultText = lib.literalExpression ''holochainLines.lines."0.6".bootstrap'';
       description = ''
-        The `kitsune2-bootstrap-srv` package. The flake's module defaults it to
-        the holonix main-0.6 build (kitsune2 0.4.1), the line the pilot
-        fleet runs. A 0.7 network takes `nixos-holochain.packages.''${system}.bootstrap-srv`
-        instead (kitsune2 0.5.0): keep the server on the same line as the
-        conductors that use it.
+        The `kitsune2-bootstrap-srv` package; keep it on the line of the
+        conductors that use it. The default is the `bootstrap` of the line
+        registry's "0.6" line, the holonix main-0.6 build (kitsune2 0.4.1) the
+        pilot fleet runs. A 0.7 network takes `holochainLines.lines."0.7".bootstrap`,
+        which is `nixos-holochain.packages.''${system}.bootstrap-srv` (kitsune2 0.5.0).
       '';
     };
 

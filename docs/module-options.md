@@ -485,11 +485,11 @@ true
 
 
 
-The ` kitsune2-bootstrap-srv ` package\. The flake’s module defaults it to
-the holonix main-0\.6 build (kitsune2 0\.4\.1), the line the pilot
-fleet runs\. A 0\.7 network takes ` nixos-holochain.packages.${system}.bootstrap-srv `
-instead (kitsune2 0\.5\.0): keep the server on the same line as the
-conductors that use it\.
+The ` kitsune2-bootstrap-srv ` package; keep it on the line of the
+conductors that use it\. The default is the ` bootstrap ` of the line
+registry’s “0\.6” line, the holonix main-0\.6 build (kitsune2 0\.4\.1) the
+pilot fleet runs\. A 0\.7 network takes ` holochainLines.lines."0.7".bootstrap `,
+which is ` nixos-holochain.packages.${system}.bootstrap-srv ` (kitsune2 0\.5\.0)\.
 
 
 
@@ -501,7 +501,7 @@ package
 *Default:*
 
 ```nix
-nixos-holochain.packages.${system}.bootstrap-srv-0_6
+holochainLines.lines."0.6".bootstrap
 ```
 
 *Declared by:*
@@ -960,10 +960,11 @@ true
 
 
 
-Holochain conductor package\. Its ` version ` selects the config schema the
-module renders: below 0\.7 the network section carries ` bootstrap_url `,
-` signal_url ` and ` relay_url `; from 0\.7 it carries ` bootstrap_url ` and
-` relay_url `, because ` signal_url ` was removed from the schema\.
+Holochain conductor package\. Must belong to ` line `\. Its ` version `
+selects the config schema the module renders: below 0\.7 the network
+section carries ` bootstrap_url `, ` signal_url ` and ` relay_url `; from 0\.7
+it carries ` bootstrap_url ` and ` relay_url `, because ` signal_url ` was
+removed from the schema\.
 
 
 
@@ -975,7 +976,7 @@ package
 *Default:*
 
 ```nix
-inputs.holonix.packages.${pkgs.stdenv.hostPlatform.system}.holochain
+holochainLines.lines.${line}.holochain
 ```
 
 *Declared by:*
@@ -1515,9 +1516,9 @@ absolute path
 
 
 
-Holochain CLI package used by the hApp installer\. Keep it on the same
-line as ` package `: the admin subcommand is ` hc client call ` from 0\.7 and
-` hc sandbox call ` below it\.
+Holochain CLI package used by the hApp installer\. Must belong to ` line `:
+the admin subcommand is ` hc client call ` from 0\.7 and ` hc sandbox call `
+below it\.
 
 
 
@@ -1529,7 +1530,7 @@ package
 *Default:*
 
 ```nix
-inputs.holonix.packages.${pkgs.stdenv.hostPlatform.system}.hc
+holochainLines.lines.${line}.hc
 ```
 
 *Declared by:*
@@ -1558,6 +1559,38 @@ signed integer
 
 ```nix
 300
+```
+
+*Declared by:*
+ - [modules/holochain/holochain-edgenode\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/holochain/holochain-edgenode.nix)
+
+
+
+## services\.holochain-edgenode\.line
+
+
+
+The Holochain line (I2) every package of this node comes from: the
+conductor, ` hc `, and the HTTP gateway’s default\. ` package ` and
+` hcPackage ` stay as overrides; one on another line than this is
+refused at evaluation, with both lines named\.
+
+
+
+*Type:*
+one of “0\.6”, “0\.7”
+
+
+
+*Default:*
+` "0.7" `, or the line of ` package ` when a host sets ` package ` and no line
+
+
+
+*Example:*
+
+```nix
+"0.6"
 ```
 
 *Declared by:*
@@ -2612,9 +2645,11 @@ true
 
 
 
-The ` hc-http-gw ` package to run\. The default is built from the tagged
-upstream source for the Holochain line the conductor runs, so it does
-not have to be set by hand when the conductor’s line changes\.
+The ` hc-http-gw ` package to run, on the conductor’s line\. The default
+is built from the tagged upstream source for
+` services.holochain-edgenode.line `, so it does not have to be
+set by hand when the conductor’s line changes; a gateway of another
+line is refused at evaluation\.
 
 
 
@@ -2624,7 +2659,7 @@ package
 
 
 *Default:*
-the ` hc-http-gw ` release matching ` services.holochain-edgenode.package.version `: 0\.4\.x for Holochain 0\.7, 0\.3\.x for 0\.6
+the ` gateway ` of ` services.holochain-edgenode.line `: 0\.4\.x for Holochain 0\.7, 0\.3\.x for 0\.6
 
 *Declared by:*
  - [modules/holochain/holochain-http-gateway\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/holochain/holochain-http-gateway.nix)
@@ -3040,8 +3075,6 @@ null
 
 ## services\.holochain-services\.units
 
-
-
 The systemd units this node runs that the Holochain dashboards watch,
 each with the name a person reads for it; a value is that name, or
 ` { name; conductor; version; holochainVersion; } `, where ` version ` is
@@ -3105,6 +3138,8 @@ attribute set of ((submodule) or string convertible to it)
 
 
 ## services\.holochain-services\.units\.\<name>\.conductor
+
+
 
 For a unit that runs a Holochain conductor, the ` conductor ` label
 its readings carry (` services.holochain-edgenode.conductorMetrics.name `

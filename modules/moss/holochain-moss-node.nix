@@ -28,13 +28,37 @@
 # picks a random admin port and allowed origin at every start and writes both
 # into its conductor config, so the exporter asks a small script for them on
 # every run. Ported from athanor's mossNodeMetrics (athanor 539e648).
+#
+# wdocker comes from a Moss line of the registry (nix/lines.nix, I2), chosen
+# by `line`; `package` stays as an override, and one on another Moss line is
+# refused at evaluation.
 {
   config,
+  options,
   lib,
   pkgs,
+  holochainLines,
   ...
 }: let
   cfg = config.services.holochain-moss-node;
+
+  # The Moss line a wdocker is on (the line whose wdocker has its major.minor
+  # version), or null for a build no line names.
+  lineOf = pkg: let
+    mm = lib.versions.majorMinor (lib.getVersion pkg);
+  in
+    lib.findFirst
+    (n: lib.versions.majorMinor (lib.getVersion holochainLines.lines.${n}.wdocker) == mm)
+    null
+    holochainLines.mossLines;
+
+  # A host written before the registry sets `package` and no `line`: its
+  # line is the one its wdocker is on, so it evaluates unchanged.
+  packageLine =
+    if options.services.holochain-moss-node.package.highestPrio < (lib.mkOptionDefault null).priority
+    then lineOf cfg.package
+    else null;
+  wdockerLine = lineOf cfg.package;
   edge = config.services.holochain-edgenode;
   metrics = cfg.metrics.enable;
   stateDir = "/var/lib/moss-node";
@@ -237,17 +261,32 @@ in {
   options.services.holochain-moss-node = {
     enable = lib.mkEnableOption "a Moss always-online node (wdocker's daemon) as a systemd service, with its readings";
 
+    line = lib.mkOption {
+      type = lib.types.enum holochainLines.mossLines;
+      default =
+        if packageLine != null
+        then packageLine
+        else "moss-0.15";
+      defaultText = lib.literalMD ''`"moss-0.15"`, or the line of `package` when a host sets `package` and no line'';
+      example = "moss-0.16";
+      description = ''
+        The Moss line (I2) this node and the group it joins are on.
+        `"moss-0.15"` is Moss 0.15.8 with Holochain 0.6.1, the default;
+        `"moss-0.16"` is Moss 0.16.0-rc.4 with the
+        patched Holochain 0.7.1 the Moss pilot runs. wdocker and the group it
+        joins must be on the same line: an invite from the other line is
+        refused. Only the 0.16 line honours `bootstrapUrl`, `relayUrl` and
+        `inviteFile`.
+      '';
+    };
+
     package = lib.mkOption {
       type = lib.types.package;
+      default = holochainLines.lines.${cfg.line}.wdocker;
+      defaultText = lib.literalExpression "holochainLines.lines.\${line}.wdocker";
       description = ''
-        wdocker, with the Holochain binary it runs. The flake's
-        `nixosModules.holochain-moss-node` defaults it to its `wdocker-0_15`
-        (Moss 0.15.8, Holochain 0.6.1), the line the pilot's group runs. The
-        Moss pilot runs `wdocker-0_16` (Moss 0.16.0-rc.4 with the patched
-        Holochain 0.7.1): set `package = nixos-holochain.packages.''${system}.wdocker-0_16`.
-        wdocker and the group it joins must be on the same line: an invite from
-        the other line is refused. Only `wdocker-0_16` honours `bootstrapUrl`
-        and `relayUrl`.
+        wdocker, with the Holochain binary it runs. Must belong to `line`; one
+        of another Moss line is refused at evaluation, with both lines named.
       '';
     };
 
@@ -411,6 +450,13 @@ in {
   config = lib.mkMerge [
     (lib.mkIf cfg.enable {
       assertions = [
+        {
+          assertion = wdockerLine == null || wdockerLine == cfg.line;
+          message = ''
+            services.holochain-moss-node takes pieces from two Moss lines: its line is "${cfg.line}", but package (${lib.getName cfg.package} ${lib.getVersion cfg.package}) is on line "${toString wdockerLine}".
+            Set services.holochain-moss-node.line = "${toString wdockerLine}", or drop package to take the wdocker of line "${cfg.line}".
+          '';
+        }
         {
           assertion = !metrics || (edge.enable && edge.metricsExporter.enable);
           message = "services.holochain-moss-node needs services.holochain-edgenode with its metricsExporter: the Moss readings go through the same exporter and textfile directory. Set services.holochain-moss-node.metrics.enable = false to run the node without them.";
