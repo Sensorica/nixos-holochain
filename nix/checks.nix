@@ -22,6 +22,11 @@
       # Every exported module lives under modules/{holochain,moss,fleet} and
       # no module path names the lab (tests/layout.nix).
       layout = import ../tests/layout.nix args;
+      # The line registry (nix/lines.nix, I2): a line chosen by name gives
+      # every package of that line, a host written before the registry
+      # evaluates unchanged, and pieces from two lines are refused by an
+      # assertion naming both (tests/lines.nix).
+      lines = import ../tests/lines.nix args;
       edgenodeBinaryCache = import ../tests/edgenode-binary-cache.nix args;
       edgenodeConfigRender = import ../tests/edgenode-config-render.nix args;
       conductorMetricsJq = import ../tests/conductor-metrics-jq.nix args;

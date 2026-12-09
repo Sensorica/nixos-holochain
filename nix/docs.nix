@@ -20,7 +20,11 @@
     # declare the options, and nothing here reads `config`, so the NixOS
     # module set is not needed and the document contains our options only.
     optionsEval = pkgs.lib.evalModules {
-      specialArgs = {inherit pkgs inputs;};
+      specialArgs = {
+        inherit pkgs inputs;
+        # The line registry the exported modules receive (nix/modules.nix).
+        holochainLines = import ./lines.nix {inherit self inputs system;};
+      };
       modules = [
         # The modules define NixOS options (systemd units, firewall,
         # assertions) that only a full NixOS evaluation declares. None of

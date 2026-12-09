@@ -6,9 +6,9 @@
 # websocket protocol can still read from a hApp.
 #
 # The binary is `hc-http-gw` from github.com/holochain/hc-http-gw, built per
-# Holochain line in ../../packages/holochain-http-gateway.nix and selected here
-# from the conductor's own version, the same way the edgenode module derives
-# its network section (ADR-009 as amended). It is not holonix's bundled
+# Holochain line in ../../packages/holochain-http-gateway.nix and taken here
+# from the edgenode's line in the registry (nix/lines.nix, I2), so it is on
+# the conductor's line (ADR-009 as amended). It is not holonix's bundled
 # `hc http-gw`.
 #
 # Everything the binary reads is an environment variable, documented in the
@@ -24,26 +24,23 @@
   config,
   lib,
   pkgs,
-  inputs,
+  holochainLines,
   ...
 }: let
   cfg = config.services.holochain-http-gateway;
   edgenode = config.services.holochain-edgenode;
 
   # Gateway 0.3.x speaks to a 0.6 conductor, 0.4.x to a 0.7 one; the client
-  # protocol is not compatible across the two.
-  gatewayLine =
-    if lib.versionOlder edgenode.package.version "0.7"
-    then "0.6"
-    else "0.7";
-
-  # Built against the nixpkgs holonix already pins, so the gateway shares the
-  # conductor's toolchain (and nixos-25.05's rustc was too old for it).
-  gatewayPkgs = inputs.holonix.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
-
-  defaultPackage = gatewayPkgs.callPackage ../../packages/holochain-http-gateway.nix {
-    line = gatewayLine;
-  };
+  # protocol is not compatible across the two. The line a gateway is on is
+  # the one whose own gateway has its major.minor version, or null for a
+  # build no line names.
+  gatewayLine = let
+    mm = lib.versions.majorMinor (lib.getVersion cfg.package);
+  in
+    lib.findFirst
+    (n: lib.versions.majorMinor (lib.getVersion holochainLines.lines.${n}.gateway) == mm)
+    null
+    holochainLines.conductorLines;
 
   wildcarded = lib.filterAttrs (_: fns: fns == ["*"]) cfg.allowedFns;
 
@@ -80,12 +77,14 @@ in {
 
     package = lib.mkOption {
       type = lib.types.package;
-      default = defaultPackage;
-      defaultText = lib.literalMD "the `hc-http-gw` release matching `services.holochain-edgenode.package.version`: 0.4.x for Holochain 0.7, 0.3.x for 0.6";
+      default = holochainLines.lines.${edgenode.line}.gateway;
+      defaultText = lib.literalMD "the `gateway` of `services.holochain-edgenode.line`: 0.4.x for Holochain 0.7, 0.3.x for 0.6";
       description = ''
-        The `hc-http-gw` package to run. The default is built from the tagged
-        upstream source for the Holochain line the conductor runs, so it does
-        not have to be set by hand when the conductor's line changes.
+        The `hc-http-gw` package to run, on the conductor's line. The default
+        is built from the tagged upstream source for
+        {option}`services.holochain-edgenode.line`, so it does not have to be
+        set by hand when the conductor's line changes; a gateway of another
+        line is refused at evaluation.
       '';
     };
 
@@ -203,6 +202,13 @@ in {
           services.holochain-http-gateway.enable requires
           services.holochain-edgenode.enable: the gateway drives a local
           conductor through its admin websocket.
+        '';
+      }
+      {
+        assertion = gatewayLine == null || gatewayLine == edgenode.line;
+        message = ''
+          services.holochain-http-gateway takes pieces from two Holochain lines: the edgenode's line is "${edgenode.line}", but the gateway (${lib.getName cfg.package} ${lib.getVersion cfg.package}) is on line "${toString gatewayLine}".
+          Drop services.holochain-http-gateway.package to take the gateway of line "${edgenode.line}".
         '';
       }
       {

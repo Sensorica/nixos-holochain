@@ -11,14 +11,50 @@
 #
 # The passphrase and readiness handling follows Holo-Host/holo-host
 # `nix/modules/nixos/holochain/default.nix` (ADR-016).
+#
+# The packages come from a line of the registry (nix/lines.nix, I2), chosen
+# by `line`. `package` and `hcPackage` stay as overrides, and a package is on
+# the line whose own package of the same role has its major.minor version;
+# an override on another line is refused at evaluation.
 {
   config,
+  options,
   lib,
   pkgs,
-  inputs,
+  holochainLines,
   ...
 }: let
   cfg = config.services.holochain-edgenode;
+
+  # The conductor line a package is on, or null for a build no line names.
+  lineOf = role: pkg: let
+    mm = lib.versions.majorMinor (lib.getVersion pkg);
+  in
+    lib.findFirst
+    (n: lib.versions.majorMinor (lib.getVersion holochainLines.lines.${n}.${role}) == mm)
+    null
+    holochainLines.conductorLines;
+
+  # A host written before the registry sets `package` and no `line`; its
+  # line is then the one its conductor is on, so it evaluates unchanged.
+  # `highestPrio` reads which definitions exist without forcing a value.
+  packageLine =
+    if options.services.holochain-edgenode.package.highestPrio < (lib.mkOptionDefault null).priority
+    then lineOf "holochain" cfg.package
+    else null;
+
+  mixedLines = lib.filter (x: x.on != null && x.on != cfg.line) [
+    {
+      option = "package";
+      on = lineOf "holochain" cfg.package;
+      pkg = cfg.package;
+    }
+    {
+      option = "hcPackage";
+      on = lineOf "hc" cfg.hcPackage;
+      pkg = cfg.hcPackage;
+    }
+  ];
 
   # The one fact everything version-dependent is derived from.
   isPre07 = lib.versionOlder cfg.package.version "0.7";
@@ -249,26 +285,43 @@ in {
   options.services.holochain-edgenode = {
     enable = lib.mkEnableOption "Holochain edgenode (conductor + lair + hApp installer)";
 
+    line = lib.mkOption {
+      type = lib.types.enum holochainLines.conductorLines;
+      default =
+        if packageLine != null
+        then packageLine
+        else "0.7";
+      defaultText = lib.literalMD ''`"0.7"`, or the line of `package` when a host sets `package` and no line'';
+      example = "0.6";
+      description = ''
+        The Holochain line (I2) every package of this node comes from: the
+        conductor, `hc`, and the HTTP gateway's default. `package` and
+        `hcPackage` stay as overrides; one on another line than this is
+        refused at evaluation, with both lines named.
+      '';
+    };
+
     package = lib.mkOption {
       type = lib.types.package;
-      default = inputs.holonix.packages.${pkgs.stdenv.hostPlatform.system}.holochain;
-      defaultText = lib.literalExpression "inputs.holonix.packages.\${pkgs.stdenv.hostPlatform.system}.holochain";
+      default = holochainLines.lines.${cfg.line}.holochain;
+      defaultText = lib.literalExpression "holochainLines.lines.\${line}.holochain";
       description = ''
-        Holochain conductor package. Its `version` selects the config schema the
-        module renders: below 0.7 the network section carries `bootstrap_url`,
-        `signal_url` and `relay_url`; from 0.7 it carries `bootstrap_url` and
-        `relay_url`, because `signal_url` was removed from the schema.
+        Holochain conductor package. Must belong to `line`. Its `version`
+        selects the config schema the module renders: below 0.7 the network
+        section carries `bootstrap_url`, `signal_url` and `relay_url`; from 0.7
+        it carries `bootstrap_url` and `relay_url`, because `signal_url` was
+        removed from the schema.
       '';
     };
 
     hcPackage = lib.mkOption {
       type = lib.types.package;
-      default = inputs.holonix.packages.${pkgs.stdenv.hostPlatform.system}.hc;
-      defaultText = lib.literalExpression "inputs.holonix.packages.\${pkgs.stdenv.hostPlatform.system}.hc";
+      default = holochainLines.lines.${cfg.line}.hc;
+      defaultText = lib.literalExpression "holochainLines.lines.\${line}.hc";
       description = ''
-        Holochain CLI package used by the hApp installer. Keep it on the same
-        line as `package`: the admin subcommand is `hc client call` from 0.7 and
-        `hc sandbox call` below it.
+        Holochain CLI package used by the hApp installer. Must belong to `line`:
+        the admin subcommand is `hc client call` from 0.7 and `hc sandbox call`
+        below it.
       '';
     };
 
@@ -715,6 +768,15 @@ in {
     };
 
     assertions = [
+      {
+        assertion = mixedLines == [];
+        message =
+          lib.concatMapStrings (x: ''
+            services.holochain-edgenode takes pieces from two Holochain lines: its line is "${cfg.line}", but ${x.option} (${lib.getName x.pkg} ${lib.getVersion x.pkg}) is on line "${x.on}".
+            Set services.holochain-edgenode.line = "${x.on}" and drop the overrides, or set ${x.option} to a package of line "${cfg.line}".
+          '')
+          mixedLines;
+      }
       {
         assertion = lib.hasPrefix "/var/lib/" (toString cfg.dataDir);
         message = ''
