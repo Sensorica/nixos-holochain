@@ -153,6 +153,9 @@ jobs:
             .#checks.x86_64-linux.vmTestWdocker \
             .#checks.x86_64-linux.vmTestMossNode \
             .#checks.x86_64-linux.vmTestPilotNode \
+            .#checks.x86_64-linux.vmTestMossNodes \
+            .#checks.x86_64-linux.vmTestMossMigration \
+            .#checks.x86_64-linux.mossNodesOptions \
             .#checks.x86_64-linux.pilotNodeAcmeWiring \
             .#checks.x86_64-linux.moss-dashboard \
             .#checks.x86_64-linux.moss-names \

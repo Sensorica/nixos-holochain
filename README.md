@@ -158,7 +158,7 @@ nixos-rebuild build-vm --flake github:Sensorica/nixos-holochain#observability-vm
 | `holochain-http-gateway` | `hc-http-gw` in front of the conductor, exposing named zome functions over HTTP. Nothing is exposed by default. |
 | `holochain-windtunnel` | Opt-in, off by default: joins the machine to the Holochain Foundation's Nomad cluster to run their Wind Tunnel scenarios. |
 | `holochain-bootstrap` | The Kitsune2 bootstrap and relay server on your own machine, so a fleet finds itself without the Foundation's test server or the internet. See [Running your own bootstrap and relay](docs/deployment.md#running-your-own-bootstrap-and-relay). |
-| `holochain-moss-node` | A Moss group's always-online node as a service, beside the edgenode, with its readings and its own Grafana page. Not part of `nixosModules.default`, because it runs a second conductor. See [`docs/moss-node.md`](docs/moss-node.md). |
+| `holochain-moss-node` | Moss groups' always-online nodes as services, beside the edgenode: `services.holochain.moss.nodes.<name>`, one per group and each on its own Moss line, with their readings and a Grafana page. Not part of `nixosModules.default`, because each node runs a conductor of its own. See [`docs/moss-node.md`](docs/moss-node.md). |
 
 Key options for `services.holochain-edgenode`:
 
@@ -175,7 +175,7 @@ Key options for `services.holochain-edgenode`:
 | `conductorMetrics.enable` | `false` | The conductor's own `holochain_*` series |
 | `openFirewall` | `false` | Open firewall ports |
 
-The full reference for `holochain-edgenode`, `holochain-grafana`, `holochain-http-gateway`, `holochain-windtunnel`, `holochain-bootstrap` and `holochain-services` (the list of services every module feeds to the dashboards) is [`docs/module-options.md`](docs/module-options.md), generated from the declarations by `nix build .#options-doc`. The Moss node's options are in [`docs/moss-node.md`](docs/moss-node.md#as-a-nixos-service).
+The full reference for `holochain-edgenode`, `holochain-grafana`, `holochain-http-gateway`, `holochain-windtunnel`, `holochain-bootstrap`, `holochain-services` (the list of services every module feeds to the dashboards) and the Moss nodes (`services.holochain.moss`) is [`docs/module-options.md`](docs/module-options.md), generated from the declarations by `nix build .#options-doc`. How the Moss nodes run, and how the single node migrates, is in [`docs/moss-node.md`](docs/moss-node.md#as-a-nixos-service).
 
 ---
 

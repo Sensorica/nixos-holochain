@@ -178,14 +178,14 @@ in {
       hub.succeed("${bootstrapSrv}/bin/kitsune2-bootstrap-srv --version | grep -qx 'kitsune2_bootstrap_srv 0.5.1'")
 
       # The node starts with no terminal and joins the group from the invite file.
-      pilot.wait_for_unit("moss-node.service")
-      pilot.wait_until_succeeds("journalctl -u moss-node --no-pager | grep -q 'Daemon ready.'", timeout=300)
+      pilot.wait_for_unit("holochain-moss-moss-node.service")
+      pilot.wait_until_succeeds("journalctl -u holochain-moss-moss-node --no-pager | grep -q 'Daemon ready.'", timeout=300)
       # A state, not a message (#106): the group is installed and the restart
       # after the join has happened, whichever path the join unit took.
       pilot.wait_until_succeeds("${wdockerCmd "list-apps pilot"} | grep -q \"installed_app_id: 'group#\"", timeout=600)
       pilot.wait_until_succeeds("test -e /var/lib/moss-node/.restarted-after-join", timeout=600)
-      pilot.wait_until_succeeds("test $(journalctl -u moss-node --no-pager | grep -c 'Daemon ready.') -ge 2", timeout=300)
-      assert pilot.succeed("systemctl show moss-node-join -p Result --value").strip() == "success"
+      pilot.wait_until_succeeds("test $(journalctl -u holochain-moss-moss-node --no-pager | grep -c 'Daemon ready.') -ge 2", timeout=300)
+      assert pilot.succeed("systemctl show holochain-moss-moss-node-join -p Result --value").strip() == "success"
       # The restarted daemon re-enables the group a moment after it reports
       # ready; on a loaded runner a single read can still see DISABLED
       # (CI run 48116299987). Wait for the state, like the waits above.
@@ -212,27 +212,27 @@ in {
       # anything still running.
       for machine in (pilot, hub):
           machine.fail("journalctl --no-pager | grep -q ${seed}")
-      pilot.fail("systemctl cat moss-node.service moss-node-join.service | grep -q ${seed}")
+      pilot.fail("systemctl cat holochain-moss-moss-node.service holochain-moss-moss-node-join.service | grep -q ${seed}")
 
       # No readings unit when metrics are off.
-      pilot.fail("systemctl cat moss-node-metrics.timer")
+      pilot.fail("systemctl cat holochain-moss-moss-node-metrics.timer")
 
       # Restart-safe: killed, it comes back by itself and does not join twice.
-      before = int(pilot.succeed("journalctl -u moss-node --no-pager | grep -c 'Daemon ready.'"))
-      pilot.succeed("systemctl kill -s KILL moss-node.service")
+      before = int(pilot.succeed("journalctl -u holochain-moss-moss-node --no-pager | grep -c 'Daemon ready.'"))
+      pilot.succeed("systemctl kill -s KILL holochain-moss-moss-node.service")
       pilot.wait_until_succeeds(
-          f"test $(journalctl -u moss-node --no-pager | grep -c 'Daemon ready.') -gt {before}", timeout=300)
-      pilot.succeed("systemctl restart moss-node-join.service")
-      pilot.succeed("journalctl -u moss-node-join --no-pager | grep -q 'a group is already joined'")
-      after = int(pilot.succeed("journalctl -u moss-node --no-pager | grep -c 'Daemon ready.'"))
+          f"test $(journalctl -u holochain-moss-moss-node --no-pager | grep -c 'Daemon ready.') -gt {before}", timeout=300)
+      pilot.succeed("systemctl restart holochain-moss-moss-node-join.service")
+      pilot.succeed("journalctl -u holochain-moss-moss-node-join --no-pager | grep -q 'a group is already joined'")
+      after = int(pilot.succeed("journalctl -u holochain-moss-moss-node --no-pager | grep -c 'Daemon ready.'"))
       pilot.sleep(30)
-      assert int(pilot.succeed("journalctl -u moss-node --no-pager | grep -c 'Daemon ready.'")) == after
+      assert int(pilot.succeed("journalctl -u holochain-moss-moss-node --no-pager | grep -c 'Daemon ready.'")) == after
 
       # An invite from the other line is refused, with its reason and nothing
       # that echoes the invite; the daemon is not the worse for it.
-      badinvite.wait_until_succeeds("journalctl -u moss-node-join --no-pager | grep -q 'version-mismatch'", timeout=600)
+      badinvite.wait_until_succeeds("journalctl -u holochain-moss-moss-node-join --no-pager | grep -q 'version-mismatch'", timeout=600)
       badinvite.fail("journalctl --no-pager | grep -q old-line-seed")
-      badinvite.succeed("systemctl is-active moss-node.service")
+      badinvite.succeed("systemctl is-active holochain-moss-moss-node.service")
     '';
   };
 

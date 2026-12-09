@@ -406,8 +406,8 @@ in
       and ([.services.withBootstrap.units[] | select(.holochainVersion != "")] | length == 1)'
     # The Moss node: wdocker's version, and the Holochain wdocker brings,
     # which is not the edgenode's; its readings timer has none.
-    check '.moss == null or .moss.units["moss-node.service"] == {name: "Moss node", conductor: "Moss", version: .packages.moss, holochainVersion: .packages.mossHolochain}
-      and .moss.units["moss-node-metrics.timer"].version == ""
+    check '.moss == null or .moss.units["holochain-moss-moss-node.service"] == {name: "Moss node", conductor: "Moss", version: .packages.moss, holochainVersion: .packages.mossHolochain}
+      and .moss.units["holochain-moss-moss-node-metrics.timer"].version == ""
       and .moss.units["holochain-conductor.service"].holochainVersion != .packages.mossHolochain'
 
     # The file each machine publishes its list from names every unit it
@@ -453,8 +453,8 @@ in
     broken_versions "grafana.service has lost its version label" withBootstrap \
       '/name="grafana.service"/s/,version="[^"]*"//'
     if jq -e '.moss != null' ${facts} > /dev/null; then
-      broken_versions "moss-node.service has lost its holochain_version label" moss \
-        '/name="moss-node.service"/s/holochain_version="[^"]*",//'
+      broken_versions "holochain-moss-moss-node.service has lost its holochain_version label" moss \
+        '/name="holochain-moss-moss-node.service"/s/holochain_version="[^"]*",//'
     fi
 
     # Grafana's home page is "What is this machine running?" as provisioned,

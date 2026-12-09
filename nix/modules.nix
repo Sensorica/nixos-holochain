@@ -43,9 +43,12 @@
       # on where it wants remote access, and names its server once.
       remote-access = ../modules/fleet/remote-access.nix;
 
-      # A Moss always-online node as a service, with its readings and page
-      # (#28). Not part of `default`: it runs a second conductor. The
-      # wdocker package comes from its Moss line in the registry.
+      # Moss always-online nodes as services, with their readings and page
+      # (#28): `services.holochain.moss.nodes.<name>`, one per group, each on
+      # its own Moss line (I3, #91), and the single node's old options as
+      # aliases of the instance `moss-node` (N14, #90). Not part of
+      # `default`: each node runs a conductor of its own. The wdocker package
+      # comes from its Moss line in the registry.
       holochain-moss-node = withLines ../modules/moss/holochain-moss-node.nix;
     };
   };

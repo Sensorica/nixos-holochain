@@ -437,6 +437,582 @@ list of string
 
 
 
+## services\.holochain\.moss\.dashboard\.enable
+
+
+
+Provision the Moss node page in this machine’s Grafana\. It lists every
+Moss node the monitor’s Prometheus scrapes under the conductor label
+` Moss `, so the monitor node enables it even when it runs no Moss node
+itself\. One page per machine, outside the instances\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+config.services.grafana.enable
+```
+
+*Declared by:*
+ - [modules/moss/nodes\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/moss/nodes.nix)
+
+
+
+## services\.holochain\.moss\.dashboard\.title
+
+
+
+The page’s title\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+"Is the Moss group always online?"
+```
+
+
+
+*Example:*
+
+```nix
+"Commons group on the Holoports"
+```
+
+*Declared by:*
+ - [modules/moss/nodes\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/moss/nodes.nix)
+
+
+
+## services\.holochain\.moss\.nodes
+
+
+
+Moss always-online nodes on this machine, one per group, keyed by
+instance name\. Each instance ` <name> ` runs the unit
+` holochain-moss-<name>.service ` as the user ` holochain-moss-<name> `,
+with its data in ` /var/lib/holochain-moss-<name> `, the helper command
+` holochain-moss-<name> `, and readings under the conductor label
+` Moss <name> `\.
+
+The instance named ` moss-node ` is the one the single node of
+` services.holochain-moss-node ` migrates to, and it keeps that node’s
+user ` moss-node `, data directory ` /var/lib/moss-node `, helper
+` moss-node ` and conductor label ` Moss `: switching keeps its conductor,
+keystore and group, with no data moved\. Only its units are renamed,
+to ` holochain-moss-moss-node.service ` and its ` -join ` and ` -metrics `
+companions\.
+
+
+
+*Type:*
+attribute set of (submodule)
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{
+  commons = {
+    passwordFile = "/var/lib/secrets/moss-commons-password";
+    group = "Commons";
+  };
+  pilot = {
+    line = "moss-0.16";
+    passwordFile = "/var/lib/secrets/moss-pilot-password";
+    inviteFile = "/var/lib/secrets/moss-pilot-invite";
+    metrics.enable = false;
+  };
+}
+
+```
+
+*Declared by:*
+ - [modules/moss/nodes\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/moss/nodes.nix)
+
+
+
+## services\.holochain\.moss\.nodes\.\<name>\.enable
+
+
+
+Run this Moss node, its readings timer and its unit names on the
+dashboards\. A declared instance is a wanted one, so the default is
+` true `; set ` false ` to keep the declaration and stop the node\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/moss/nodes\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/moss/nodes.nix)
+
+
+
+## services\.holochain\.moss\.nodes\.\<name>\.package
+
+
+
+wdocker, with the Holochain binary it runs\. Must belong to ` line `;
+one of another Moss line is refused at evaluation, with both lines
+named\.
+
+
+
+*Type:*
+package
+
+
+
+*Default:*
+
+```nix
+holochainLines.lines.${line}.wdocker
+```
+
+*Declared by:*
+ - [modules/moss/nodes\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/moss/nodes.nix)
+
+
+
+## services\.holochain\.moss\.nodes\.\<name>\.appletNames
+
+
+
+What the dashboards call each Moss tool, keyed by its
+installed_app_id (` applet#... `, as the helper’s ` status ` prints it)\.
+A tool left out reads by its kind and a number (Vines 1, Vines 2)\. A
+tool named here is also expected: when the conductor does not list
+it, it reads “Not running”\.
+
+
+
+*Type:*
+attribute set of string
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{
+  "applet#uhc\$e\$k..." = "General chat";
+}
+```
+
+*Declared by:*
+ - [modules/moss/nodes\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/moss/nodes.nix)
+
+
+
+## services\.holochain\.moss\.nodes\.\<name>\.bootstrapUrl
+
+
+
+The bootstrap server the node’s conductor uses, in place of Moss’s
+production one\. A node and the members it serves must use the same
+server or they never find each other\. ` null ` keeps wdocker’s
+default\. Needs the 0\.16 line\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+
+
+*Example:*
+
+```nix
+"https://bootstrap.example.org"
+```
+
+*Declared by:*
+ - [modules/moss/nodes\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/moss/nodes.nix)
+
+
+
+## services\.holochain\.moss\.nodes\.\<name>\.group
+
+
+
+What the dashboards call the Moss group itself (every ` group# ` app
+on the conductor)\. A display name only: it does not choose or join
+a group, ` inviteFile ` (or the helper’s ` join `) does\. The name is
+given from the exporter’s second run on: its previous file says
+which group apps there are\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+"Moss group"
+```
+
+
+
+*Example:*
+
+```nix
+"Commons"
+```
+
+*Declared by:*
+ - [modules/moss/nodes\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/moss/nodes.nix)
+
+
+
+## services\.holochain\.moss\.nodes\.\<name>\.inviteFile
+
+
+
+A root-only file holding a Moss group invite (a link, or the bare
+` moss-<version>-... ` code, with no trailing newline)\. This is what
+joins a group: when set, a oneshot unit joins the group once the
+daemon answers and restarts the daemon so Moss sees it online; a
+node that already holds a group does nothing, so the file is read
+only on the one start that joins\. The invite carries the group’s
+network seed: only the path reaches the Nix store, systemd passes the
+file as a credential, and the unit’s output never prints the invite\.
+Needs the 0\.16 line, whose wdocker takes the profile name from the
+environment; on 0\.15 join with the helper’s ` join `\.
+
+Delete the file after the join if the machine’s disk is not trusted
+with the seed; the group stays joined\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+
+
+*Example:*
+
+```nix
+"/var/lib/secrets/moss-node-invite"
+```
+
+*Declared by:*
+ - [modules/moss/nodes\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/moss/nodes.nix)
+
+
+
+## services\.holochain\.moss\.nodes\.\<name>\.line
+
+
+
+The Moss line (I2) this node and the group it joins are on\.
+` "moss-0.15" ` is Moss 0\.15\.8 with Holochain 0\.6\.1, the default;
+` "moss-0.16" ` is Moss 0\.16\.0-rc\.4 with the patched Holochain 0\.7\.1
+the Moss pilot runs\. wdocker and the group it joins must be on the
+same line: an invite from the other line is refused\. Only the 0\.16
+line honours ` bootstrapUrl `, ` relayUrl ` and ` inviteFile `\.
+
+
+
+*Type:*
+one of “moss-0\.15”, “moss-0\.16”
+
+
+
+*Default:*
+` "moss-0.15" `, or the line of ` package ` when it is set and ` line ` is not
+
+
+
+*Example:*
+
+```nix
+"moss-0.16"
+```
+
+*Declared by:*
+ - [modules/moss/nodes\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/moss/nodes.nix)
+
+
+
+## services\.holochain\.moss\.nodes\.\<name>\.metrics\.enable
+
+
+
+Write the node’s readings for node_exporter (a timer every 30 s),
+which needs ` services.holochain-edgenode ` with its
+` metricsExporter `\. The exporter asks the conductor through the
+edgenode’s ` hc `, so the conductor and that ` hc ` must be on one
+Holochain line: leave it on for the 0\.15 line beside a 0\.6
+edgenode, and turn it off for the 0\.16 line, whose readings were not
+checked against any ` hc ` (\#166)\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/moss/nodes\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/moss/nodes.nix)
+
+
+
+## services\.holochain\.moss\.nodes\.\<name>\.name
+
+
+
+The wdocker conductor’s name, a local label\.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+the instance’s name, ` <name> `
+
+
+
+*Example:*
+
+```nix
+"lab"
+```
+
+*Declared by:*
+ - [modules/moss/nodes\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/moss/nodes.nix)
+
+
+
+## services\.holochain\.moss\.nodes\.\<name>\.nodeDescription
+
+
+
+The description shown for the node in the group when ` inviteFile ` joins it\. ` null ` keeps wdocker’s default\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+
+
+*Example:*
+
+```nix
+"Always-online node on node-01"
+```
+
+*Declared by:*
+ - [modules/moss/nodes\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/moss/nodes.nix)
+
+
+
+## services\.holochain\.moss\.nodes\.\<name>\.partNames
+
+
+
+What the dashboards call each part (DNA role) of each kind of Moss
+app, keyed by kind: “Group” for the group itself, else the tool’s
+bundle name without Moss’s leading “h”\. A role left out reads as its
+id with a one-letter prefix dropped\.
+
+
+
+*Type:*
+attribute set of attribute set of string
+
+
+
+*Default:*
+
+```nix
+{
+  Group = {
+    assets = "Asset links";
+    foyer = "Foyer";
+    group = "Members and tools";
+  };
+  Vines = {
+    rFiles = "Files";
+    rVines = "Messages";
+  };
+}
+```
+
+*Declared by:*
+ - [modules/moss/nodes\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/moss/nodes.nix)
+
+
+
+## services\.holochain\.moss\.nodes\.\<name>\.passwordFile
+
+
+
+A root-only file holding the conductor password, with no trailing
+newline\. Only the path reaches the Nix store; systemd passes the file
+to the daemon as a credential and the daemon reads it on stdin\. The
+same password is asked for once by the helper’s ` join `\.
+
+
+
+*Type:*
+string
+
+
+
+*Example:*
+
+```nix
+"/var/lib/secrets/moss-node-password"
+```
+
+*Declared by:*
+ - [modules/moss/nodes\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/moss/nodes.nix)
+
+
+
+## services\.holochain\.moss\.nodes\.\<name>\.profileName
+
+
+
+The name the node’s profile takes inside the group when ` inviteFile ` joins it\. ` null ` keeps wdocker’s random ` wdocker-xxxx `\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+
+
+*Example:*
+
+```nix
+"holoport-01"
+```
+
+*Declared by:*
+ - [modules/moss/nodes\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/moss/nodes.nix)
+
+
+
+## services\.holochain\.moss\.nodes\.\<name>\.relayUrl
+
+
+
+The iroh relay the node’s conductor uses; ` kitsune2-bootstrap-srv `
+serves it at ` /relay ` on the bootstrap’s own port\. ` null ` keeps
+wdocker’s default\. Needs the 0\.16 line\.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+
+
+*Example:*
+
+```nix
+"https://bootstrap.example.org/relay"
+```
+
+*Declared by:*
+ - [modules/moss/nodes\.nix](https://github.com/Sensorica/nixos-holochain/blob/main/modules/moss/nodes.nix)
+
+
+
 ## services\.holochain-bootstrap\.enable
 
 
@@ -3127,7 +3703,7 @@ attribute set of ((submodule) or string convertible to it)
 ```nix
 {
   "caddy.service" = "Web server";
-  "moss-node-metrics.timer" = "Moss readings (timer)";
+  "holochain-moss-commons-metrics.timer" = "Moss readings, commons (timer)";
 }
 
 ```

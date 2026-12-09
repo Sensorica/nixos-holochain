@@ -145,7 +145,7 @@ nix copy --to "ssh://root@HOLOPORT_IP?remote-store=/mnt" "$(readlink -f node-01-
 
 ### 3. Before the first boot
 
-`/mnt` is still mounted when the script ends. The example's node-01 runs Grafana with its admin password read from a file, which has to exist before Grafana first starts; `NEW_PASSWORD` is the one you choose. A host that also runs the [Moss node](moss-node.md) reads its conductor password from a file too: without it `moss-node.service` fails with `status=243/CREDENTIALS`, retries every 30 s, and the machine reads "A service is down". On such a host only, the `systemd-ask-password` line asks for a new Moss conductor password and writes it with no trailing newline:
+`/mnt` is still mounted when the script ends. The example's node-01 runs Grafana with its admin password read from a file, which has to exist before Grafana first starts; `NEW_PASSWORD` is the one you choose. A host that also runs the [Moss node](moss-node.md) reads its conductor password from a file too: without it `holochain-moss-moss-node.service` (or `holochain-moss-<name>.service` for an instance of another name) fails with `status=243/CREDENTIALS`, retries every 30 s, and the machine reads "A service is down". On such a host only, the `systemd-ask-password` line asks for a new Moss conductor password and writes it with no trailing newline:
 
 ```bash
 install -d -m 0700 /mnt/var/lib/secrets

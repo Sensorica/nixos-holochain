@@ -141,6 +141,20 @@
         nodeExtra = on06;
       };
       ${onX86 "vmTestHoloportInstall"} = import ../tests/holoport-install-vm.nix args;
+      # Moss instances (I3, #91), on x86_64 only like wdocker: two instances
+      # on two Moss lines get their own unit, user, data directory and label;
+      # the instance named moss-node keeps the single node's user and data
+      # directory (N14, #90); the old options are aliases that evaluate to the
+      # same system as the instance (tests/moss-nodes-options.nix).
+      ${onX86 "mossNodesOptions"} = import ../tests/moss-nodes-options.nix args;
+      # Two instances on moss-0.15 and moss-0.16 on one machine, each running
+      # its own conductor; the 0.16 one joins its own group
+      # (tests/moss-nodes-vm.nix).
+      ${onX86 "vmTestMossNodes"} = import ../tests/moss-nodes-vm.nix args;
+      # Today's single node with a joined group switches to the instance
+      # moss-node and is still in its group, keystore and data untouched
+      # (tests/moss-migration-vm.nix).
+      ${onX86 "vmTestMossMigration"} = import ../tests/moss-migration-vm.nix args;
     };
   };
 }

@@ -39,6 +39,10 @@
         ../modules/holochain/holochain-bootstrap.nix
         ../modules/fleet/admin-plane.nix
         ../modules/fleet/remote-access.nix
+        # Moss instances and the machine-wide Moss page (I3). The old
+        # single-node options of ./moss/holochain-moss-node.nix are aliases,
+        # hidden from the reference.
+        ../modules/moss/nodes.nix
       ];
     };
     optionsDoc = pkgs.nixosOptionsDoc {

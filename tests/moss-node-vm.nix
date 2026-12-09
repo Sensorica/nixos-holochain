@@ -55,34 +55,34 @@ in
       emptypassword = node "empty";
     };
     testScript = ''
-      machine.wait_for_unit("moss-node.service")
+      machine.wait_for_unit("holochain-moss-moss-node.service")
       machine.wait_until_succeeds(
-          "journalctl -u moss-node --no-pager | grep -q 'Daemon ready.'", timeout=300)
-      user = machine.succeed("systemctl show moss-node -p User --value").strip()
+          "journalctl -u holochain-moss-moss-node --no-pager | grep -q 'Daemon ready.'", timeout=300)
+      user = machine.succeed("systemctl show holochain-moss-moss-node -p User --value").strip()
       assert user == "moss-node", user
       machine.succeed("moss-node --help | grep -q 'join \"INVITE_LINK\"'")
       listing = machine.succeed("moss-node wdocker list")
       assert "vmtest" in listing and "running" in listing, listing
 
-      machine.succeed("systemctl start moss-node-metrics.service")
+      machine.succeed("systemctl start holochain-moss-moss-node-metrics.service")
       # 300 s like the daemon waits: on a loaded runner the first "up" reading comes late (#110).
       machine.wait_until_succeeds(
           "grep -q 'holochain_conductor_up{conductor=\"Moss\"} 1' /var/lib/prometheus-node-exporter-text-files/moss-node.prom",
           timeout=300)
 
-      machine.succeed("systemctl restart moss-node")
+      machine.succeed("systemctl restart holochain-moss-moss-node")
       machine.wait_until_succeeds(
-          "test $(journalctl -u moss-node --no-pager | grep -c 'Daemon ready.') -ge 2", timeout=300)
+          "test $(journalctl -u holochain-moss-moss-node --no-pager | grep -c 'Daemon ready.') -ge 2", timeout=300)
 
       nopassword.wait_for_unit("multi-user.target")
       nopassword.sleep(20)
-      journal = nopassword.succeed("journalctl -u moss-node --no-pager")
+      journal = nopassword.succeed("journalctl -u holochain-moss-moss-node --no-pager")
       assert "Daemon ready." not in journal, "the daemon started without its password"
 
       # An empty file is refused before wdaemon sees it, so no
       # conductor is created with an empty password.
       emptypassword.wait_until_succeeds(
-          "journalctl -u moss-node --no-pager | grep -q 'is empty; write the conductor password'", timeout=300)
+          "journalctl -u holochain-moss-moss-node --no-pager | grep -q 'is empty; write the conductor password'", timeout=300)
       emptypassword.fail("ls /var/lib/moss-node/.local/share/wdocker/0.15.x/conductors/vmtest")
     '';
   }
