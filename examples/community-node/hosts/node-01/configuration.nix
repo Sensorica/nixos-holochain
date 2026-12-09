@@ -8,7 +8,7 @@
 
   networking.hostName = "node-01";
 
-  services.holochain-grafana = {
+  services.holochain.fleet.grafana = {
     enable = true;
     openFirewall = true;
     # Written by hand on the node before the first switch, root-only, never

@@ -12,7 +12,7 @@
   # instead of the module default, which would sit world-readable in the Nix
   # store. Create the file before the first `colmena apply`;
   # `adminPasswordFile` in docs/module-options.md gives the exact commands.
-  services.holochain-grafana = {
+  services.holochain.fleet.grafana = {
     enable = true;
     openFirewall = true;
     adminPasswordFile = "/var/lib/secrets/grafana-admin-password";

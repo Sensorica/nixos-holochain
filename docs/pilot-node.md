@@ -20,7 +20,7 @@ Moss's own warning applies: this build cannot talk to stock Moss, and a profile 
 
 ## The bootstrap and relay server
 
-`services.holochain-bootstrap` gains an `nginx` block. With it, nginx holds ports 80 and 443 and the Let's Encrypt certificate, and the server listens on `127.0.0.1:7843` in plain HTTP behind it. nginx forwards `/relay` as a WebSocket, which is how the iroh relay talks.
+`services.holochain.bootstrap` gains an `nginx` block. With it, nginx holds ports 80 and 443 and the Let's Encrypt certificate, and the server listens on `127.0.0.1:7843` in plain HTTP behind it. nginx forwards `/relay` as a WebSocket, which is how the iroh relay talks.
 
 ```nix
 {
@@ -31,13 +31,13 @@ Moss's own warning applies: this build cannot talk to stock Moss, and a profile 
     defaults.email = "ops@example.org";
   };
 
-  services.holochain-bootstrap = {
+  services.holochain.bootstrap = {
     enable = true;
     package = nixos-holochain.packages.${pkgs.system}.bootstrap-srv-0_7_1;
     openFirewall = true; # 80, 443 and UDP 7842
     nginx = {
       enable = true;
-      host = "bootstrap.example.org"; # a public DNS name that reaches this machine
+      domain = "bootstrap.example.org"; # a public DNS name that reaches this machine
     };
   };
 }
@@ -53,8 +53,7 @@ QUIC address discovery cannot sit behind a TCP proxy. It stays on UDP 7842 on th
 {
   imports = [nixos-holochain.nixosModules.holochain-moss-node];
 
-  services.holochain-moss-node = {
-    enable = true;
+  services.holochain.moss.nodes.moss-node = {
     package = nixos-holochain.packages.${pkgs.system}.wdocker-0_16;
     name = "pilot";
     passwordFile = "/var/lib/secrets/moss-node-password";
@@ -73,7 +72,7 @@ QUIC address discovery cannot sit behind a TCP proxy. It stays on UDP 7842 on th
 - The invite is the group's network seed. Only its path reaches the Nix store; systemd hands the file over as a credential. wdocker prints the invite and, after a join, the installed app, so the unit sends its output to a private file and the journal gets one of four reasons (`invalid invite (wrong-format)`, `(version-mismatch)`, `(invalid-seed)`, `(invalid-progenitor)`) or `Failed to fetch resource`, and nothing that can echo the seed. `moss-node join "INVITE"` at a terminal shows the whole error.
 - The tools the group's stewards tagged "always-online nodes should install this tool" are installed by the daemon every five minutes, as on the 0.15 line. Tag the Nondominium tool in the group's settings.
 - `metrics.enable = false`: the readings exporter asks the conductor through the edgenode's `hc`, and no `hc` of the 0.7.1 line was checked against this node. A Holoport that also runs the 0.6.3 fleet conductor keeps its 0.15 Moss node's readings; the pilot node shows on no dashboard yet.
-- `services.holochain-moss-node` is the single node, the instance `moss-node` of `services.holochain.moss.nodes` ([moss-node.md](moss-node.md#several-nodes-on-one-machine)). A Holoport that runs a 0.15 Moss node can run the pilot node beside it as a second instance on `line = "moss-0.16"`, with its own unit, user and data directory.
+- The instance `moss-node` is where the single node of `services.holochain-moss-node` migrated, and it keeps that node's user and data directory ([moss-node.md](moss-node.md#several-nodes-on-one-machine)). A Holoport that runs a 0.15 Moss node can run the pilot node beside it as a second instance on `line = "moss-0.16"`, with its own unit, user and data directory.
 
 Write the two secret files as root before the switch, with no trailing newline, and keep the invite out of shell history (a leading space with `HISTCONTROL=ignorespace`):
 

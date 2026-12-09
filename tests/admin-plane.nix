@@ -16,11 +16,11 @@
         nixos-holochain.nixosModules.admin-plane
         nixos-holochain.nixosModules.holochain-grafana
       ];
-      services.holochain-grafana.enable = true;
-      services.holochain-grafana.adminPasswordFile = "/var/lib/secrets/grafana-admin-password";
+      services.holochain.fleet.grafana.enable = true;
+      services.holochain.fleet.grafana.adminPasswordFile = "/var/lib/secrets/grafana-admin-password";
       # recursiveUpdate, not `//`: a shallow merge of `grafana.cookieSecure`
       # would drop `grafana.domain`, and with it the setting under test.
-      services.admin-plane =
+      services.holochain.fleet.adminPlane =
         lib.recursiveUpdate {
           enable = true;
           headscale = {
@@ -63,7 +63,7 @@
     then []
     else m)
   secure.services.prometheus.exporters.node.extraFlags;
-  driftDir = secure.services.admin-plane.dnsDrift.textfileDirectory;
+  driftDir = secure.services.holochain.fleet.adminPlane.dnsDrift.textfileDirectory;
 in
   assert lib.assertMsg (secure.services.grafana.settings.security.cookie_secure == true)
   "cookieSecure left at its default must render cookie_secure = true";

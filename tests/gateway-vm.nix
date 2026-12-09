@@ -27,7 +27,7 @@ pkgs.testers.nixosTest {
     ];
     environment.systemPackages = [pkgs.jq];
 
-    services.holochain-edgenode = {
+    services.holochain.edgenode = {
       enable = true;
       appPort = 8888;
       happs.dino-adventure = {
@@ -36,7 +36,7 @@ pkgs.testers.nixosTest {
       };
     };
 
-    services.holochain-http-gateway = {
+    services.holochain.gateway = {
       enable = true;
       allowedAppIds = ["dino-adventure"];
       allowedFns.dino-adventure = ["dino_adventure/get_all_dinos_local"];

@@ -2,7 +2,7 @@
 
 `nixosModules.admin-plane` turns one machine of a fleet into its admin plane: [Headscale](https://headscale.net), the self-hosted Tailscale coordination server the other machines log into, and optionally Grafana under its own public name. Both sit behind nginx with Let's Encrypt. Holochain does not use any of it; its peers meet through their own bootstrap and relay servers.
 
-The client side is `nixosModules.remote-access` (`services.remote-access`): a Tailscale client logged into the fleet's Headscale, with the tailnet interface trusted so SSH and Grafana answer there without being opened to the LAN.
+The client side is `nixosModules.remote-access` (`services.holochain.fleet.remoteAccess`): a Tailscale client logged into the fleet's Headscale, with the tailnet interface trusted so SSH and Grafana answer there without being opened to the LAN.
 
 The examples below use `hs.example.org` and `grafana.example.org` for the public names, `node-01` for the admin-plane machine and `fleet.internal` as `headscale.baseDomain`.
 
@@ -10,7 +10,7 @@ The examples below use `hs.example.org` and `grafana.example.org` for the public
 
 1. **DNS.** An A record for the Headscale name pointing at the site's public IPv4, and the Grafana name as a CNAME to it. At a registrar whose DNS API is closed to small accounts (GoDaddy's, under ten domains) they are plain records edited by hand.
 2. **Router.** A fixed LAN address for the admin-plane machine (a DHCP reservation, or a static address outside the DHCP pool set in the host's NixOS config), and TCP 80 and 443 forwarded to it. Nothing else: SSH (22), Grafana (3000) and Prometheus (9090) stay closed on the public address. Port 80 only serves the ACME challenge and the redirect to HTTPS.
-3. **Grafana password.** With `grafana.domain` set, Grafana's login page is the only gate on a public name. `services.holochain-grafana.adminPasswordFile` must hold a strong password before the switch.
+3. **Grafana password.** With `grafana.domain` set, Grafana's login page is the only gate on a public name. `services.holochain.fleet.grafana.adminPasswordFile` must hold a strong password before the switch.
    The session cookie is then `Secure` (`grafana.cookieSecure`, default `true`), so logging in works on the public name and on `localhost` only: on `http://<host>:3000` the login page loops. Set `grafana.cookieSecure = false` on a host that must also take logins by LAN or tailnet address.
 
 Order matters: the certificates are ordered during the switch, over port 80. A switch made before the DNS records resolve and the forwards exist leaves nginx on a self-signed placeholder; fix the cause, then `sudo systemctl restart acme-order-renew-<name>`.
@@ -44,7 +44,7 @@ sudo headscale users list
 sudo headscale preauthkeys create --user 1 --expiration 1h
 ```
 
-On a fleet host, write the key root-only to `/var/lib/secrets/headscale-authkey`, set `services.remote-access.loginServer` to the Headscale URL (once, for the whole fleet) and `services.remote-access.enable = true` in its configuration, and rebuild it. The key is read once, at the first connection.
+On a fleet host, write the key root-only to `/var/lib/secrets/headscale-authkey`, set `services.holochain.fleet.remoteAccess.loginServer` to the Headscale URL (once, for the whole fleet) and `services.holochain.fleet.remoteAccess.enable = true` in its configuration, and rebuild it. The key is read once, at the first connection.
 
 On a laptop:
 
@@ -83,7 +83,7 @@ To stop correcting it by hand, set `duckdns = { enable = true; name = "<name>"; 
 The Headscale name is baked into every client's state, which is why it is a name and not an address. To move the server:
 
 1. Stop Headscale on the old machine and copy its state directory (`/var/lib/headscale`: the SQLite database and the Noise private key) to the new one.
-2. Enable `services.admin-plane` on the new machine with the same `headscale.domain`, and disable it on the old one.
+2. Enable `services.holochain.fleet.adminPlane` on the new machine with the same `headscale.domain`, and disable it on the old one.
 3. Point the DNS records at the new site, set up its router forwards, and switch the new machine.
 
 Clients reconnect to the same name with the same keys. Copying the state is what keeps the machine keys valid; starting from an empty database means re-joining every machine.

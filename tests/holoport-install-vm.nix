@@ -70,7 +70,7 @@ pkgs.testers.nixosTest {
 
   testScript = let
     toplevel = holoportTarget.config.system.build.toplevel;
-    hc = "${holoportTarget.config.services.holochain-edgenode.hcPackage}/bin/hc";
+    hc = "${holoportTarget.config.services.holochain.edgenode.hcPackage}/bin/hc";
   in ''
     import os
     import subprocess

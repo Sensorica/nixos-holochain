@@ -43,9 +43,9 @@
             {
               networking.hostName = "monitor";
               system.stateVersion = "26.05";
-              services.holochain-grafana.enable = true;
+              services.holochain.fleet.grafana.enable = true;
               # Evaluated, never booted: the file is not read.
-              services.holochain-grafana.adminPasswordFile = "/var/lib/secrets/grafana-admin-password";
+              services.holochain.fleet.grafana.adminPasswordFile = "/var/lib/secrets/grafana-admin-password";
             }
           ]
           ++ extra;
@@ -77,7 +77,7 @@
       _module.args.inputs = inputs;
     };
     hcOnPath = {config, ...}: {
-      environment.systemPackages = [config.services.holochain-edgenode.hcPackage];
+      environment.systemPackages = [config.services.holochain.edgenode.hcPackage];
     };
     # The test driver's default node is a single core with 1G of RAM, on
     # which the conductor needs five minutes to come up and compiling an
@@ -97,7 +97,7 @@
     # A scrape target vmTestGrafana names and nothing listens on.
     deadTarget = "127.0.0.1:9999";
     on06 = {
-      services.holochain-edgenode = {
+      services.holochain.edgenode = {
         package = holonix06.holochain;
         hcPackage = holonix06.hc;
       };

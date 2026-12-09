@@ -39,11 +39,11 @@ in
       };
       # The 0.15 instance's readings go through the edgenode's exporter, whose
       # hc must be on the same Holochain line as that conductor (0.6).
-      services.holochain-edgenode = {
+      services.holochain.edgenode = {
         enable = true;
         package = inputs.holonix-0_6.packages.${system}.holochain;
         hcPackage = inputs.holonix-0_6.packages.${system}.hc;
-        metricsExporter.enable = true;
+        nodeExporter.enable = true;
       };
       services.holochain.moss.nodes = {
         commons = {

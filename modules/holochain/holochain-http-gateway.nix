@@ -27,8 +27,8 @@
   holochainLines,
   ...
 }: let
-  cfg = config.services.holochain-http-gateway;
-  edgenode = config.services.holochain-edgenode;
+  cfg = config.services.holochain.gateway;
+  edgenode = config.services.holochain.edgenode;
 
   # Gateway 0.3.x speaks to a 0.6 conductor, 0.4.x to a 0.7 one; the client
   # protocol is not compatible across the two. The line a gateway is on is
@@ -61,7 +61,7 @@
   # placeholder any more, and the grep that proves it has to stay empty.
   launcher =
     lib.warnIf (wildcarded != {}) ''
-      services.holochain-http-gateway.allowedFns exposes every function of ${lib.concatStringsSep ", " (lib.attrNames wildcarded)} through "*". The gateway does not tell reads from writes, so this publishes the app's write functions to anything that can reach ${cfg.address}:${toString cfg.port}.
+      services.holochain.gateway.allowedFns exposes every function of ${lib.concatStringsSep ", " (lib.attrNames wildcarded)} through "*". The gateway does not tell reads from writes, so this publishes the app's write functions to anything that can reach ${cfg.address}:${toString cfg.port}.
     ''
     (pkgs.writeShellScript "hc-http-gw-launch" ''
       exec ${pkgs.coreutils}/bin/env ${lib.concatStringsSep " " perAppEnv} \
@@ -70,19 +70,19 @@
           --port ${toString cfg.port}
     '');
 in {
-  imports = [./holochain-services.nix];
+  imports = [./holochain-services.nix (import ../renamed-options.nix {inherit lib;}).gateway];
 
-  options.services.holochain-http-gateway = {
+  options.services.holochain.gateway = {
     enable = lib.mkEnableOption "the Holochain HTTP gateway in front of the local conductor";
 
     package = lib.mkOption {
       type = lib.types.package;
       default = holochainLines.lines.${edgenode.line}.gateway;
-      defaultText = lib.literalMD "the `gateway` of `services.holochain-edgenode.line`: 0.4.x for Holochain 0.7, 0.3.x for 0.6";
+      defaultText = lib.literalMD "the `gateway` of `services.holochain.edgenode.line`: 0.4.x for Holochain 0.7, 0.3.x for 0.6";
       description = ''
         The `hc-http-gw` package to run, on the conductor's line. The default
         is built from the tagged upstream source for
-        {option}`services.holochain-edgenode.line`, so it does not have to be
+        {option}`services.holochain.edgenode.line`, so it does not have to be
         set by hand when the conductor's line changes; a gateway of another
         line is refused at evaluation.
       '';
@@ -94,7 +94,7 @@ in {
       description = ''
         Address the gateway binds to, passed as `--address` (`HC_GW_ADDRESS`).
         The default keeps it on loopback; set it to `0.0.0.0` and turn on
-        {option}`services.holochain-http-gateway.openFirewall` to serve a LAN.
+        {option}`services.holochain.gateway.openFirewall` to serve a LAN.
       '';
     };
 
@@ -109,7 +109,7 @@ in {
     adminPort = lib.mkOption {
       type = lib.types.port;
       default = edgenode.adminPort;
-      defaultText = lib.literalExpression "config.services.holochain-edgenode.adminPort";
+      defaultText = lib.literalExpression "config.services.holochain.edgenode.adminPort";
       description = ''
         Admin websocket port of the conductor the gateway drives. It becomes
         `HC_GW_ADMIN_WS_URL=ws://127.0.0.1:<adminPort>`, which the binary
@@ -126,7 +126,7 @@ in {
         `HC_GW_ALLOWED_APP_IDS`. Empty, the default, exposes nothing: the
         gateway runs and refuses every zome-call path. Each id listed here
         needs a matching entry in
-        {option}`services.holochain-http-gateway.allowedFns`.
+        {option}`services.holochain.gateway.allowedFns`.
       '';
     };
 
@@ -186,7 +186,7 @@ in {
       type = lib.types.bool;
       default = false;
       description = ''
-        Open {option}`services.holochain-http-gateway.port` in the firewall.
+        Open {option}`services.holochain.gateway.port` in the firewall.
         Leave it off unless the gateway is meant to be reachable from other
         machines; the conductor's admin interface is reachable through
         anything the gateway is allowed to call.
@@ -199,16 +199,16 @@ in {
       {
         assertion = edgenode.enable;
         message = ''
-          services.holochain-http-gateway.enable requires
-          services.holochain-edgenode.enable: the gateway drives a local
+          services.holochain.gateway.enable requires
+          services.holochain.edgenode.enable: the gateway drives a local
           conductor through its admin websocket.
         '';
       }
       {
         assertion = gatewayLine == null || gatewayLine == edgenode.line;
         message = ''
-          services.holochain-http-gateway takes pieces from two Holochain lines: the edgenode's line is "${edgenode.line}", but the gateway (${lib.getName cfg.package} ${lib.getVersion cfg.package}) is on line "${toString gatewayLine}".
-          Drop services.holochain-http-gateway.package to take the gateway of line "${edgenode.line}".
+          services.holochain.gateway takes pieces from two Holochain lines: the edgenode's line is "${edgenode.line}", but the gateway (${lib.getName cfg.package} ${lib.getVersion cfg.package}) is on line "${toString gatewayLine}".
+          Drop services.holochain.gateway.package to take the gateway of line "${edgenode.line}".
         '';
       }
       {
@@ -216,7 +216,7 @@ in {
         message = let
           missing = lib.filter (app: !(cfg.allowedFns ? ${app})) cfg.allowedAppIds;
         in ''
-          services.holochain-http-gateway.allowedFns has no entry for
+          services.holochain.gateway.allowedFns has no entry for
           ${lib.concatStringsSep ", " missing}. The gateway refuses to start
           when an allowed app id has no HC_GW_ALLOWED_FNS_<app-id> variable.
         '';
@@ -224,14 +224,14 @@ in {
       {
         assertion = lib.all (fns: !(lib.elem "*" fns) || fns == ["*"]) (lib.attrValues cfg.allowedFns);
         message = ''
-          services.holochain-http-gateway.allowedFns mixes "*" with named
+          services.holochain.gateway.allowedFns mixes "*" with named
           functions. The gateway matches "*" against the whole value, so a
           mixed list fails to parse and the service does not start.
         '';
       }
     ];
 
-    services.holochain-services.units."holochain-http-gateway.service" = {
+    services.holochain.services.units."holochain-http-gateway.service" = {
       name = "HTTP gateway";
       version = lib.getVersion cfg.package;
     };

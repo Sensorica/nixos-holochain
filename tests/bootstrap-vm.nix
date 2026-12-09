@@ -33,7 +33,7 @@ pkgs.testers.nixosTest {
         memorySize = 2048;
         diskSize = 4096;
       };
-      services.holochain-edgenode = {
+      services.holochain.edgenode = {
         enable = true;
         bootstrapUrl = "http://bootstrap:${toString port}";
         relayUrl = "http://bootstrap:443/relay";
@@ -50,7 +50,7 @@ pkgs.testers.nixosTest {
   in {
     bootstrap = {
       imports = [self.nixosModules.holochain-bootstrap];
-      services.holochain-bootstrap = {
+      services.holochain.bootstrap = {
         enable = true;
         openFirewall = true;
       };

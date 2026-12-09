@@ -16,18 +16,18 @@
 # it. Both facts were read out of the pulled image, not out of documentation.
 #
 # The fleet's own `holochain_*` series come from
-# `services.holochain-edgenode.conductorMetrics`, which is a separate module and
+# `services.holochain.edgenode.conductorMetrics`, which is a separate module and
 # needs none of this.
 {
   config,
   lib,
   ...
 }: let
-  cfg = config.services.holochain-windtunnel;
+  cfg = config.services.holochain.windtunnel;
 in {
-  imports = [./holochain-services.nix];
+  imports = [./holochain-services.nix (import ../renamed-options.nix {inherit lib;}).windtunnel];
 
-  options.services.holochain-windtunnel = {
+  options.services.holochain.windtunnel = {
     enable = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -45,7 +45,7 @@ in {
 
         Enabling this donates the machine. It does not feed the fleet
         dashboard: the `holochain_*` series come from
-        `services.holochain-edgenode.conductorMetrics`, and nothing in this
+        `services.holochain.edgenode.conductorMetrics`, and nothing in this
         module exposes a Prometheus endpoint. Off by default, deliberately.
       '';
     };
@@ -116,7 +116,7 @@ in {
   config = lib.mkIf cfg.enable {
     # The container's unit, which the dashboards list among the node's
     # services: the only trace of this module on them.
-    services.holochain-services.units."${config.virtualisation.oci-containers.backend}-wind-tunnel-runner.service" = "Wind Tunnel runner";
+    services.holochain.services.units."${config.virtualisation.oci-containers.backend}-wind-tunnel-runner.service" = "Wind Tunnel runner";
 
     virtualisation.oci-containers = {
       backend = lib.mkDefault cfg.backend;

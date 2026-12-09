@@ -15,9 +15,11 @@
   lib,
   ...
 }: let
-  cfg = config.services.remote-access;
+  cfg = config.services.holochain.fleet.remoteAccess;
 in {
-  options.services.remote-access = {
+  imports = [(import ../renamed-options.nix {inherit lib;}).remoteAccess];
+
+  options.services.holochain.fleet.remoteAccess = {
     enable = lib.mkEnableOption "the Tailscale client, logged into the fleet's Headscale";
 
     loginServer = lib.mkOption {
@@ -41,7 +43,7 @@ in {
     assertions = [
       {
         assertion = cfg.loginServer != null;
-        message = "services.remote-access.loginServer must name the fleet's Headscale (for example https://hs.example.org) when services.remote-access.enable is set.";
+        message = "services.holochain.fleet.remoteAccess.loginServer must name the fleet's Headscale (for example https://hs.example.org) when services.holochain.fleet.remoteAccess.enable is set.";
       }
     ];
     services.tailscale = {

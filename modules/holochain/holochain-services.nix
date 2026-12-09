@@ -25,12 +25,12 @@
   pkgs,
   ...
 }: let
-  cfg = config.services.holochain-services;
+  cfg = config.services.holochain.services;
 
   # The modules whose units are listed. `or false`, because a machine may
   # import this file through one module without having the others.
-  holochainModules = ["holochain-edgenode" "holochain-grafana" "holochain-http-gateway" "holochain-windtunnel" "holochain-bootstrap"];
-  anyEnabled = lib.any (name: config.services.${name}.enable or false) holochainModules;
+  holochainModules = [["edgenode"] ["fleet" "grafana"] ["gateway"] ["windtunnel"] ["bootstrap"]];
+  anyEnabled = lib.any (path: lib.attrByPath (path ++ ["enable"]) false config.services.holochain) holochainModules;
 
   # The holochain_service_* series, written by observability/service-readings.nix.
   inherit
@@ -42,7 +42,9 @@
     healthScript
     ;
 in {
-  options.services.holochain-services = {
+  imports = [(import ../renamed-options.nix {inherit lib;}).services];
+
+  options.services.holochain.services = {
     units = lib.mkOption {
       type = lib.types.attrsOf (lib.types.coercedTo lib.types.str (name: {inherit name;}) (lib.types.submodule {
         options = {
@@ -57,7 +59,7 @@ in {
             example = "Workshop";
             description = ''
               For a unit that runs a Holochain conductor, the `conductor` label
-              its readings carry (`services.holochain-edgenode.conductorMetrics.name`
+              its readings carry (`services.holochain.edgenode.conductorMetrics.name`
               for an edgenode). The service then reads Not answering when the
               conductor does not answer its admin interface, and No fresh
               readings when its readings are old, although systemd says the
@@ -130,7 +132,7 @@ in {
         keeps failing and restarting, has stopped or does not answer. A unit
         systemd does not run has no row; evaluation warns about a listed unit
         this configuration does not define.
-        `services.holochain-grafana.overviewUnits`, on the monitor, adds units
+        `services.holochain.fleet.grafana.overviewUnits`, on the monitor, adds units
         to watch on every node on top of these.
       '';
     };
@@ -167,7 +169,7 @@ in {
         `holochain-service-health.prom` in `textfileDirectory`. A service
         whose unit is active reads Not answering on the dashboards when its
         check fails, and No fresh readings when the last check is older than
-        `services.holochain-grafana.states.staleAfterSeconds`. The bootstrap
+        `services.holochain.fleet.grafana.states.staleAfterSeconds`. The bootstrap
         module adds its `/health` here.
       '';
     };
@@ -179,8 +181,8 @@ in {
       description = ''
         The directory node_exporter's textfile collector reads on this
         machine, where the list of services and the health readings are
-        written. Set by `services.holochain-edgenode` when its
-        `metricsExporter` is on, and by `services.holochain-grafana` on a
+        written. Set by `services.holochain.edgenode` when its
+        `nodeExporter` is on, and by `services.holochain.fleet.grafana` on a
         monitor; on another machine that runs node_exporter with a textfile
         collector of its own (a machine that only runs the bootstrap server,
         say), set it to that collector's directory. Null writes nothing, and
@@ -191,7 +193,7 @@ in {
 
   config = lib.mkMerge [
     {
-      services.holochain-services.units = lib.mkIf anyEnabled (lib.mkMerge [
+      services.holochain.services.units = lib.mkIf anyEnabled (lib.mkMerge [
         (lib.mkIf config.services.prometheus.exporters.node.enable {
           "prometheus-node-exporter.service" = {
             name = "Machine readings";
@@ -245,7 +247,7 @@ in {
         missing = builtins.filter (unit: !declared unit) (builtins.attrNames cfg.units);
       in
         lib.optional (anyEnabled && missing != []) ''
-          services.holochain-services.units lists ${lib.concatMapStringsSep ", " (unit: "\"${unit}\"") missing}, which this configuration does not define as a systemd unit. A unit systemd does not run has no row on the Holochain dashboards, so it would be missing without a word. Remove it, or list the unit that actually runs.
+          services.holochain.services.units lists ${lib.concatMapStringsSep ", " (unit: "\"${unit}\"") missing}, which this configuration does not define as a systemd unit. A unit systemd does not run has no row on the Holochain dashboards, so it would be missing without a word. Remove it, or list the unit that actually runs.
         '';
     }
 

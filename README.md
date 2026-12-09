@@ -23,7 +23,7 @@ One module set serves both lines. The version of the conductor package a node ru
 `vmTestWindtunnel` runs no conductor, so it belongs to neither line. To run a node on 0.6.3, set both packages in its `configuration.nix`, whose first line becomes `{config, pkgs, inputs, ...}:` so that `inputs` (passed by the template's `specialArgs`) and `pkgs` are in scope:
 
 ```nix
-services.holochain-edgenode = {
+services.holochain.edgenode = {
   package = inputs.nixos-holochain.packages.${pkgs.stdenv.hostPlatform.system}.holochain-0_6;
   hcPackage = inputs.nixos-holochain.packages.${pkgs.stdenv.hostPlatform.system}.hc-0_6;
 };
@@ -105,7 +105,7 @@ Take the input, the `holonix` follows line (the module reads its default conduct
       modules = [
         nixos-holochain.nixosModules.holochain-edgenode
         {
-          services.holochain-edgenode = {
+          services.holochain.edgenode = {
             enable = true;
             openFirewall = true;
             happs.my-app = {
@@ -160,7 +160,11 @@ nixos-rebuild build-vm --flake github:Sensorica/nixos-holochain#observability-vm
 | `holochain-bootstrap` | The Kitsune2 bootstrap and relay server on your own machine, so a fleet finds itself without the Foundation's test server or the internet. See [Running your own bootstrap and relay](docs/deployment.md#running-your-own-bootstrap-and-relay). |
 | `holochain-moss-node` | Moss groups' always-online nodes as services, beside the edgenode: `services.holochain.moss.nodes.<name>`, one per group and each on its own Moss line, with their readings and a Grafana page. Not part of `nixosModules.default`, because each node runs a conductor of its own. See [`docs/moss-node.md`](docs/moss-node.md). |
 
-Key options for `services.holochain-edgenode`:
+Every module's options live under one namespace, `services.holochain.<part>`: `edgenode`, `gateway`, `bootstrap`, `windtunnel`, `services`, `moss`, and the fleet's `fleet.grafana`, `fleet.adminPlane` and `fleet.remoteAccess`.
+The module names stay as they are.
+The paths used before v0.1.0 (`services.holochain-edgenode`, `services.holochain-grafana`, `services.admin-plane` and the others) still evaluate, as aliases that warn with the new path, until the release after v0.1.0; the [CHANGELOG](CHANGELOG.md) lists every rename.
+
+Key options for `services.holochain.edgenode`:
 
 | Option | Default | Description |
 |--------|---------|-------------|
@@ -171,11 +175,11 @@ Key options for `services.holochain-edgenode`:
 | `adminPort` | `4444` | Admin WebSocket port |
 | `appPort` | `8888` | App WebSocket port |
 | `happs` | `{}` | hApps to install at first boot |
-| `metricsExporter.enable` | `false` | node_exporter for host metrics |
+| `nodeExporter.enable` | `false` | node_exporter for host metrics |
 | `conductorMetrics.enable` | `false` | The conductor's own `holochain_*` series |
 | `openFirewall` | `false` | Open firewall ports |
 
-The full reference for `holochain-edgenode`, `holochain-grafana`, `holochain-http-gateway`, `holochain-windtunnel`, `holochain-bootstrap`, `holochain-services` (the list of services every module feeds to the dashboards) and the Moss nodes (`services.holochain.moss`) is [`docs/module-options.md`](docs/module-options.md), generated from the declarations by `nix build .#options-doc`. How the Moss nodes run, and how the single node migrates, is in [`docs/moss-node.md`](docs/moss-node.md#as-a-nixos-service).
+The full reference for `holochain-edgenode`, `holochain-grafana`, `holochain-http-gateway`, `holochain-windtunnel`, `holochain-bootstrap`, `holochain-services` (the list of services every module feeds to the dashboards), the Moss nodes (`services.holochain.moss`), and the fleet's `admin-plane` and `remote-access` (`services.holochain.fleet`) is [`docs/module-options.md`](docs/module-options.md), generated from the declarations by `nix build .#options-doc`. How the Moss nodes run, and how the single node migrates, is in [`docs/moss-node.md`](docs/moss-node.md#as-a-nixos-service).
 
 ---
 

@@ -7,7 +7,7 @@
 Fetch it by hash, so the configuration is reproducible and the bundle stays out of git:
 
 ```nix
-services.holochain-edgenode.happs = {
+services.holochain.edgenode.happs = {
   dino-adventure = {
     src = pkgs.fetchurl {
       url = "https://github.com/holochain/dino-adventure/releases/download/v0.3.0/dino-adventure-v0.3.0.happ";

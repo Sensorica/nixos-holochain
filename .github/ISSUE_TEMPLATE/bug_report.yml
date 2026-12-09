@@ -29,7 +29,7 @@ body:
     id: holochain-line
     attributes:
       label: Holochain line
-      description: Which Holochain line the conductor runs. The default `services.holochain-edgenode.package` comes from holonix `main-0.7`; 0.6 means you pointed `package` and `hcPackage` at a 0.6 build, such as this flake's `holochain-0_6` and `hc-0_6`.
+      description: Which Holochain line the conductor runs. The default `services.holochain.edgenode.package` comes from holonix `main-0.7`; 0.6 means you pointed `package` and `hcPackage` at a 0.6 build, such as this flake's `holochain-0_6` and `hc-0_6`.
       options:
         - "0.7"
         - "0.6"

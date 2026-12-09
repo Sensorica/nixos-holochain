@@ -20,18 +20,18 @@
 
   list = monitor [
     {
-      services.holochain-grafana.scrapeTargets = ["127.0.0.1:9100" "node-02:9100" "10.0.0.3:9100" "[fd00::7]:9100"];
+      services.holochain.fleet.grafana.scrapeTargets = ["127.0.0.1:9100" "node-02:9100" "10.0.0.3:9100" "[fd00::7]:9100"];
     }
   ];
   # Two loopback ports in list form both take the host name.
   shared = monitor [
     {
-      services.holochain-grafana.scrapeTargets = ["localhost:9100" "[::1]:9101"];
+      services.holochain.fleet.grafana.scrapeTargets = ["localhost:9100" "[::1]:9101"];
     }
   ];
   named = monitor [
     {
-      services.holochain-grafana = {
+      services.holochain.fleet.grafana = {
         scrapeTargets = {
           lab-1 = {
             address = "node-01:9100";
@@ -59,21 +59,21 @@
       };
     }
   ];
-  noRoom = monitor [{services.holochain-grafana.dashboards = fixtures;}];
+  noRoom = monitor [{services.holochain.fleet.grafana.dashboards = fixtures;}];
   shipped = ../observability/dashboards;
   # A dashboards directory inside a package whose build always fails. Choosing
   # the home page must not build it, or a system whose dashboards come from a
   # package would not evaluate where import-from-derivation is off.
   unbuilt = monitor [
     {
-      services.holochain-grafana.dashboards = "${pkgs.runCommand "dashboards-never-built" {} "exit 1"}/dashboards";
+      services.holochain.fleet.grafana.dashboards = "${pkgs.runCommand "dashboards-never-built" {} "exit 1"}/dashboards";
     }
   ];
   # The shipped dashboards under states other than every default, as a fleet
   # recalibrated at the event would set them.
   restated = monitor [
     {
-      services.holochain-grafana.states = {
+      services.holochain.fleet.grafana.states = {
         staleAfterSeconds = 120;
         silentAfterSeconds = 900;
         inStepShare = 0.8;
@@ -93,11 +93,11 @@
       modules.holochain-bootstrap
       modules.holochain-windtunnel
       {
-        services.holochain-edgenode = {
+        services.holochain.edgenode = {
           enable = true;
           # One app, so the installer is listed; its bundle is never built.
           happs.demo.src = pkgs.writeText "demo.happ" "";
-          metricsExporter = {
+          nodeExporter = {
             enable = true;
             textfileDirectory = "/var/lib/holochain-textfiles";
           };
@@ -106,9 +106,9 @@
             name = "Workshop";
           };
         };
-        services.holochain-http-gateway.enable = true;
-        services.holochain-bootstrap.enable = bootstrap;
-        services.holochain-windtunnel.enable = true;
+        services.holochain.gateway.enable = true;
+        services.holochain.bootstrap.enable = bootstrap;
+        services.holochain.windtunnel.enable = true;
         services.openssh.enable = true;
         services.tailscale.enable = true;
       }
@@ -121,13 +121,12 @@
     modules.edgenode
     modules.holochain-moss-node
     {
-      services.holochain-edgenode = {
+      services.holochain.edgenode = {
         enable = true;
-        metricsExporter.enable = true;
+        nodeExporter.enable = true;
         conductorMetrics.enable = true;
       };
-      services.holochain-moss-node = {
-        enable = true;
+      services.holochain.moss.nodes.moss-node = {
         passwordFile = "/var/lib/secrets/moss-node-password";
       };
     }
@@ -142,7 +141,7 @@
   # no loopback leaves this machine's host name.
   homeNamed = monitor [
     {
-      services.holochain-grafana.scrapeTargets = {
+      services.holochain.fleet.grafana.scrapeTargets = {
         lab-1.address = "node-01:9100";
         homelab.address = "127.0.0.1:9100";
       };
@@ -152,7 +151,7 @@
   # at that host name, and a list with this machine at its FQDN.
   homeKeyed = monitor [
     {
-      services.holochain-grafana.scrapeTargets = {
+      services.holochain.fleet.grafana.scrapeTargets = {
         lab-1.address = "monitor:9100";
         lab-2.address = "node-02:9100";
       };
@@ -161,12 +160,12 @@
   homeFqdn = monitor [
     {
       networking.domain = "lab.example";
-      services.holochain-grafana.scrapeTargets = ["node-02:9100" "monitor.lab.example:9100"];
+      services.holochain.fleet.grafana.scrapeTargets = ["node-02:9100" "monitor.lab.example:9100"];
     }
   ];
   homeRemote = monitor [
     {
-      services.holochain-grafana.scrapeTargets = ["node-02:9100" "monitor:9100"];
+      services.holochain.fleet.grafana.scrapeTargets = ["node-02:9100" "monitor:9100"];
     }
   ];
   # Broken copies of the shipped dashboards: one without the home page, whose
@@ -174,7 +173,7 @@
   # The home page check must refuse both.
   withoutHome = monitor [
     {
-      services.holochain-grafana.dashboards = "${pkgs.runCommand "dashboards-without-home" {} ''
+      services.holochain.fleet.grafana.dashboards = "${pkgs.runCommand "dashboards-without-home" {} ''
         cp -r ${shipped} $out
         chmod -R u+w $out
         rm $out/holochain-home.json
@@ -183,7 +182,7 @@
   ];
   homeRenamed = monitor [
     {
-      services.holochain-grafana.dashboards = "${pkgs.runCommand "dashboards-home-renamed" {nativeBuildInputs = [pkgs.jq];} ''
+      services.holochain.fleet.grafana.dashboards = "${pkgs.runCommand "dashboards-home-renamed" {nativeBuildInputs = [pkgs.jq];} ''
         cp -r ${shipped} $out
         chmod -R u+w $out
         jq '.uid = "somewhere-else"' ${shipped}/holochain-home.json > $out/holochain-home.json
@@ -200,9 +199,9 @@
       };
     }
   ];
-  ghost = monitor [{services.holochain-services.units."ghost.service" = "Ghost";}];
+  ghost = monitor [{services.holochain.services.units."ghost.service" = "Ghost";}];
   servicesOf = config: {
-    inherit (config.services.holochain-services) units healthChecks textfileDirectory;
+    inherit (config.services.holochain.services) units healthChecks textfileDirectory;
     # The file node_exporter publishes the list from, as the machine links it.
     file = let
       rule = lib.findFirst (lib.hasInfix "/holochain-services.prom ") null config.systemd.tmpfiles.rules;
@@ -213,7 +212,7 @@
     # The health timer, when there is one to run.
     healthTimer = config.systemd.timers ? holochain-service-health;
     flags = config.services.prometheus.exporters.node.extraFlags;
-    warnings = lib.filter (lib.hasPrefix "services.holochain-services") config.warnings;
+    warnings = lib.filter (lib.hasPrefix "services.holochain.services") config.warnings;
   };
 
   scrape = config: (lib.findFirst (c: c.job_name == "holochain-nodes") null config.services.prometheus.scrapeConfigs).static_configs;
@@ -222,10 +221,10 @@
   # Only a failed assertion's message is read: some modules' messages cannot
   # be evaluated while their assertion holds.
   failed = config:
-    lib.filter (lib.hasPrefix "services.holochain-grafana")
+    lib.filter (lib.hasPrefix "services.holochain.fleet.grafana")
     (map (a: a.message) (lib.filter (a: !a.assertion) config.assertions));
   # This module's warnings.
-  warned = config: lib.filter (lib.hasPrefix "services.holochain-grafana") config.warnings;
+  warned = config: lib.filter (lib.hasPrefix "services.holochain.fleet.grafana") config.warnings;
   dashboardsOf = config: (builtins.head config.services.grafana.provision.dashboards.settings.providers).options.path;
   homeOf = config: config.services.grafana.settings.dashboards.default_home_dashboard_path or null;
 
@@ -242,7 +241,7 @@
       scrape = scrape named;
       failed = failed named;
       warnings = warned named;
-      units = named.services.holochain-grafana.overviewUnits;
+      units = named.services.holochain.fleet.grafana.overviewUnits;
       ruleFiles = map toString named.services.prometheus.ruleFiles;
       home = homeOf named;
       grafanaHome = "${named.services.grafana.package}/share/grafana/public/dashboards/home.json";
@@ -275,8 +274,8 @@
         nix = lib.getVersion withBootstrap.nix.package;
       }
       // lib.optionalAttrs hasMoss {
-        moss = lib.getVersion withMoss.services.holochain-moss-node.package;
-        mossHolochain = withMoss.services.holochain-moss-node.package.holochainVersion;
+        moss = lib.getVersion withMoss.services.holochain.moss.nodes.moss-node.package;
+        mossHolochain = withMoss.services.holochain.moss.nodes.moss-node.package.holochainVersion;
       };
     moss =
       if hasMoss

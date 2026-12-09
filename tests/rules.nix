@@ -60,7 +60,7 @@
         then 1
         else 0
       )) ["active" "activating" "deactivating" "failed" "inactive"];
-  # A service as its node lists it (services.holochain-services.units).
+  # A service as its node lists it (services.holochain.services.units).
   serviceInfo = at: name: service: extra:
     series "holochain_service_info" (at // {inherit name service;} // extra) (hold 1);
   # A health check's reading and when it was taken.

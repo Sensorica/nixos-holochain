@@ -54,8 +54,14 @@
       # changes with every commit; left alone the document would differ
       # from itself on any change at all and the drift check would be
       # noise. Rewritten to repository-relative links instead.
+      #
+      # `conductorConfigFile` is internal (nothing sets it; checks read it),
+      # and `nixosOptionsDoc` drops internal options. It is listed anyway, as
+      # the read-only option it is, so the reference names every option a
+      # host can read.
       transformOptions = opt:
         opt
+        // pkgs.lib.optionalAttrs (opt.name == "services.holochain.edgenode.conductorConfigFile") {internal = false;}
         // {
           declarations =
             map (

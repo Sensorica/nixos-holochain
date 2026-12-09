@@ -37,18 +37,18 @@ pkgs.testers.nixosTest {
       self.nixosModules.holochain-bootstrap
     ];
     environment.systemPackages = [pkgs.jq];
-    services.holochain-edgenode = {
+    services.holochain.edgenode = {
       enable = true;
-      metricsExporter.enable = true;
+      nodeExporter.enable = true;
       conductorMetrics.enable = true;
     };
-    services.holochain-http-gateway.enable = true;
-    services.holochain-bootstrap.enable = bootstrap;
+    services.holochain.gateway.enable = true;
+    services.holochain.bootstrap.enable = bootstrap;
     systemd.tmpfiles.rules = [
       "d /var/lib/secrets 0700 root root - -"
       "f /var/lib/secrets/grafana-admin-password 0400 root root - ${grafanaTestPassword}"
     ];
-    services.holochain-grafana = {
+    services.holochain.fleet.grafana = {
       enable = true;
       adminPasswordFile = "/var/lib/secrets/grafana-admin-password";
       scrapeTargets.machine.address = "127.0.0.1:9100";

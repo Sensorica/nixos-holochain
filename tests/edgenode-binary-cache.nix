@@ -18,7 +18,7 @@
         self.nixosModules.holochain-edgenode
         {
           _module.args.inputs = inputs;
-          services.holochain-edgenode.enable = true;
+          services.holochain.edgenode.enable = true;
           fileSystems."/".device = "none";
           boot.loader.grub.enable = false;
           system.stateVersion = "26.05";
@@ -27,7 +27,7 @@
       ];
     }).config.nix.settings;
   on = eval {};
-  off = eval {services.holochain-edgenode.binaryCache.enable = false;};
+  off = eval {services.holochain.edgenode.binaryCache.enable = false;};
   has = st:
     builtins.elem "https://holochain-ci.cachix.org" (st.extra-substituters or [])
     && builtins.elem "holochain-ci.cachix.org-1:5IUSkZc0aoRS53rfkvH9Kid40NpyjwCMCzwRTXy+QN8=" (st.extra-trusted-public-keys or []);

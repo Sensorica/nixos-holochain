@@ -55,7 +55,9 @@ flake.nix                          ← inputs, and the list of parts under nix/
 │   │   └── moss-node-names.jq         ← the Moss node's names file for the exporter
 │   ├── fleet/                     ← the fleet layer: what one machine runs for the others
 │   │   ├── admin-plane.nix            ← Headscale and a public Grafana behind nginx with ACME (not in default)
+│   │   ├── remote-access.nix          ← the Tailscale client logged into the fleet's Headscale (not in default)
 │   │   └── holochain-grafana.nix      ← optional: Prometheus + Grafana for a fleet
+│   └── renamed-options.nix        ← the option paths before `services.holochain.<part>`, aliased until the release after v0.1.0
 ├── packages/
 │   ├── holochain-http-gateway.nix ← the hc-http-gw build, one release per Holochain line
 │   └── wdocker.nix                ← Moss wdocker, with the Holochain it pins
@@ -70,17 +72,17 @@ Modules are independent. Import only what you need.
 
 | Unit | Type | Condition |
 |------|------|-----------|
-| `holochain-conductor.service` | notify (simple when `useSystemdNotify = false`) | `holochain-edgenode.enable` |
+| `holochain-conductor.service` | notify (simple when `useSystemdNotify = false`) | `holochain.edgenode.enable` |
 | `holochain-happ-installer.service` | oneshot, `RemainAfterExit`, runs every boot | `happs != {}` |
-| `prometheus-node_exporter.service` | simple | `metricsExporter.enable`, or `holochain-grafana.enable` |
+| `prometheus-node_exporter.service` | simple | `nodeExporter.enable`, or `holochain.fleet.grafana.enable` |
 | `holochain-conductor-metrics.service` | oneshot, driven by the timer | `conductorMetrics.enable` |
 | `holochain-conductor-metrics.timer` | `OnBootSec` / `OnUnitActiveSec` = `interval` | `conductorMetrics.enable` |
-| `grafana.service` | simple | `holochain-grafana.enable` |
-| `prometheus.service` | simple | `holochain-grafana.enable` |
-| `holochain-http-gateway.service` | simple, `DynamicUser`, restarts until the conductor answers | `holochain-http-gateway.enable` |
-| `podman-wind-tunnel-runner.service` | simple, from `virtualisation.oci-containers` | `holochain-windtunnel.enable` |
-| `holochain-bootstrap.service` | simple, `DynamicUser`, no state directory | `holochain-bootstrap.enable` |
-| `holochain-service-health.service` | oneshot, driven by the timer: runs every declared health check and writes `holochain-service-health.prom` | a health check is declared (the bootstrap server declares one) and `services.holochain-services.textfileDirectory` is set |
+| `grafana.service` | simple | `holochain.fleet.grafana.enable` |
+| `prometheus.service` | simple | `holochain.fleet.grafana.enable` |
+| `holochain-http-gateway.service` | simple, `DynamicUser`, restarts until the conductor answers | `holochain.gateway.enable` |
+| `podman-wind-tunnel-runner.service` | simple, from `virtualisation.oci-containers` | `holochain.windtunnel.enable` |
+| `holochain-bootstrap.service` | simple, `DynamicUser`, no state directory | `holochain.bootstrap.enable` |
+| `holochain-service-health.service` | oneshot, driven by the timer: runs every declared health check and writes `holochain-service-health.prom` | a health check is declared (the bootstrap server declares one) and `services.holochain.services.textfileDirectory` is set |
 | `holochain-service-health.timer` | `OnBootSec` / `OnUnitActiveSec` = 30 s | as above |
 | `holochain-moss-<name>.service`, one per instance | simple, its own user `holochain-moss-<name>` (`moss-node` for the instance `moss-node`), the password as a credential | `holochain.moss.nodes.<name>`, or `holochain-moss-node.enable` for the instance `moss-node` ([moss-node.md](moss-node.md#as-a-nixos-service)) |
 | `holochain-moss-<name>-join.service` | oneshot, joins the group of `inviteFile` once | `holochain.moss.nodes.<name>.inviteFile` |
@@ -121,7 +123,7 @@ The module supports Holochain 0.6 and 0.7 from a single option set. Everything t
 Switching a node to the 0.6 line is two options:
 
 ```nix
-services.holochain-edgenode = {
+services.holochain.edgenode = {
   enable = true;
   package = inputs.holonix-0_6.packages.${pkgs.system}.holochain;
   hcPackage = inputs.holonix-0_6.packages.${pkgs.system}.hc;
@@ -285,7 +287,7 @@ hc client call --port 4444 dump-network-stats        # 0.7
 hc sandbox call --running 4444 dump-network-stats     # 0.6
 ```
 
-also calls `list-apps` for the installed apps, folds the reply's per-connection counts into running totals with `observability/conductor-counters.jq`, pipes the lot through `observability/conductor-metrics.jq`, and moves the result into `metricsExporter.textfileDirectory` atomically, because the collector may read the directory at any moment.
+also calls `list-apps` for the installed apps, folds the reply's per-connection counts into running totals with `observability/conductor-counters.jq`, pipes the lot through `observability/conductor-metrics.jq`, and moves the result into `nodeExporter.textfileDirectory` atomically, because the collector may read the directory at any moment.
 
 The service is a thin wrapper around one program, `packages.<system>.holochain-conductor-exporter` (`observability/exporter.nix`), which any other conductor on the machine runs too: a Moss node, say, under its own name. It takes the conductor's name, a command that prints the admin port and optionally the allowed origin (a Moss node picks both anew at every start), the names file described below, the textfile to write and a directory for the running totals. Every line it writes carries `conductor`, from `conductorMetrics.name` (default `Holochain`), so two conductors on one machine never merge into one series.
 
@@ -450,18 +452,18 @@ Every join of names onto data matches on the full key of a DHT (`instance, condu
 
 #### Services, from what each node runs
 
-No list of services is kept by hand. Every nixos-holochain module imports `modules/holochain/holochain-services.nix` and, when it is enabled, adds the units it creates to `services.holochain-services.units`, each with the name a person reads; on a machine where any of them is enabled, the services beside them that are enabled there join the list too. Each node publishes its own list through node_exporter's textfile collector, as `holochain-services.prom`, a link into the store refreshed on every activation, with one `holochain_service_info{name, service, version}` line per unit (and `conductor` and `holochain_version` for a unit that runs a conductor), so a monitor learns what a Holoport runs, and in which version, from the Holoport and not from its own configuration. Prometheus attaches the node's name as it does to any series. The rule `holochain:service_watched` takes that list, plus any unit the monitor's `overviewUnits` adds, and `holochain:service_state` gives each its state:
+No list of services is kept by hand. Every nixos-holochain module imports `modules/holochain/holochain-services.nix` and, when it is enabled, adds the units it creates to `services.holochain.services.units`, each with the name a person reads; on a machine where any of them is enabled, the services beside them that are enabled there join the list too. Each node publishes its own list through node_exporter's textfile collector, as `holochain-services.prom`, a link into the store refreshed on every activation, with one `holochain_service_info{name, service, version}` line per unit (and `conductor` and `holochain_version` for a unit that runs a conductor), so a monitor learns what a Holoport runs, and in which version, from the Holoport and not from its own configuration. Prometheus attaches the node's name as it does to any series. The rule `holochain:service_watched` takes that list, plus any unit the monitor's `overviewUnits` adds, and `holochain:service_state` gives each its state:
 
 | Service, as the pages name it | Unit | Listed when | Health reading |
 |---|---|---|---|
-| Holochain conductor, or "Holochain conductor (Workshop)" under `conductorMetrics.name = "Workshop"` | `holochain-conductor.service` | `holochain-edgenode.enable` | its conductor's readings: Not answering when the admin interface does not answer, No fresh readings when they are old (`conductorMetrics`) |
+| Holochain conductor, or "Holochain conductor (Workshop)" under `conductorMetrics.name = "Workshop"` | `holochain-conductor.service` | `holochain.edgenode.enable` | its conductor's readings: Not answering when the admin interface does not answer, No fresh readings when they are old (`conductorMetrics`) |
 | App installer | `holochain-happ-installer.service` | `happs != {}` | none; a one-shot that remains active once done |
 | Holochain readings (timer) | `holochain-conductor-metrics.timer` | `conductorMetrics.enable` | none; the service sits idle between runs, the timer stays active |
-| HTTP gateway | `holochain-http-gateway.service` | `holochain-http-gateway.enable` | none |
-| Local bootstrap and relay | `holochain-bootstrap.service` | `holochain-bootstrap.enable` | `/health` every 30 s, on its first listen address or the loopback for a wildcard |
-| Wind Tunnel runner | `podman-wind-tunnel-runner.service` (or `docker-`) | `holochain-windtunnel.enable` | none |
-| Metrics database | `prometheus.service` | `holochain-grafana.enable` | none |
-| Dashboards | `grafana.service` | `holochain-grafana.enable` | none |
+| HTTP gateway | `holochain-http-gateway.service` | `holochain.gateway.enable` | none |
+| Local bootstrap and relay | `holochain-bootstrap.service` | `holochain.bootstrap.enable` | `/health` every 30 s, on its first listen address or the loopback for a wildcard |
+| Wind Tunnel runner | `podman-wind-tunnel-runner.service` (or `docker-`) | `holochain.windtunnel.enable` | none |
+| Metrics database | `prometheus.service` | `holochain.fleet.grafana.enable` | none |
+| Dashboards | `grafana.service` | `holochain.fleet.grafana.enable` | none |
 | Machine readings | `prometheus-node-exporter.service` | node_exporter enabled | none |
 | Remote login | `sshd.service`, or `sshd.socket` with `startWhenNeeded` | `services.openssh.enable` | none |
 | Private network (Tailscale) | `tailscaled.service` | `services.tailscale.enable` | none |
@@ -472,9 +474,9 @@ A service reads, worst first, Failed, Stopped, Not answering (the unit is active
 
 Each module gives the unit it lists the version of the package it runs it from, as `version`, and a unit that runs a conductor also the Holochain that conductor is, as `holochainVersion`: the conductor its edgenode `package`'s version for both, the app installer its `hcPackage`'s, the HTTP gateway and the bootstrap server their `package`'s, Prometheus, Grafana, node_exporter, sshd, Tailscale and the Nix daemon theirs, and a Moss node wdocker's with the Holochain wdocker brings (`passthru.holochainVersion` of the `wdocker` package), which can differ from the edgenode's. Nothing is asked of a running service, so the version shown is the one the machine was built with. The readings timers and the Wind Tunnel runner, whose container is pulled by digest, declare none, and a unit a configuration lists without one publishes no `version` label, which the home page shows as a dash. The labels ride through `holochain:service_watched` into `holochain:service_state`, so the home page reads a service's state and version from one series. When a unit last started comes from node_exporter's `node_systemd_unit_start_time_seconds`, which both modules turn on with `--collector.systemd.enable-start-time-metrics` (zero for a unit that is not active, and left blank on the page).
 
-The health reading exists for the bootstrap server because the 0.4.1 server can stay active while it listens on nothing (see `listenAddresses`), so its unit's state alone would say Running. A timer, `holochain-service-health`, runs every check declared in `services.holochain-services.healthChecks` and writes `holochain_service_healthy` (1 or 0) and the time it ran, as root with no capability but the one that lets it write into a textfile directory another user owns.
+The health reading exists for the bootstrap server because the 0.4.1 server can stay active while it listens on nothing (see `listenAddresses`), so its unit's state alone would say Running. A timer, `holochain-service-health`, runs every check declared in `services.holochain.services.healthChecks` and writes `holochain_service_healthy` (1 or 0) and the time it ran, as root with no capability but the one that lets it write into a textfile directory another user owns.
 
-Nothing is written unless `services.holochain-services.textfileDirectory` names the directory node_exporter reads. The edgenode module sets it when its `metricsExporter` is on, and the grafana module on a monitor, whose node_exporter defaults now include the textfile collector. A machine that runs only the bootstrap server, with a node_exporter of its own, sets it by hand; until then its services are missing from the pages. A conductor another program runs needs no unit listed, once its readings carry a `conductor` label: athanor's Moss node will show as "Holochain conductor (Moss)" after athanor runs it through `holochain-conductor-exporter` with conductor "Moss" (step A1 of the dashboards design). Its current exporter, `moss-node-metrics.jq`, writes `holochain_moss_node_up` and no `conductor` label, so until then the Moss node has no row among the services.
+Nothing is written unless `services.holochain.services.textfileDirectory` names the directory node_exporter reads. The edgenode module sets it when its `nodeExporter` is on, and the grafana module on a monitor, whose node_exporter defaults now include the textfile collector. A machine that runs only the bootstrap server, with a node_exporter of its own, sets it by hand; until then its services are missing from the pages. A conductor another program runs needs no unit listed, once its readings carry a `conductor` label: athanor's Moss node will show as "Holochain conductor (Moss)" after athanor runs it through `holochain-conductor-exporter` with conductor "Moss" (step A1 of the dashboards design). Its current exporter, `moss-node-metrics.jq`, writes `holochain_moss_node_up` and no `conductor` label, so until then the Moss node has no row among the services.
 
 #### Service names and the room
 
@@ -490,7 +492,7 @@ A fleet is the monitor node naming its peers and every node exporting:
 
 ```nix
 # the monitor node
-services.holochain-grafana = {
+services.holochain.fleet.grafana = {
   enable = true;
   openFirewall = true;
   # named node-01 to node-05 after their hosts; an attribute set
@@ -502,8 +504,8 @@ services.holochain-grafana = {
 };
 
 # every node, monitor included
-services.holochain-edgenode = {
-  metricsExporter.enable = true;
+services.holochain.edgenode = {
+  nodeExporter.enable = true;
   conductorMetrics.enable = true;
 };
 ```
@@ -555,7 +557,7 @@ The build uses the nixpkgs the matching holonix already pins rather than this fl
 `allowedAppIds` defaults to `[]`, which means the gateway starts, answers `/health`, and refuses every zome-call path. Exposing a function is two facts written down:
 
 ```nix
-services.holochain-http-gateway = {
+services.holochain.gateway = {
   enable = true;
   allowedAppIds = ["dino-adventure"];
   allowedFns.dino-adventure = ["dino_adventure/get_all_dinos_local"];

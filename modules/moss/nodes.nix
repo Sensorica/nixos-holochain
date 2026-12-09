@@ -57,7 +57,7 @@
 }: let
   t = lib.types;
   mossCfg = config.services.holochain.moss;
-  edge = config.services.holochain-edgenode;
+  edge = config.services.holochain.edgenode;
 
   # The Moss line a wdocker is on (the line whose wdocker has its major.minor
   # version), or null for a build no line names.
@@ -253,8 +253,8 @@
         default = true;
         description = ''
           Write the node's readings for node_exporter (a timer every 30 s),
-          which needs `services.holochain-edgenode` with its
-          `metricsExporter`. The exporter asks the conductor through the
+          which needs `services.holochain.edgenode` with its
+          `nodeExporter`. The exporter asks the conductor through the
           edgenode's `hc`, so the conductor and that `hc` must be on one
           Holochain line: leave it on for the 0.15 line beside a 0.6
           edgenode, and turn it off for the 0.16 line, whose readings were not
@@ -323,7 +323,7 @@
     opt = "services.holochain.moss.nodes.${instName}";
     wdockerLine = lineOf cfg.package;
     wdockerData = "${stateDir}/.local/share/wdocker";
-    out = "${toString edge.metricsExporter.textfileDirectory}/${n.prom}";
+    out = "${toString edge.nodeExporter.textfileDirectory}/${n.prom}";
     metricsState = "/var/lib/${n.metricsStateDir}";
 
     # wdocker as the instance's user, with the instance's HOME, so its
@@ -610,8 +610,8 @@
         '';
       }
       {
-        assertion = !cfg.metrics.enable || (edge.enable && edge.metricsExporter.enable);
-        message = "${opt} needs services.holochain-edgenode with its metricsExporter: the Moss readings go through the same exporter and textfile directory. Set ${opt}.metrics.enable = false to run the node without them.";
+        assertion = !cfg.metrics.enable || (edge.enable && edge.nodeExporter.enable);
+        message = "${opt} needs services.holochain.edgenode with its nodeExporter: the Moss readings go through the same exporter and textfile directory. Set ${opt}.metrics.enable = false to run the node without them.";
       }
       {
         assertion = (cfg.bootstrapUrl == null && cfg.relayUrl == null) || (cfg.package.overridesBootstrap or false);
@@ -768,7 +768,7 @@ in {
       systemd.services = lib.mkMerge (map (p: p.services) parts);
       systemd.timers = lib.mkMerge (map (p: p.timers) parts);
       environment.systemPackages = lib.concatMap (p: p.packages) parts;
-      services.holochain-services.units = lib.mkMerge (map (p: p.units) parts);
+      services.holochain.services.units = lib.mkMerge (map (p: p.units) parts);
     }
 
     (lib.mkIf mossCfg.dashboard.enable {

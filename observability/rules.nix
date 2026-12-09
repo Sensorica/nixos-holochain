@@ -52,9 +52,9 @@
 {
   # How often Prometheus evaluates the group, its scrape interval.
   interval,
-  # services.holochain-grafana.states.
+  # services.holochain.fleet.grafana.states.
   states,
-  # services.holochain-grafana.overviewUnits: a unit regex to the name a
+  # services.holochain.fleet.grafana.overviewUnits: a unit regex to the name a
   # person reads for it, or to null. Watched on every node that runs it, on
   # top of the units each node lists in holochain_service_info.
   unitNames ? {},

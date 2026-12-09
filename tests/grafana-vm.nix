@@ -24,9 +24,9 @@ pkgs.testers.nixosTest {
       self.nixosModules.holochain-grafana
     ];
     environment.systemPackages = [pkgs.jq];
-    services.holochain-edgenode = {
+    services.holochain.edgenode = {
       enable = true;
-      metricsExporter.enable = true;
+      nodeExporter.enable = true;
       conductorMetrics.enable = true;
       # An app gives the conductor DHTs, without which the per-DHT
       # panels would have no series to query.
@@ -41,7 +41,7 @@ pkgs.testers.nixosTest {
       "d /var/lib/secrets 0700 root root - -"
       "f /var/lib/secrets/grafana-admin-password 0400 root root - ${grafanaTestPassword}"
     ];
-    services.holochain-grafana = {
+    services.holochain.fleet.grafana = {
       enable = true;
       # The file path, not the plaintext option: this is what the
       # fleet uses, and the credential hand-off is what can break.
@@ -90,7 +90,7 @@ pkgs.testers.nixosTest {
     # exporter writes them, in textfiles of their own beside the
     # live conductor's. Their readings are dated an hour ahead, so
     # they stay fresh while the test runs.
-    textfileDir = nodes.machine.services.holochain-edgenode.metricsExporter.textfileDirectory;
+    textfileDir = nodes.machine.services.holochain.edgenode.nodeExporter.textfileDirectory;
     writeFixtures = pkgs.writeShellScript "write-fixture-textfiles" ''
       set -eu
       stamp=$(($(date +%s) + 3600))
@@ -101,14 +101,14 @@ pkgs.testers.nixosTest {
       done
     '';
     # The Holochain this node's conductor runs, from its package.
-    holochainVersion = pkgs.lib.getVersion nodes.machine.services.holochain-edgenode.package;
+    holochainVersion = pkgs.lib.getVersion nodes.machine.services.holochain.edgenode.package;
     # The record names of the rule file this node runs.
     records =
       map (rule: rule.record)
       (builtins.head
         (import ../observability/rules.nix {
-          interval = nodes.machine.services.holochain-grafana.scrapeInterval;
-          inherit (nodes.machine.services.holochain-grafana) states;
+          interval = nodes.machine.services.holochain.fleet.grafana.scrapeInterval;
+          inherit (nodes.machine.services.holochain.fleet.grafana) states;
         }).groups).rules;
   in ''
     import base64
