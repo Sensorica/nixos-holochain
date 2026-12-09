@@ -4,12 +4,12 @@
 
 The client side is `nixosModules.remote-access` (`services.remote-access`): a Tailscale client logged into the fleet's Headscale, with the tailnet interface trusted so SSH and Grafana answer there without being opened to the LAN.
 
-In the Sensorica fleet, `sensorica-holoport-01` runs it at `https://hs.sensorica.co` and `https://grafana.sensorica.co`, with MagicDNS names `<hostname>.sensorica.internal`. Tracked in [#70](https://github.com/Sensorica/nixos-holochain/issues/70).
+The examples below use `hs.example.org` and `grafana.example.org` for the public names, `node-01` for the admin-plane machine and `fleet.internal` as `headscale.baseDomain`.
 
 ## What the site needs, once
 
-1. **DNS.** An A record for the Headscale name pointing at the site's public IPv4, and the Grafana name as a CNAME to it. At Sensorica both live at GoDaddy, whose DNS API is closed to accounts under ten domains, so they are plain records edited by hand.
-2. **Router.** A fixed LAN address for the admin-plane machine (a DHCP reservation, or a static address outside the DHCP pool set in the host's NixOS config, as `sensorica-holoport-01` does with `192.168.2.5`), and TCP 80 and 443 forwarded to it. Nothing else: SSH (22), Grafana (3000) and Prometheus (9090) stay closed on the public address. Port 80 only serves the ACME challenge and the redirect to HTTPS.
+1. **DNS.** An A record for the Headscale name pointing at the site's public IPv4, and the Grafana name as a CNAME to it. At a registrar whose DNS API is closed to small accounts (GoDaddy's, under ten domains) they are plain records edited by hand.
+2. **Router.** A fixed LAN address for the admin-plane machine (a DHCP reservation, or a static address outside the DHCP pool set in the host's NixOS config), and TCP 80 and 443 forwarded to it. Nothing else: SSH (22), Grafana (3000) and Prometheus (9090) stay closed on the public address. Port 80 only serves the ACME challenge and the redirect to HTTPS.
 3. **Grafana password.** With `grafana.domain` set, Grafana's login page is the only gate on a public name. `services.holochain-grafana.adminPasswordFile` must hold a strong password before the switch.
    The session cookie is then `Secure` (`grafana.cookieSecure`, default `true`), so logging in works on the public name and on `localhost` only: on `http://<host>:3000` the login page loops. Set `grafana.cookieSecure = false` on a host that must also take logins by LAN or tailnet address.
 
@@ -20,16 +20,16 @@ Order matters: the certificates are ordered during the switch, over port 80. A s
 On the machine, from its checkout of the fleet:
 
 ```sh
-rebuild
+sudo nixos-rebuild switch --flake .#node-01
 systemctl is-active headscale nginx
 ```
 
 From outside the site (a phone on mobile data, or any remote shell):
 
 ```sh
-curl -s -o /dev/null -w "%{http_code}\n" https://hs.sensorica.co/health
-curl -s -o /dev/null -w "%{http_code}\n" https://hs.sensorica.co/
-curl -s -o /dev/null -w "%{http_code}\n" https://grafana.sensorica.co/login
+curl -s -o /dev/null -w "%{http_code}\n" https://hs.example.org/health
+curl -s -o /dev/null -w "%{http_code}\n" https://hs.example.org/
+curl -s -o /dev/null -w "%{http_code}\n" https://grafana.example.org/login
 ```
 
 `/health` answers 200, the bare name 403 with a "Private server" page, and Grafana's login 200.
@@ -39,29 +39,29 @@ curl -s -o /dev/null -w "%{http_code}\n" https://grafana.sensorica.co/login
 Create the user once, then a short-lived key per machine. `--user` takes the numeric id from `users list`, not the name.
 
 ```sh
-sudo headscale users create sensorica
+sudo headscale users create fleet
 sudo headscale users list
 sudo headscale preauthkeys create --user 1 --expiration 1h
 ```
 
-On a fleet host, write the key root-only to `/var/lib/secrets/headscale-authkey`, set `services.remote-access.loginServer` to the Headscale URL (once, for the whole fleet) and `services.remote-access.enable = true` in its configuration, and `rebuild`. The key is read once, at the first connection.
+On a fleet host, write the key root-only to `/var/lib/secrets/headscale-authkey`, set `services.remote-access.loginServer` to the Headscale URL (once, for the whole fleet) and `services.remote-access.enable = true` in its configuration, and rebuild it. The key is read once, at the first connection.
 
 On a laptop:
 
 ```sh
-sudo tailscale up --login-server https://hs.sensorica.co --authkey KEY
+sudo tailscale up --login-server https://hs.example.org --authkey KEY
 ```
 
-The admin-plane machine pins its own Headscale name to `127.0.0.1`, so its own join never depends on the router looping the public address back. A laptop inside the site does depend on that; if `https://hs.sensorica.co/health` fails from the LAN but works from outside, join the laptop over a phone hotspot. The IP address is no substitute, because the certificate names only the domain.
+The admin-plane machine pins its own Headscale name to `127.0.0.1`, so its own join never depends on the router looping the public address back. A laptop inside the site does depend on that; if `https://hs.example.org/health` fails from the LAN but works from outside, join the laptop over a phone hotspot. The IP address is no substitute, because the certificate names only the domain.
 
 ## Use it
 
 ```sh
 sudo headscale nodes list
-ssh sensorica@sensorica-holoport-01.sensorica.internal
+ssh operator@node-01.fleet.internal
 ```
 
-Grafana over the tailnet: `http://sensorica-holoport-01.sensorica.internal:3000`. Over the public name: `https://grafana.sensorica.co`.
+Grafana over the tailnet: `http://node-01.fleet.internal:3000`. Over the public name: `https://grafana.example.org`.
 
 ## Revoke a machine
 

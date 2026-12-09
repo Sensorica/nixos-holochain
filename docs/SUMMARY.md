@@ -5,10 +5,6 @@
 # Installing a Holoport
 
 - [Deployment guide](deployment.md)
-- [The Sensorica Lab fleet](sensorica-fleet.md)
-- [Workshop participant handout](workshop/participant-handout.md)
-- [Workshop pre-flight checklist](workshop/preflight-checklist.md)
-- [Workshop facilitator guide](workshop/facilitator-guide.md)
 
 # Running the modules
 
@@ -18,6 +14,7 @@
 - [Starting from a template]()
   - [One edgenode](templates/minimal.md)
   - [A fleet](templates/fleet.md)
+- [Example: two community nodes](examples/community-node.md)
 - [hApp bundles](happs.md)
 - [Moss always-online node](moss-node.md)
 - [The Moss pilot's node and bootstrap server](pilot-node.md)
@@ -38,7 +35,7 @@
   - [ADR-012: Nothing binary or secret in git](adr/0012-nothing-binary-or-secret-in-git.md)
   - [ADR-013: Hardware-bound acceptance stays with the principal](adr/0013-hardware-bound-acceptance-stays-with-the-principal.md)
   - [ADR-014: Verification modality](adr/0014-verification-modality.md)
-  - [ADR-015: The Sensorica fleet pins 0.6.3 for the September workshop](adr/0015-sensorica-fleet-pins-0-6-3.md)
+  - [ADR-015: The lab's fleet pins 0.6.3 for the September workshop](adr/0015-fleet-pins-0-6-3.md)
   - [ADR-016: Passphrase and readiness follow Holo's module](adr/0016-passphrase-and-readiness.md)
   - [ADR-017: HoloPort is a legacy-BIOS x86_64 target](adr/0017-holoport-legacy-bios-target.md)
   - [ADR-018: Split flake.nix into flake-parts modules](adr/0018-split-flake-nix.md)
@@ -54,4 +51,3 @@
   - [ADR-028: The public history is kept](adr/0028-keep-public-history.md)
   - [ADR-029: v0.1.0 is the first community release](adr/0029-v0-1-0-community-release.md)
   - [ADR-030: The option prefix](adr/0030-option-prefix.md)
-- [Archive: December 2025 HolOS workshop](archive/README.md)

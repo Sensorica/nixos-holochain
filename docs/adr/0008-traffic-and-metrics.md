@@ -4,6 +4,8 @@
 - **Date:** 2026-08-28
 - **Source:** [#1](https://github.com/Sensorica/nixos-holochain/issues/1), issue description, section "Decisions (ADRs, continuing the numbering of the May design doc)"; amendment from [#15](https://github.com/Sensorica/nixos-holochain/issues/15), issue description, section "6. Decisions (ADR amendments, effective now)", copied into #1 under "Amendments from the research record"
 
+Since [#85](https://github.com/Sensorica/nixos-holochain/issues/85), the lab's name is replaced inside quotes by a description in square brackets.
+
 ## Context
 
 From the state of the repository recorded in #1 when the decision was taken (verified 2026-08-28):
@@ -14,7 +16,7 @@ From the state of the repository recorded in #1 when the decision was taken (ver
 
 ## Decision
 
-> The Wind Tunnel module runs the Foundation's `ghcr.io/holochain/wind-tunnel-runner` image through `virtualisation.oci-containers` (host network, privileged, `nomad-client-<hostname>` naming as in Sensorica's April plan). Conductor-level metrics come from our own systemd timer that writes `hc client call dump-network-stats` output to a node_exporter textfile. A native Wind Tunnel package is out of scope.
+> The Wind Tunnel module runs the Foundation's `ghcr.io/holochain/wind-tunnel-runner` image through `virtualisation.oci-containers` (host network, privileged, `nomad-client-<hostname>` naming as in [the lab's] April plan). Conductor-level metrics come from our own systemd timer that writes `hc client call dump-network-stats` output to a node_exporter textfile. A native Wind Tunnel package is out of scope.
 
 ## Consequences
 

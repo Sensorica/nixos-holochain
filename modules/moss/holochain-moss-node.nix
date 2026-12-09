@@ -242,7 +242,7 @@ in {
       description = ''
         wdocker, with the Holochain binary it runs. The flake's
         `nixosModules.holochain-moss-node` defaults it to its `wdocker-0_15`
-        (Moss 0.15.8, Holochain 0.6.1), the line the Sensorica group runs. The
+        (Moss 0.15.8, Holochain 0.6.1), the line the pilot's group runs. The
         Moss pilot runs `wdocker-0_16` (Moss 0.16.0-rc.4 with the patched
         Holochain 0.7.1): set `package = nixos-holochain.packages.''${system}.wdocker-0_16`.
         wdocker and the group it joins must be on the same line: an invite from
@@ -254,7 +254,7 @@ in {
     name = lib.mkOption {
       type = lib.types.str;
       default = "moss-node";
-      example = "sensorica";
+      example = "lab";
       description = "The wdocker conductor's name, a local label.";
     };
 
@@ -299,7 +299,7 @@ in {
     nodeDescription = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
-      example = "Sensorica always-online node on holoport-01";
+      example = "Always-online node on node-01";
       description = "The description shown for the node in the group when `inviteFile` joins it. `null` keeps wdocker's default.";
     };
 
@@ -342,7 +342,7 @@ in {
     group = lib.mkOption {
       type = lib.types.str;
       default = "Moss group";
-      example = "Sensorica";
+      example = "Commons";
       description = ''
         What the dashboards call the Moss group itself (every `group#` app on
         the conductor). The name is given from the exporter's second run on:
@@ -402,7 +402,7 @@ in {
       title = lib.mkOption {
         type = lib.types.str;
         default = "Is the Moss group always online?";
-        example = "Sensorica group on the Holoports";
+        example = "Commons group on the Holoports";
         description = "The page's title.";
       };
     };
@@ -450,7 +450,7 @@ in {
           LoadCredential = "password:${cfg.passwordFile}";
           # An empty password file is refused before wdaemon sees it: given an
           # empty password, wdaemon creates the conductor with it and exits 0
-          # (sensorica-holoport-01, 2026-09-27).
+          # (the pilot's first Holoport, 2026-09-27).
           ExecStartPre = "${pkgs.runtimeShell} -c 'test -s \"$CREDENTIALS_DIRECTORY/password\" || { echo \"moss-node: ${cfg.passwordFile} is empty; write the conductor password into it\" >&2; exit 1; }'";
           ExecStart = "${pkgs.runtimeShell} -c 'exec ${cfg.package}/bin/wdaemon ${lib.escapeShellArg cfg.name} < \"$CREDENTIALS_DIRECTORY/password\"'";
           # An always-online node comes back whichever way the daemon ended.

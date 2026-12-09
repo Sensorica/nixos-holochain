@@ -68,7 +68,7 @@
   # chat is left unnamed and without a kind on purpose, to take the fallbacks.
   mossNames = pkgs.writeText "moss-names.json" (builtins.toJSON (pkgs.lib.recursiveUpdate {
       apps = {
-        "group#4zHNh4L9G9Lr7b6l/lmOORVbiNB2CaUzjKoqLgUR7UE=#null".name = "Sensorica";
+        "group#4zHNh4L9G9Lr7b6l/lmOORVbiNB2CaUzjKoqLgUR7UE=#null".name = "Commons";
         "applet#uhc$e$krun4ink$1nl$paibamp$j$j3r$t$egt$57b$rc$ue$c$2j$bd$1a$k$hbh$g$p$zu$l$" = {
           name = "General chat";
           kind = "Vines";

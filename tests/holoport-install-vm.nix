@@ -3,8 +3,9 @@
 # The Holoport install rehearsed end to end. An installer machine runs
 # the holoport-install package against an empty SATA disk; the same
 # disk then boots under QEMU's default firmware, SeaBIOS, which is
-# legacy BIOS like the Holoport (no OVMF anywhere), and the event node
-# has to come up on it with its conductor and the fleet's three hApps.
+# legacy BIOS like the Holoport (no OVMF anywhere), and node-01 of
+# examples/community-node has to come up on it with its conductor, its
+# hApp and Grafana.
 #
 # One deviation from docs/deployment.md, as in nixpkgs'
 # nixos/tests/installer.nix: the sandbox has no network, so the
@@ -22,8 +23,8 @@
 }:
 pkgs.testers.nixosTest {
   name = "holoport-install";
-  # The whole closure is copied onto the target disk, and three
-  # hApps compile their wasm on the first boot.
+  # The whole closure is copied onto the target disk, and the hApp
+  # compiles its wasm on the first boot.
   globalTimeout = 2 * 60 * 60;
 
   nodes.installer = {
@@ -120,8 +121,8 @@ pkgs.testers.nixosTest {
             got = installer.succeed(f"blkid -o value -s TYPE {dev}").strip()
             assert got == fstype, f"{dev}: type {got!r}, expected {fstype!r}"
 
-    # docs/deployment.md: sensorica-holoport-01's Grafana password file is
-    # written under /mnt before the first boot.
+    # examples/community-node/README.md: node-01's Grafana password file
+    # is written under /mnt before the first boot.
     installer.succeed(
         "install -d -m 0700 /mnt/var/lib/secrets",
         "echo vmtest > /mnt/var/lib/secrets/grafana-admin-password",
@@ -142,7 +143,7 @@ pkgs.testers.nixosTest {
         target.wait_for_unit("multi-user.target")
 
     with subtest("the installed system, not a test fixture"):
-        assert target.succeed("hostname").strip() == "sensorica-holoport-01"
+        assert target.succeed("hostname").strip() == "node-01"
         assert target.succeed("findmnt -no SOURCE /").strip() == "/dev/sda3"
         assert target.succeed("readlink -f /run/booted-system").strip() == SYSTEM
         target.succeed("test -d /boot/grub/i386-pc")
@@ -154,16 +155,16 @@ pkgs.testers.nixosTest {
         state = target.succeed("systemctl is-active holochain-conductor.service").strip()
         assert state == "active", f"expected active, got {state}"
 
-    with subtest("the fleet's hApps are installed once and enabled"):
+    with subtest("the example's hApp is installed once and enabled"):
         target.wait_for_unit("holochain-happ-installer.service", timeout=3600)
-        apps = target.succeed("${hc} sandbox call --running 4444 list-apps")
-        for app in ["hrea", "kando", "requests-and-offers"]:
+        apps = target.succeed("${hc} client call --port 4444 list-apps")
+        for app in ["dino-adventure"]:
             key = f'"installed_app_id":"{app}"'
             assert apps.count(key) == 1, f"{app}: listed {apps.count(key)} times:\n{apps}"
         enabled = apps.count('"status":{"type":"enabled"}')
-        assert enabled == 3, f"expected 3 enabled apps, got {enabled}:\n{apps}"
+        assert enabled == 1, f"expected 1 enabled app, got {enabled}:\n{apps}"
 
-    with subtest("Grafana on the event node, with the password written before boot"):
+    with subtest("Grafana on node-01, with the password written before boot"):
         target.wait_for_unit("grafana.service")
         target.wait_for_open_port(3000)
         search = target.succeed(

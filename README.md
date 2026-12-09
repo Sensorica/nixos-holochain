@@ -6,7 +6,7 @@ This is for anyone who runs Holochain nodes on NixOS, or wants to: one always-on
 
 **Status:** the modules work and are VM-tested. A conductor and its hApps come up at boot on both supported Holochain lines (0.7.0 and 0.6.3), a fleet's traffic is on a provisioned Grafana dashboard, and an HTTP gateway serves zome reads over HTTP. Fourteen NixOS VM tests run in CI. What is still open is hardware: one Holoport was installed from the [runbook](docs/deployment.md#installing-on-a-holoport-legacy-bios) on 2026-09-27, and the five-machine fleet is not deployed yet (issues [#8](https://github.com/Sensorica/nixos-holochain/issues/8) to [#12](https://github.com/Sensorica/nixos-holochain/issues/12)).
 **License:** [MIT](LICENSE), the license of nixpkgs, so any module here can be reused in other flakes or proposed upstream to nixpkgs as it is. The hApps these modules run keep their own licenses (Holochain itself and Moss are CAL-1.0, hREA is Apache-2.0).
-**Origin:** Successor to the archived [Sensorica/holoports-workshop](https://github.com/Sensorica/holoports-workshop), pivoting from HolOS appliance-image deployment to vanilla NixOS authorship.
+**Origin:** Successor to the archived [holoports-workshop](https://github.com/Sensorica/holoports-workshop), pivoting from HolOS appliance-image deployment to vanilla NixOS authorship.
 **Documentation:** the book at [sensorica.github.io/nixos-holochain](https://sensorica.github.io/nixos-holochain/), built from `docs/` with mdBook.
 
 ---
@@ -20,7 +20,7 @@ One module set serves both lines. The version of the conductor package a node ru
 | 0.7.0 | holonix `main-0.7` (input `holonix`) | the default | `hc-http-gw` 0.4.0 | `vmTest`, `vmTestWithHapp`, `vmTestGrafana`, `vmTestGateway` |
 | 0.6.3 | holonix `main-0.6` (input `holonix-0_6`) | set `package` and `hcPackage` to this flake's `holochain-0_6` and `hc-0_6` | `hc-http-gw` 0.3.5 | `vmTest-0_6`, `vmTestWithHapp-0_6`, `vmTestConductorMetrics-0_6` |
 
-`vmTestWindtunnel` runs no conductor, so it belongs to neither line. To run a node on 0.6.3, as the example fleet in [`examples/sensorica-fleet`](examples/sensorica-fleet/) does, set both packages in its `configuration.nix`, whose first line becomes `{config, pkgs, inputs, ...}:` so that `inputs` (passed by the template's `specialArgs`) and `pkgs` are in scope:
+`vmTestWindtunnel` runs no conductor, so it belongs to neither line. To run a node on 0.6.3, set both packages in its `configuration.nix`, whose first line becomes `{config, pkgs, inputs, ...}:` so that `inputs` (passed by the template's `specialArgs`) and `pkgs` are in scope:
 
 ```nix
 services.holochain-edgenode = {
@@ -140,13 +140,12 @@ nixos-rebuild build-vm --flake github:Sensorica/nixos-holochain#observability-vm
 | Where | What |
 |---|---|
 | [`docs/getting-started.md`](docs/getting-started.md) | A fresh NixOS machine to a running conductor with the `#minimal` template |
-| [`docs/deployment.md`](docs/deployment.md) | Single node, Colmena fleet, workshop ISO, the dashboard in a VM, first boot sequence, verification, rollback |
+| [`docs/deployment.md`](docs/deployment.md) | Single node, Colmena fleet, live ISO, the dashboard in a VM, first boot sequence, verification, rollback |
 | [`docs/architecture.md`](docs/architecture.md) | How the modules fit, the units they create, and how one module serves two Holochain lines |
 | [`docs/module-options.md`](docs/module-options.md) | Every option of the four modules, generated from their declarations |
 | [`templates/minimal/README.md`](templates/minimal/README.md), [`templates/fleet/README.md`](templates/fleet/README.md) | What each template contains and how to deploy it |
-| [`examples/sensorica-fleet/README.md`](examples/sensorica-fleet/README.md) | A filled-in five-node example fleet |
+| [`examples/community-node/README.md`](examples/community-node/README.md) | Two community nodes on one network seed, Grafana on the first |
 | [`happs/README.md`](happs/README.md) | Referencing a hApp bundle by hash |
-| [`workshop/`](workshop/) | Facilitator guide, participant handout and preflight checklist |
 
 ---
 
@@ -160,7 +159,6 @@ nixos-rebuild build-vm --flake github:Sensorica/nixos-holochain#observability-vm
 | `holochain-windtunnel` | Opt-in, off by default: joins the machine to the Holochain Foundation's Nomad cluster to run their Wind Tunnel scenarios. |
 | `holochain-bootstrap` | The Kitsune2 bootstrap and relay server on your own machine, so a fleet finds itself without the Foundation's test server or the internet. See [Running your own bootstrap and relay](docs/deployment.md#running-your-own-bootstrap-and-relay). |
 | `holochain-moss-node` | A Moss group's always-online node as a service, beside the edgenode, with its readings and its own Grafana page. Not part of `nixosModules.default`, because it runs a second conductor. See [`docs/moss-node.md`](docs/moss-node.md). |
-| `sensorica-event-node` | The Sensorica workshop's profile layered on `holochain-edgenode`: Holochain 0.6.3, hREA, Kando and Requests & Offers on one network seed. Not part of `nixosModules.default`. See [`examples/sensorica-fleet/README.md`](examples/sensorica-fleet/README.md#holochain-line-and-happs). |
 
 Key options for `services.holochain-edgenode`:
 
@@ -177,7 +175,7 @@ Key options for `services.holochain-edgenode`:
 | `conductorMetrics.enable` | `false` | The conductor's own `holochain_*` series |
 | `openFirewall` | `false` | Open firewall ports |
 
-The full reference for `holochain-edgenode`, `holochain-grafana`, `holochain-http-gateway`, `holochain-windtunnel`, `holochain-bootstrap` and `holochain-services` (the list of services every module feeds to the dashboards) is [`docs/module-options.md`](docs/module-options.md), generated from the declarations by `nix build .#options-doc`. The Moss node's options are in [`docs/moss-node.md`](docs/moss-node.md#as-a-nixos-service); `sensorica-event-node` declares none.
+The full reference for `holochain-edgenode`, `holochain-grafana`, `holochain-http-gateway`, `holochain-windtunnel`, `holochain-bootstrap` and `holochain-services` (the list of services every module feeds to the dashboards) is [`docs/module-options.md`](docs/module-options.md), generated from the declarations by `nix build .#options-doc`. The Moss node's options are in [`docs/moss-node.md`](docs/moss-node.md#as-a-nixos-service).
 
 ---
 
@@ -197,7 +195,7 @@ Fourteen NixOS VM tests, all built in CI: thirteen in the `nix flake check` job,
 | `vmTestWdocker` | The packaged Moss `wdocker` starts its pinned Holochain 0.6.1 conductor through `wdaemon` in an offline VM, downloads nothing into its `bins` directory, and `wdocker stop` ends the conductor |
 | `vmTestMossNode` | The Moss node service starts with no terminal, reads its password from a credential, survives a restart and reports `holochain_conductor_up{conductor="Moss"} 1`; with no password file it never starts, and an empty one is refused |
 | `vmTestBootstrap` | Two 0.6 edgenodes with no internet find each other through a `holochain-bootstrap` server and its plain-HTTP relay; its falsifier, with one node on the wrong port, must fail |
-| `vmTestHoloportInstall` | `holoport-install` lays out an empty SATA disk the ADR-017 way and installs `sensorica-holoport-01` on it; the disk then boots under SeaBIOS, which is legacy BIOS like a Holoport, with GRUB for both firmwares, the conductor active and the three workshop hApps enabled once each |
+| `vmTestHoloportInstall` | `holoport-install` lays out an empty SATA disk the ADR-017 way and installs `node-01` of `examples/community-node` on it; the disk then boots under SeaBIOS, which is legacy BIOS like a Holoport, with GRUB for both firmwares, the conductor active, the example's hApp enabled once and Grafana answering |
 
 The checks without a VM are built in the same job: `edgenodeConfigRender` (`relayAllowPlainText`, `requestTimeoutS`, `dbSyncLevel` and `wasmBackend` render on each line, and that line's real conductor starts on the result), the exporter checks (`conductorMetricsJq`, `dhtMetricsJq`, `metricsHelpAgreement`, `metricsNameShape`, `edgenodeNamesWiring`), the Grafana checks (`holochainRules`, `grafanaProvisioning`, `dashboardLabels`, `dashboardWords`, `dashboardQueries`), the Moss checks (`moss-dashboard`, `moss-names`), and `edgenodeBinaryCache`, which `nix flake check` settles at evaluation.
 
@@ -226,7 +224,7 @@ nixos-holochain/
 │   ├── minimal/                       # nix flake init -t …#minimal: one edgenode
 │   └── fleet/                         # nix flake init -t …#fleet: five nodes, Grafana, live ISO
 ├── examples/
-│   └── sensorica-fleet/               # The Sensorica Lab fleet: its own flake, five Holoports, ISO, Colmena hive (layout in its README)
+│   └── community-node/                # Two community nodes: a flake of its own that takes this one as an input (layout in its README)
 ├── tests/                             # One file per check (VM tests included), with their fixtures
 ├── happs/                             # .happ bundles (not committed, see happs/README.md)
 ├── secrets/                           # private material only, gitignored except *.example
@@ -234,10 +232,6 @@ nixos-holochain/
 ├── scripts/
 │   ├── changelog-section.sh           # Prints one version's CHANGELOG section
 │   └── holoport-install.sh            # Erases one disk and installs a system that boots on a Holoport
-├── workshop/
-│   ├── facilitator-guide.md
-│   ├── participant-handout.md
-│   └── preflight-checklist.md
 ├── book.toml                          # The documentation book, built from docs/ with mdBook
 └── docs/
     ├── introduction.md                # The book's first page; SUMMARY.md is its table of contents
@@ -247,8 +241,7 @@ nixos-holochain/
     ├── moss-node.md                   # the Moss always-online node, as a service and by hand
     ├── releasing.md                   # How a maintainer cuts a release candidate and a release
     ├── adr/                           # architecture decision records, one per file
-    ├── images/                        # dashboard screenshots
-    └── archive/                       # December 2025 HolOS workshop notes
+    └── images/                        # dashboard screenshots
 ```
 
 ---
@@ -264,7 +257,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md). In short: open an issue first, format 
 Each ticked item names the pull request that closed it.
 
 **Phase 1: the flake evaluates and the module works**
-- [x] Sensorica fleet moved to `examples/sensorica-fleet` with its own flake, so adopting the modules never evaluates Sensorica's machines (#13)
+- [x] The lab's fleet moved to a flake of its own under `examples/`, so adopting the modules never evaluates the lab's machines (#13); it left for a private repository in #85, and `examples/community-node` took its place
 - [x] Toolchain pinned: holonix `main-0.7`, nixpkgs `nixos-26.05` (moved from the end-of-life 25.05), committed hardware placeholders (#13)
 - [x] CI on every push and every pull request: `nix flake check` plus example-fleet evaluation (#13)
 - [x] Workshop live ISO in the fleet example, cloning the repo on first boot (#13)

@@ -60,7 +60,7 @@ QUIC address discovery cannot sit behind a TCP proxy. It stays on UDP 7842 on th
     passwordFile = "/var/lib/secrets/moss-node-password";
     inviteFile = "/var/lib/secrets/moss-node-invite";
     profileName = "holoport-01";
-    nodeDescription = "Sensorica always-online node";
+    nodeDescription = "Always-online node";
     bootstrapUrl = "https://bootstrap.example.org";
     relayUrl = "https://bootstrap.example.org/relay";
     metrics.enable = false;
@@ -73,7 +73,7 @@ QUIC address discovery cannot sit behind a TCP proxy. It stays on UDP 7842 on th
 - The invite is the group's network seed. Only its path reaches the Nix store; systemd hands the file over as a credential. wdocker prints the invite and, after a join, the installed app, so the unit sends its output to a private file and the journal gets one of four reasons (`invalid invite (wrong-format)`, `(version-mismatch)`, `(invalid-seed)`, `(invalid-progenitor)`) or `Failed to fetch resource`, and nothing that can echo the seed. `moss-node join "INVITE"` at a terminal shows the whole error.
 - The tools the group's stewards tagged "always-online nodes should install this tool" are installed by the daemon every five minutes, as on the 0.15 line. Tag the Nondominium tool in the group's settings.
 - `metrics.enable = false`: the readings exporter asks the conductor through the edgenode's `hc`, and no `hc` of the 0.7.1 line was checked against this node. A Holoport that also runs the 0.6.3 fleet conductor keeps its 0.15 Moss node's readings; the pilot node shows on no dashboard yet.
-- One node per machine: the unit, the user and the state directory are `moss-node` everywhere. A Holoport that runs the Sensorica 0.15 node cannot also run the pilot node, so the pilot's goes on another Holoport.
+- One node per machine: the unit, the user and the state directory are `moss-node` everywhere. A Holoport that runs a 0.15 Moss node cannot also run the pilot node, so the pilot's goes on another Holoport.
 
 Write the two secret files as root before the switch, with no trailing newline, and keep the invite out of shell history (a leading space with `HISTCONTROL=ignorespace`):
 
@@ -104,7 +104,7 @@ The repository has no secret manager of its own: a secret is a root-only path, w
 
 A VM cannot join the real pilot group: that needs a real invite and members who answer, and it belongs to the dogfood ([#125](https://github.com/Sensorica/nondominium/issues/125)). Not shown by anything here:
 
-- the node joining the real Sensorica pilot group, activating the Nondominium tool and holding an NDO that one member made and the other reads after the creator goes offline (the acceptance of #166);
+- the node joining the real pilot group, activating the Nondominium tool and holding an NDO that one member made and the other reads after the creator goes offline (the acceptance of #166);
 - two members on different machines finding each other through the hub and gossiping (the acceptance of #122);
 - the pilot node completing a request to the hub. The patched conductor validates the bootstrap's certificate against its built-in roots and ignores the system store, so the VM's private CA ends in `invalid peer certificate: UnknownIssuer` (found with kitsune2 debug logging; the conductor also refuses a self-signed CA used as the server certificate, `CaUsedAsEndEntity`). The node reaching a hub on a certificate from a public CA is the first thing to check on the Holoports, and nothing here shows it. The hub's own half is shown: nginx, the TLS answer and the relay upgrade, with `curl`;
 - a real Let's Encrypt certificate: the VM uses its own, and the ACME path is only evaluated;

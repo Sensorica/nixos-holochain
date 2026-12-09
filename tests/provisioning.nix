@@ -20,7 +20,7 @@
 
   list = monitor [
     {
-      services.holochain-grafana.scrapeTargets = ["127.0.0.1:9100" "sensorica-holoport-02:9100" "10.0.0.3:9100" "[fd00::7]:9100"];
+      services.holochain-grafana.scrapeTargets = ["127.0.0.1:9100" "node-02:9100" "10.0.0.3:9100" "[fd00::7]:9100"];
     }
   ];
   # Two loopback ports in list form both take the host name.
@@ -34,8 +34,8 @@
       services.holochain-grafana = {
         scrapeTargets = {
           lab-1 = {
-            address = "sensorica-holoport-01:9100";
-            site = "Sensorica lab";
+            address = "node-01:9100";
+            site = "Main lab";
           };
           homelab.address = "127.0.0.1:9100";
         };
@@ -143,7 +143,7 @@
   homeNamed = monitor [
     {
       services.holochain-grafana.scrapeTargets = {
-        lab-1.address = "sensorica-holoport-01:9100";
+        lab-1.address = "node-01:9100";
         homelab.address = "127.0.0.1:9100";
       };
     }
@@ -154,19 +154,19 @@
     {
       services.holochain-grafana.scrapeTargets = {
         lab-1.address = "monitor:9100";
-        lab-2.address = "sensorica-holoport-02:9100";
+        lab-2.address = "node-02:9100";
       };
     }
   ];
   homeFqdn = monitor [
     {
       networking.domain = "lab.example";
-      services.holochain-grafana.scrapeTargets = ["sensorica-holoport-02:9100" "monitor.lab.example:9100"];
+      services.holochain-grafana.scrapeTargets = ["node-02:9100" "monitor.lab.example:9100"];
     }
   ];
   homeRemote = monitor [
     {
-      services.holochain-grafana.scrapeTargets = ["sensorica-holoport-02:9100" "monitor:9100"];
+      services.holochain-grafana.scrapeTargets = ["node-02:9100" "monitor:9100"];
     }
   ];
   # Broken copies of the shipped dashboards: one without the home page, whose
@@ -324,7 +324,7 @@ in
     # A list names each node after its host, a loopback after this machine.
     check '.list.scrape == [
       {targets: ["127.0.0.1:9100"], labels: {node: "monitor"}},
-      {targets: ["sensorica-holoport-02:9100"], labels: {node: "sensorica-holoport-02"}},
+      {targets: ["node-02:9100"], labels: {node: "node-02"}},
       {targets: ["10.0.0.3:9100"], labels: {node: "10.0.0.3"}},
       {targets: ["[fd00::7]:9100"], labels: {node: "[fd00::7]"}}]'
     check '.list.failed == []'
@@ -338,7 +338,7 @@ in
     # An attrset names each node by its key, with its site when given.
     check '.named.scrape | sort_by(.labels.node) == [
       {targets: ["127.0.0.1:9100"], labels: {node: "homelab"}},
-      {targets: ["sensorica-holoport-01:9100"], labels: {node: "lab-1", site: "Sensorica lab"}}]'
+      {targets: ["node-01:9100"], labels: {node: "lab-1", site: "Main lab"}}]'
     check '.named.failed == []'
     check '.named.warnings == []'
     # List and attrset definitions merge into the default, which is empty:

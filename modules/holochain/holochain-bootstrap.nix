@@ -89,7 +89,7 @@ in {
       defaultText = lib.literalExpression "nixos-holochain.packages.\${system}.bootstrap-srv-0_6";
       description = ''
         The `kitsune2-bootstrap-srv` package. The flake's module defaults it to
-        the holonix main-0.6 build (kitsune2 0.4.1), the line the Sensorica
+        the holonix main-0.6 build (kitsune2 0.4.1), the line the pilot
         fleet runs. A 0.7 network takes `nixos-holochain.packages.''${system}.bootstrap-srv`
         instead (kitsune2 0.5.0): keep the server on the same line as the
         conductors that use it.

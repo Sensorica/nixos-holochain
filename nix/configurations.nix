@@ -29,7 +29,7 @@ in {
     # The one system in the root flake: a single edgenode with no hApp, so
     # anyone can run the module on a laptop with
     #   nixos-rebuild build-vm --flake .#minimal-vm && ./result/bin/run-*-vm
-    # Fleets belong in their own flake; examples/sensorica-fleet is the worked one.
+    # Fleets belong in their own flake; examples/community-node is the worked one.
     nixosConfigurations.minimal-vm = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [

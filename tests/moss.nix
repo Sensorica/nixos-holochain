@@ -1,6 +1,6 @@
 # Checks on the Moss node's metrics that need no VM.
 #
-# mossDashboard runs nixos-holochain's own label check on the Sensorica page
+# mossDashboard runs nixos-holochain's own label check on the Moss page
 # together with the dashboards it ships: no machine key on a screen, every
 # panel described, and no uid that one of them already uses. It also asks the
 # tool table and the group's share to say in words why they are empty.
@@ -89,10 +89,10 @@
 
       check() {
         local program=$1
-        jq -n --slurpfile static static.json --rawfile seen seen.prom --arg group Sensorica \
+        jq -n --slurpfile static static.json --rawfile seen seen.prom --arg group Commons \
           -f "$program" > names.json || { echo "the names program failed" >&2; return 1; }
         # A first run, with no previous file, keeps the Nix names as they are.
-        jq -n --slurpfile static static.json --rawfile seen /dev/null --arg group Sensorica \
+        jq -n --slurpfile static static.json --rawfile seen /dev/null --arg group Commons \
           -f "$program" > first.json || { echo "the names program failed with no previous file" >&2; return 1; }
         jq -e --slurpfile s static.json '.apps == $s[0].apps and .expected == $s[0].expected' first.json > /dev/null \
           || { echo "a first run changes the Nix names" >&2; return 1; }
@@ -107,7 +107,7 @@
         }
         # check runs inside `if`, where a failing command does not stop it, so
         # every step returns its own failure.
-        want 'holochain_app_info{conductor="Moss",app_id="group#4zHN/lmO=#null",app_name="Sensorica",app_kind="Group",status="expected"} 1' \
+        want 'holochain_app_info{conductor="Moss",app_id="group#4zHN/lmO=#null",app_name="Commons",app_kind="Group",status="expected"} 1' \
           "the group lost its name or its place among the expected apps" || return 1
         want 'holochain_app_info{conductor="Moss",app_id="applet#uhc$e$kaaa",app_name="General chat",app_kind="Vines",status="expected"} 1' \
           "the named tool lost its name or its kind" || return 1

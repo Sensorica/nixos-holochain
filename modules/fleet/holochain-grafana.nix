@@ -284,13 +284,13 @@ in {
         options = {
           address = lib.mkOption {
             type = lib.types.str;
-            example = "sensorica-holoport-01:9100";
+            example = "node-01:9100";
             description = "The node's node_exporter, as host:port.";
           };
           site = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
             default = null;
-            example = "Sensorica lab";
+            example = "Main lab";
             description = "Where the node is, shown beside its name. Left out of its series when null.";
           };
         };
@@ -318,8 +318,8 @@ in {
       '';
       example = lib.literalExpression ''
         {
-          lab-1 = { address = "sensorica-holoport-01:9100"; site = "Sensorica lab"; };
-          lab-2 = { address = "sensorica-holoport-02:9100"; site = "Sensorica lab"; };
+          lab-1 = { address = "node-01:9100"; site = "Main lab"; };
+          lab-2 = { address = "node-02:9100"; site = "Main lab"; };
           homelab.address = "100.64.0.7:9100";
         }
       '';
@@ -354,7 +354,7 @@ in {
           average over `shareWindow`, to read "In step" rather than "Catching
           up". A healthy DHT rarely holds everything its best peer does, since
           new data is always on its way, so 1 would read a working network as
-          behind for good; 0.95 is what the Sensorica Moss node's DHTs held on
+          behind for good; 0.95 is what the pilot's Moss node's DHTs held on
           2026-09-27.
         '';
       };

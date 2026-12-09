@@ -122,7 +122,7 @@
       else null;
     #
     # scripts/holoport-install.sh is the whole install sequence; this pins
-    # every tool it calls, so the stock NixOS ISO and the workshop ISO run
+    # every tool it calls, so the stock NixOS ISO and a fleet's live ISO run
     # the same binaries the VM check does. `nix` and `udevadm` come from
     # the live system it runs on. x86_64 only: the BIOS half is i386-pc GRUB.
     holoportInstall = pkgs.writeShellApplication {
@@ -141,57 +141,22 @@
       ];
       text = builtins.readFile ../scripts/holoport-install.sh;
     };
-    # The Sensorica event node as examples/sensorica-fleet builds it (same
-    # modules, same host file, same 0.6 line and hApp bundles), on this
-    # flake's nixpkgs rather than the fleet's own lock. Two additions: the
-    # test driver's backdoor, which nixpkgs' installer tests also put into
-    # the system they install, and a stand-in for the fleet's operator
-    # desk (hosts/desk.nix), whose home-manager and plasma-manager inputs
-    # this flake does not carry. The stand-in declares the two switches
-    # the host file sets and keeps the Plasma session the desk turns on
-    # for "plasma", so the installed closure still carries the desktop;
-    # the desk's launchers and panel layout are not part of the rehearsal.
+    # node-01 of examples/community-node as that example builds it (same
+    # modules, same host file, same hApp), on this flake's nixpkgs rather
+    # than the example's own lock, plus the test driver's backdoor, which
+    # nixpkgs' installer tests also put into the system they install.
     holoportTarget = inputs.nixpkgs.lib.nixosSystem {
       inherit system;
       specialArgs = {inherit inputs;};
       modules = [
         self.nixosModules.holochain-edgenode
         self.nixosModules.holochain-grafana
-        self.nixosModules.holochain-windtunnel
-        # The line, hApps and seed, from the same export the fleet's
-        # `fleetModules` import (#33).
-        self.nixosModules.sensorica-event-node
-        # sensorica-holoport-01 hosts the Sensorica Moss group's node.
-        self.nixosModules.holochain-moss-node
-        # ... and the fleet's admin plane (Headscale, public Grafana).
-        # Offline in the test, its certificate orders fail; nothing here
-        # asserts on them.
-        self.nixosModules.admin-plane
-        # ... and the remote-access client hosts/common.nix configures (off).
-        self.nixosModules.remote-access
-        ({
-          config,
-          lib,
-          ...
-        }: {
-          options.sensorica = {
-            desktop = lib.mkOption {
-              type = lib.types.enum ["plasma" "gnome" "none"];
-              default = "plasma";
-            };
-            eventMode.enable = lib.mkEnableOption "the desk's event mode, not rehearsed here";
-          };
-          config = lib.mkIf (config.sensorica.desktop == "plasma") {
-            services.desktopManager.plasma6.enable = true;
-            services.displayManager.sddm.enable = true;
-          };
-        })
-        ../examples/sensorica-fleet/hosts/sensorica-holoport-01/configuration.nix
+        ../examples/community-node/hosts/node-01/configuration.nix
         "${inputs.nixpkgs}/nixos/modules/testing/test-instrumentation.nix"
       ];
     };
     # The Holoport's disk as QEMU sees it: SATA behind AHCI, so it is
-    # /dev/sda and the initrd reaches it through `ahci` from the fleet's
+    # /dev/sda and the initrd reaches it through `ahci` from the example's
     # own hardware-configuration.nix, not through a virtio driver the real
     # box never loads. Both machines attach the same image; the test script
     # creates it and exports its path.

@@ -442,9 +442,9 @@
           # One chat has a peer and holds nearly all of its data; the other
           # has nobody and never had, which is normal for a tool nobody else
           # opened. The group holds 948 of 975 items: in step.
-          "Moss/Sensorica: Members and tools" = 5;
-          "Moss/Sensorica: Foyer" = 5;
-          "Moss/Sensorica: Shared assets" = 5;
+          "Moss/Commons: Members and tools" = 5;
+          "Moss/Commons: Foyer" = 5;
+          "Moss/Commons: Shared assets" = 5;
           "Moss/General chat: Messages" = 5;
           "Moss/General chat: Files" = 5;
           "Moss/Vines 1: Messages" = 3;
@@ -462,7 +462,7 @@
             app_name = builtins.elemAt (lib.splitString "/" label) 1;
           }
           value) {
-          "Moss/Sensorica" = 5;
+          "Moss/Commons" = 5;
           "Moss/General chat" = 5;
           "Moss/Vines 1" = 3;
           "Workshop/Requests & Offers" = 3;

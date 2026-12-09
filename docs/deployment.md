@@ -29,35 +29,35 @@ The template boots with systemd-boot, as the NixOS installer does on UEFI; `temp
 
 ## Colmena prerequisites
 
-Before running `colmena apply` from `examples/sensorica-fleet`, each host must have:
+Before running `colmena apply` from a fleet made with the `fleet` template (`nix flake init -t github:Sensorica/nixos-holochain#fleet`), each host must have:
 
 1. A real `hardware-configuration.nix` replacing the committed placeholder, generated on the target machine:
    ```bash
-   sudo nixos-generate-config --show-hardware-config > examples/sensorica-fleet/hosts/sensorica-holoport-0N/hardware-configuration.nix
+   sudo nixos-generate-config --show-hardware-config > hosts/node-0N/hardware-configuration.nix
    ```
-2. The facilitator's SSH public key in `examples/sensorica-fleet/hosts/common.nix` in the `operatorKeys` list at the top (used for the `sensorica` account and for root, which Colmena connects as; public keys are committed, a flake never sees untracked files).
+2. The operator's SSH public key in `hosts/common.nix` in the `operatorKeys` list at the top (used for the `operator` account and for root, which Colmena connects as; public keys are committed, a flake never sees untracked files).
 
 ## Fleet (Colmena)
 
 ```bash
-cd examples/sensorica-fleet
+cd my-fleet
 
 # Deploy to all nodes in parallel (--impure: Colmena 0.4.0 cannot lock its
-# `hive` input in pure mode, see examples/sensorica-fleet/README.md)
+# `hive` input in pure mode, see the fleet template's README)
 colmena apply --impure --on @all
 
 # Deploy to a single node
-colmena apply --impure --on sensorica-holoport-01
+colmena apply --impure --on node-01
 
 # Dry-run (shows what would change)
 colmena apply --impure --dry-run
 ```
 
-## Workshop ISO
+## Live ISO
 
 ```bash
-# Build the ISO
-nix build ./examples/sensorica-fleet#nixosConfigurations.workshop-iso.config.system.build.isoImage
+# Build the ISO, from a fleet made with the `fleet` template
+nix build .#nixosConfigurations.live-iso.config.system.build.isoImage
 
 # Flash to USB (replace /dev/sdX with your USB device)
 sudo dd if=result/iso/*.iso of=/dev/sdX bs=4M status=progress
@@ -82,7 +82,7 @@ Both have Ethernet and no Wi-Fi, HDMI and a USB keyboard, no DMI data, and legac
 
 ### 1. Boot an installer and get network
 
-Write the workshop ISO (above) or the stock NixOS 26.05 minimal ISO to a USB stick with `dd`, plug the Holoport into the lab router with Ethernet, and boot the stick from the boot menu. Use a USB 2 port: from a USB 3 port the base HoloPort's live system fails with `SQUASHFS error: Unable to read page` and freezes. Prefer a text console to a graphical ISO, whose desktop freezes on the base HoloPort's Intel HD 610; if you booted one and it froze, Ctrl+Alt+F1 then Ctrl+Alt+F3 reaches a console logged in as `nixos`, and `sudo systemctl stop display-manager` stops the frozen session. Then, in a root shell (`sudo -i` on either ISO):
+Write the live ISO (above) or the stock NixOS 26.05 minimal ISO to a USB stick with `dd`, plug the Holoport into the lab router with Ethernet, and boot the stick from the boot menu. Use a USB 2 port: from a USB 3 port the base HoloPort's live system fails with `SQUASHFS error: Unable to read page` and freezes. Prefer a text console to a graphical ISO, whose desktop freezes on the base HoloPort's Intel HD 610; if you booted one and it froze, Ctrl+Alt+F1 then Ctrl+Alt+F3 reaches a console logged in as `nixos`, and `sudo systemctl stop display-manager` stops the frozen session. Then, in a root shell (`sudo -i` on either ISO):
 
 ```bash
 ip -br -4 a
@@ -94,18 +94,18 @@ The first line shows the address the router gave the box; the second prints `Sto
 
 ### 2a. Install from the Holoport itself
 
-Nearly everything is downloaded rather than built: packages come from cache.nixos.org and from the Holochain cache, which the script passes to `nixos-install` since the target has no `nix.conf` yet; only small derivations such as the unpacked Requests & Offers bundle and the configuration files are built on the box. Clone the repository, put your SSH public key in the `operatorKeys` list at the top of `examples/sensorica-fleet/hosts/common.nix`, then run the script against your checkout:
+Nearly everything is downloaded rather than built: packages come from cache.nixos.org and from the Holochain cache, which the script passes to `nixos-install` since the target has no `nix.conf` yet; only small derivations such as the configuration files are built on the box. Clone the repository, put your SSH public key in the `operatorKeys` list at the top of `examples/community-node/hosts/common.nix`, then run the script against your checkout; a fleet of your own takes the place of the example the same way:
 
 ```bash
 git clone https://github.com/Sensorica/nixos-holochain /root/nixos-holochain
 cd /root/nixos-holochain
-nano examples/sensorica-fleet/hosts/common.nix
-nix --extra-experimental-features 'nix-command flakes' run --accept-flake-config .#holoport-install -- /dev/sda ./examples/sensorica-fleet#sensorica-holoport-01
+nano examples/community-node/hosts/common.nix
+nix --extra-experimental-features 'nix-command flakes' run --accept-flake-config .#holoport-install -- /dev/sda ./examples/community-node#node-01
 ```
 
 Type `/dev/sda` when it asks. It asks once more at the end, for a root password for the console, but only when it runs in a terminal: `nixos-install` skips that prompt when its input is not one (a background or piped SSH session), and then `passwd`, run in the shell `nixos-enter --root /mnt` opens, sets it before the reboot. On the base HoloPort, with its slow disk and two cores, expect this to take a while; path 2b moves the work to a laptop.
 
-Before the first boot, keep the checkout (with your key) on the installed disk. The Sensorica fleet rebuilds from `/etc/nixos-holochain`, owned by root and the `wheel` group so the `sensorica` operator can edit it:
+Before the first boot, keep the checkout (with your key) on the installed disk, so the machine can rebuild from it later. Here it goes to `/etc/nixos-holochain`, owned by root and the `wheel` group so the `operator` account can edit it:
 
 ```bash
 install -d -m 2775 -g wheel /mnt/etc/nixos-holochain && cp -a /root/nixos-holochain/. /mnt/etc/nixos-holochain/ && chgrp -R wheel /mnt/etc/nixos-holochain && chmod -R g+rwX /mnt/etc/nixos-holochain && git -C /mnt/etc/nixos-holochain config core.sharedRepository group
@@ -118,7 +118,7 @@ The laptop builds the system and copies it straight onto the Holoport's new root
 On the laptop, from a checkout with your key already in `operatorKeys`:
 
 ```bash
-nix build ./examples/sensorica-fleet#nixosConfigurations.sensorica-holoport-01.config.system.build.toplevel --out-link sensorica-holoport-01-system
+nix build ./examples/community-node#nixosConfigurations.node-01.config.system.build.toplevel --out-link node-01-system
 ```
 
 On the Holoport, give root a password for the installer session and start its SSH server (the installer ships one but does not start it):
@@ -132,20 +132,20 @@ Back on the laptop, with `HOLOPORT_IP` being the address from step 1, send your 
 
 ```bash
 ssh-copy-id root@HOLOPORT_IP
-ssh -t root@HOLOPORT_IP "nix --extra-experimental-features 'nix-command flakes' run --accept-flake-config github:Sensorica/nixos-holochain#holoport-install -- /dev/sda $(readlink -f sensorica-holoport-01-system)"
+ssh -t root@HOLOPORT_IP "nix --extra-experimental-features 'nix-command flakes' run --accept-flake-config github:Sensorica/nixos-holochain#holoport-install -- /dev/sda $(readlink -f node-01-system)"
 ```
 
 The script partitions the disk, sees that the system is not on the Holoport yet, prints the exact `nix copy` command and waits. Run it in a second terminal on the laptop; it has this shape:
 
 ```bash
-nix copy --to "ssh://root@HOLOPORT_IP?remote-store=/mnt" "$(readlink -f sensorica-holoport-01-system)"
+nix copy --to "ssh://root@HOLOPORT_IP?remote-store=/mnt" "$(readlink -f node-01-system)"
 ```
 
-`remote-store=/mnt` writes into the new root partition rather than the installer's own store, which lives in RAM and is too small for the event node's closure (about 10 GiB, most of it the desktop). The script carries on by itself once the copy lands.
+`remote-store=/mnt` writes into the new root partition rather than the installer's own store, which lives in RAM and is too small for a system's closure (about 10 GiB for a Holoport with a desktop). The script carries on by itself once the copy lands.
 
 ### 3. Before the first boot
 
-`/mnt` is still mounted when the script ends. sensorica-holoport-01 runs Grafana with its admin password read from a file, which has to exist before Grafana first starts; `NEW_PASSWORD` is the one you choose. It also runs the [Moss node](moss-node.md), whose conductor password is read from a file too: without it `moss-node.service` fails with `status=243/CREDENTIALS`, retries every 30 s, and the machine reads "A service is down". The `systemd-ask-password` line asks for a new Moss conductor password and writes it with no trailing newline:
+`/mnt` is still mounted when the script ends. The example's node-01 runs Grafana with its admin password read from a file, which has to exist before Grafana first starts; `NEW_PASSWORD` is the one you choose. A host that also runs the [Moss node](moss-node.md) reads its conductor password from a file too: without it `moss-node.service` fails with `status=243/CREDENTIALS`, retries every 30 s, and the machine reads "A service is down". On such a host only, the `systemd-ask-password` line asks for a new Moss conductor password and writes it with no trailing newline:
 
 ```bash
 install -d -m 0700 /mnt/var/lib/secrets
@@ -159,18 +159,18 @@ Remove the USB stick while the Holoport restarts. It boots from its disk through
 
 ### 4. Verify
 
-On the Holoport, or over SSH as `sensorica` or root with the key from `operatorKeys`:
+On the Holoport, or over SSH as `operator` or root with the key from `operatorKeys`:
 
 ```bash
-systemctl is-active holochain-conductor moss-node
+systemctl is-active holochain-conductor
 systemctl status holochain-happ-installer
-journalctl -u holochain-happ-installer --no-pager | grep 'Enabled app'
+hc client call --port 4444 list-apps
 curl -s -u "admin:NEW_PASSWORD" 'localhost:3000/api/search?query=Holochain'
 ```
 
-The first boot compiles three hApps, so `holochain-happ-installer` can take several minutes to finish on a Holoport (about a minute in the VM check). The conductor and the Moss node should each answer `active`; the journal should end with `hc-sandbox: Enabled app: "hrea"`, `"kando"` and `"requests-and-offers"`; and the last line should list the dashboards whose titles name Holochain, among them the fleet page, **Which Holochain node needs attention?** Grafana is also at `http://HOLOPORT_IP:3000` from a laptop on the same network, where it opens on **What is this machine running?** [Verifying the deployment](#verifying-the-deployment) has the metrics checks.
+The first boot compiles every hApp, so `holochain-happ-installer` can take several minutes to finish on a Holoport. The conductor should answer `active` (and `moss-node`, on a host that runs one); `list-apps` should name each hApp once with `"status":{"type":"enabled"}`, `dino-adventure` for the example (on a 0.6 node the call is `hc sandbox call --running 4444 list-apps`); and the last line should list the dashboards whose titles name Holochain, among them the fleet page, **Which Holochain node needs attention?** Grafana is also at `http://HOLOPORT_IP:3000` from a laptop on the same network, where it opens on **What is this machine running?** [Verifying the deployment](#verifying-the-deployment) has the metrics checks.
 
-The Moss node hosts no group until it joins one. Once per machine, as root on the Holoport, run `moss-node join "INVITE_LINK"` with an invite from the Sensorica group in Moss, starting the line with a space so the link stays out of shell history, as described in [Moss always-online node](moss-node.md#as-a-nixos-service); `moss-node status` then lists the group.
+A Moss node hosts no group until it joins one. Once per machine, as root on the Holoport, run `moss-node join "INVITE_LINK"` with an invite from your group in Moss, starting the line with a space so the link stays out of shell history, as described in [Moss always-online node](moss-node.md#as-a-nixos-service); `moss-node status` then lists the group.
 
 ## Rescuing an install from another machine
 
@@ -209,7 +209,7 @@ If nobody can read the address off the screen, find it from the laptop: on a hom
 for i in $(seq 1 254); do (timeout 1 bash -c "echo > /dev/tcp/192.168.0.$i/22" 2>/dev/null && echo 192.168.0.$i) & done; wait
 ```
 
-The workshop ISO (`examples/sensorica-fleet`, `hosts/workshop-iso`) enables `services.openssh` but ships an empty `authorizedKeys` list; putting the facilitator's key there would remove the `passwd` and `ssh-copy-id` steps. Whether its sshd starts at boot has not been checked yet (the upstream installer module keeps sshd out of `multi-user.target`); tracked with the ISO work in #6.
+The `fleet` template's live ISO (`hosts/live-iso`) enables `services.openssh` but ships an empty `authorizedKeys` list; putting the operator's key there would remove the `passwd` and `ssh-copy-id` steps. Whether its sshd starts at boot has not been checked yet (the upstream installer module keeps sshd out of `multi-user.target`); tracked with the ISO work in #6.
 
 ### Reading why the installer failed
 

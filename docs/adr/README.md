@@ -18,7 +18,7 @@ These are the design decisions behind `nixos-holochain`, one file per ADR. ADR-0
 | [012](0012-nothing-binary-or-secret-in-git.md) | Nothing binary or secret in git | Amended 2026-08-28 | 2026-08-28 | #1 |
 | [013](0013-hardware-bound-acceptance-stays-with-the-principal.md) | Hardware-bound acceptance stays with the principal | Accepted | 2026-08-28 | #1 |
 | [014](0014-verification-modality.md) | Verification modality | Accepted | 2026-08-28 | #1 |
-| [015](0015-sensorica-fleet-pins-0-6-3.md) | The Sensorica fleet pins 0.6.3 for the September workshop | Accepted | 2026-08-28 | #15 |
+| [015](0015-fleet-pins-0-6-3.md) | The lab's fleet pins 0.6.3 for the September workshop | Accepted | 2026-08-28 | #15 |
 | [016](0016-passphrase-and-readiness.md) | Passphrase and readiness follow Holo's module | Accepted | 2026-08-28 | #15 |
 | [017](0017-holoport-legacy-bios-target.md) | HoloPort is a legacy-BIOS x86_64 target | Accepted | 2026-08-28 | #15 |
 | [018](0018-split-flake-nix.md) | Split `flake.nix` into flake-parts modules | Accepted | 2026-11-07 | AD1, #98 |

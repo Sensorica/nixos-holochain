@@ -56,8 +56,6 @@ flake.nix                          ← inputs, and the list of parts under nix/
 │   ├── fleet/                     ← the fleet layer: what one machine runs for the others
 │   │   ├── admin-plane.nix            ← Headscale and a public Grafana behind nginx with ACME (not in default)
 │   │   └── holochain-grafana.nix      ← optional: Prometheus + Grafana for a fleet
-│   ├── sensorica-event-node.nix   ← the Sensorica workshop profile (not in default)
-│   └── sensorica-happs.nix        ← the three workshop hApps, fetched by hash
 ├── packages/
 │   ├── holochain-http-gateway.nix ← the hc-http-gw build, one release per Holochain line
 │   └── wdocker.nix                ← Moss wdocker, with the Holochain it pins
@@ -99,10 +97,10 @@ network-online.target
 
 ## Deployment model
 
-The root flake ships modules only. A fleet is its own flake that takes this repository as an input; `examples/sensorica-fleet/` is the Sensorica Lab one, with a host per machine and a [Colmena](https://github.com/zhaofengli/colmena) hive:
+The root flake ships modules only. A fleet is its own flake that takes this repository as an input; `examples/community-node/` is a worked one with two hosts, and the `fleet` template writes five with a [Colmena](https://github.com/zhaofengli/colmena) hive:
 
 ```
-cd examples/sensorica-fleet
+nix flake init -t github:Sensorica/nixos-holochain#fleet
 colmena apply --impure --on @all
 ```
 
@@ -414,7 +412,7 @@ Every node goes by a name, which Prometheus attaches to every series it scrapes 
 ```nix
 scrapeTargets = {
   homelab = { address = "127.0.0.1:9100"; site = "Soushi home"; };
-  lab-1 = { address = "sensorica-holoport-01:9100"; site = "Sensorica lab"; };
+  lab-1 = { address = "node-01:9100"; site = "Main lab"; };
 };
 ```
 
@@ -433,7 +431,7 @@ The dashboards never compute a state themselves. `observability/rules.nix` holds
 | 4 | Catching up | Connected, holding less than `states.inStepShare` (0.95) of the best peer's data on average over `states.shareWindow` (10m) |
 | 5 | In step | Connected, and holding at least that share |
 
-A conductor is 1 Holochain not answering, 2 No fresh readings or 3 Running. A service (below) is 0 Failed, 1 Stopped, 2 Not answering, 3 No fresh readings, 4 Starting, 5 Stopping or 6 Running. A node is 0 Unreachable, 1 Holochain not answering, 2 A service is down (failed, stopped or not answering), 3 No fresh readings (a conductor's readings or a service's health reading), 4 Running or 5 No Holochain here: unreachable wins, then the worst of its conductors and services, and a machine with neither a conductor nor a service down reads No Holochain here. A service that is down ranks above a reading that is old, because systemd's word on the service is fresh, so a stale reading cannot hide a failed gateway, and the colours only get better from one code to the next (red, red, red, orange, green, grey). Starting and Stopping leave the node as it is, since a restart passes through them; a service that keeps failing while systemd restarts it reads Failed, not Starting (see below). A healthy DHT never holds everything its best peer holds, since new data is always on its way: the Sensorica Moss node's DHTs held between 94% and 99% on 2026-09-27. Hence a share of 0.95 averaged over ten minutes rather than an instantaneous 1, and both are options to recalibrate on a real fleet.
+A conductor is 1 Holochain not answering, 2 No fresh readings or 3 Running. A service (below) is 0 Failed, 1 Stopped, 2 Not answering, 3 No fresh readings, 4 Starting, 5 Stopping or 6 Running. A node is 0 Unreachable, 1 Holochain not answering, 2 A service is down (failed, stopped or not answering), 3 No fresh readings (a conductor's readings or a service's health reading), 4 Running or 5 No Holochain here: unreachable wins, then the worst of its conductors and services, and a machine with neither a conductor nor a service down reads No Holochain here. A service that is down ranks above a reading that is old, because systemd's word on the service is fresh, so a stale reading cannot hide a failed gateway, and the colours only get better from one code to the next (red, red, red, orange, green, grey). Starting and Stopping leave the node as it is, since a restart passes through them; a service that keeps failing while systemd restarts it reads Failed, not Starting (see below). A healthy DHT never holds everything its best peer holds, since new data is always on its way: the pilot's Moss node's DHTs held between 94% and 99% on 2026-09-27. Hence a share of 0.95 averaged over ten minutes rather than an instantaneous 1, and both are options to recalibrate on a real fleet.
 
 The history behind Lost contact is kept per full DHT key, so it starts afresh whenever the labels of a DHT's series change, as they do when a node switches from an exporter that wrote other labels to this one. For up to `states.historyWindow` after such a switch, a DHT that lost its peers before it reads No one else yet rather than Lost contact, unless another node of the fleet runs its DNA. Switching while the DHTs have peers avoids the gap.
 
@@ -494,11 +492,11 @@ A fleet is the monitor node naming its peers and every node exporting:
 services.holochain-grafana = {
   enable = true;
   openFirewall = true;
-  # named sensorica-holoport-01 to sensorica-holoport-05 after their hosts; an attribute set
+  # named node-01 to node-05 after their hosts; an attribute set
   # names them otherwise and gives each a site
   scrapeTargets = [
-    "sensorica-holoport-01:9100" "sensorica-holoport-02:9100" "sensorica-holoport-03:9100"
-    "sensorica-holoport-04:9100" "sensorica-holoport-05:9100"
+    "node-01:9100" "node-02:9100" "node-03:9100"
+    "node-04:9100" "node-05:9100"
   ];
 };
 

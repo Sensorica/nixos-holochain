@@ -375,7 +375,7 @@ string
 *Example:*
 
 ```nix
-"sensorica.internal"
+"lab.internal"
 ```
 
 *Declared by:*
@@ -486,7 +486,7 @@ true
 
 
 The ` kitsune2-bootstrap-srv ` package\. The flake’s module defaults it to
-the holonix main-0\.6 build (kitsune2 0\.4\.1), the line the Sensorica
+the holonix main-0\.6 build (kitsune2 0\.4\.1), the line the pilot
 fleet runs\. A 0\.7 network takes ` nixos-holochain.packages.${system}.bootstrap-srv `
 instead (kitsune2 0\.5\.0): keep the server on the same line as the
 conductors that use it\.
@@ -2387,8 +2387,8 @@ attribute set form\.
 
 ```nix
 {
-  lab-1 = { address = "sensorica-holoport-01:9100"; site = "Sensorica lab"; };
-  lab-2 = { address = "sensorica-holoport-02:9100"; site = "Sensorica lab"; };
+  lab-1 = { address = "node-01:9100"; site = "Main lab"; };
+  lab-2 = { address = "node-02:9100"; site = "Main lab"; };
   homelab.address = "100.64.0.7:9100";
 }
 
@@ -2477,7 +2477,7 @@ The share of its best peer’s data a connected DHT must hold, on
 average over ` shareWindow `, to read “In step” rather than “Catching
 up”\. A healthy DHT rarely holds everything its best peer does, since
 new data is always on its way, so 1 would read a working network as
-behind for good; 0\.95 is what the Sensorica Moss node’s DHTs held on
+behind for good; 0\.95 is what the pilot’s Moss node’s DHTs held on
 2026-09-27\.
 
 
