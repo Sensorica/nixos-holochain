@@ -97,7 +97,7 @@ in {
       example = lib.literalExpression ''
         {
           "caddy.service" = "Web server";
-          "moss-node-metrics.timer" = "Moss readings (timer)";
+          "holochain-moss-commons-metrics.timer" = "Moss readings, commons (timer)";
         }
       '';
       description = ''

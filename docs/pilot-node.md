@@ -68,12 +68,12 @@ QUIC address discovery cannot sit behind a TCP proxy. It stays on UDP 7842 on th
 }
 ```
 
-- `moss-node.service` runs `wdaemon pilot` under its own user, with the conductor password as a systemd credential, and comes back whichever way it ends.
-- `moss-node-join.service` is a oneshot. Once the daemon answers it runs `wdocker join-group` with the invite from `inviteFile`, then restarts the daemon, because wdocker pings Moss only for the groups present when it starts. A node that already holds a group does nothing, so the invite is read on the one start that joins and on no other. A join that fails (no network, the conductor still starting) retries every 60 seconds.
+- `holochain-moss-moss-node.service` runs `wdaemon pilot` under the user `moss-node`, with the conductor password as a systemd credential, and comes back whichever way it ends.
+- `holochain-moss-moss-node-join.service` is a oneshot. Once the daemon answers it runs `wdocker join-group` with the invite from `inviteFile`, then restarts the daemon, because wdocker pings Moss only for the groups present when it starts. A node that already holds a group does nothing, so the invite is read on the one start that joins and on no other. A join that fails (no network, the conductor still starting) retries every 60 seconds.
 - The invite is the group's network seed. Only its path reaches the Nix store; systemd hands the file over as a credential. wdocker prints the invite and, after a join, the installed app, so the unit sends its output to a private file and the journal gets one of four reasons (`invalid invite (wrong-format)`, `(version-mismatch)`, `(invalid-seed)`, `(invalid-progenitor)`) or `Failed to fetch resource`, and nothing that can echo the seed. `moss-node join "INVITE"` at a terminal shows the whole error.
 - The tools the group's stewards tagged "always-online nodes should install this tool" are installed by the daemon every five minutes, as on the 0.15 line. Tag the Nondominium tool in the group's settings.
 - `metrics.enable = false`: the readings exporter asks the conductor through the edgenode's `hc`, and no `hc` of the 0.7.1 line was checked against this node. A Holoport that also runs the 0.6.3 fleet conductor keeps its 0.15 Moss node's readings; the pilot node shows on no dashboard yet.
-- One node per machine: the unit, the user and the state directory are `moss-node` everywhere. A Holoport that runs a 0.15 Moss node cannot also run the pilot node, so the pilot's goes on another Holoport.
+- `services.holochain-moss-node` is the single node, the instance `moss-node` of `services.holochain.moss.nodes` ([moss-node.md](moss-node.md#several-nodes-on-one-machine)). A Holoport that runs a 0.15 Moss node can run the pilot node beside it as a second instance on `line = "moss-0.16"`, with its own unit, user and data directory.
 
 Write the two secret files as root before the switch, with no trailing newline, and keep the invite out of shell history (a leading space with `HISTCONTROL=ignorespace`):
 
@@ -119,4 +119,4 @@ None of this has been run on a machine. Soushi decides which Holoport runs which
 2. Add the bootstrap block above to that host, `nixos-rebuild build` it, then `switch`.
 3. Check from outside: `curl -fsS https://bootstrap.example.org/health`.
 4. On the Holoport that runs the node, write the two secret files, add the node block, build, then switch.
-5. `moss-node status` shows the group once the join unit has finished. `journalctl -u moss-node-join` says `joined the group`, or, when wdocker reported an error after installing the group, that it treated the installed group as joined; either way the node restarts once, and `/var/lib/moss-node/.restarted-after-join` records it.
+5. `moss-node status` shows the group once the join unit has finished. `journalctl -u holochain-moss-moss-node-join` says `joined the group`, or, when wdocker reported an error after installing the group, that it treated the installed group as joined; either way the node restarts once, and `/var/lib/moss-node/.restarted-after-join` records it.

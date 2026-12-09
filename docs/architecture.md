@@ -82,8 +82,9 @@ Modules are independent. Import only what you need.
 | `holochain-bootstrap.service` | simple, `DynamicUser`, no state directory | `holochain-bootstrap.enable` |
 | `holochain-service-health.service` | oneshot, driven by the timer: runs every declared health check and writes `holochain-service-health.prom` | a health check is declared (the bootstrap server declares one) and `services.holochain-services.textfileDirectory` is set |
 | `holochain-service-health.timer` | `OnBootSec` / `OnUnitActiveSec` = 30 s | as above |
-| `moss-node.service` | simple, its own `moss-node` user, the password as a credential | `holochain-moss-node.enable` ([moss-node.md](moss-node.md#as-a-nixos-service)) |
-| `moss-node-metrics.service`, `moss-node-metrics.timer` | oneshot driven by a 30 s timer: the conductor exporter under the name `Moss` | `holochain-moss-node.enable` |
+| `holochain-moss-<name>.service`, one per instance | simple, its own user `holochain-moss-<name>` (`moss-node` for the instance `moss-node`), the password as a credential | `holochain.moss.nodes.<name>`, or `holochain-moss-node.enable` for the instance `moss-node` ([moss-node.md](moss-node.md#as-a-nixos-service)) |
+| `holochain-moss-<name>-join.service` | oneshot, joins the group of `inviteFile` once | `holochain.moss.nodes.<name>.inviteFile` |
+| `holochain-moss-<name>-metrics.service`, `holochain-moss-<name>-metrics.timer` | oneshot driven by a 30 s timer: the conductor exporter under the name `Moss <name>` (`Moss` for the instance `moss-node`) | `holochain.moss.nodes.<name>.metrics.enable` |
 
 ## Service dependency graph
 
