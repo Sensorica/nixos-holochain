@@ -618,6 +618,19 @@ in {
           secret_key = secretKeyPath;
         };
         analytics.reporting_enabled = false;
+
+        # A first start on an empty sqlite database runs the schema,
+        # annotation and unified-storage migrations for minutes on a slow
+        # host, and dashboard provisioning needs a write lock on the same
+        # file. Without these, provisioning meets SQLITE_BUSY, Grafana exits
+        # 1 and only systemd's restart brings it up (issue #129). WAL lets
+        # readers and the writer coexist; the retries cover the writer
+        # meeting another writer.
+        database = {
+          wal = true;
+          query_retries = 20;
+          transaction_retries = 20;
+        };
         dashboards.default_home_dashboard_path = lib.mkIf dashboardsInStore (lib.mkDefault "${homeDashboard}");
       };
 

@@ -122,6 +122,13 @@ pkgs.testers.nixosTest {
     machine.wait_for_open_port(9090)
     machine.succeed("curl -sf http://localhost:3000/api/health")
 
+    # wait_for_unit returns once the process is spawned, and the port
+    # wait absorbs a crash and systemd's restart without a word, so a
+    # first boot that died of SQLITE_BUSY (issue #129) would pass both.
+    # Grafana must have come up on its first start.
+    restarts = machine.succeed("systemctl show -p NRestarts --value grafana.service").strip()
+    assert restarts == "0", "grafana crashed on first start and was restarted " + restarts + " time(s)"
+
     # NixOS 26.05 dropped Grafana's default secret key; the module
     # generates one at first boot, outside the store, and keeps it.
     key_stat = machine.succeed("stat -c '%a %U' /var/lib/grafana/secret_key").strip()
