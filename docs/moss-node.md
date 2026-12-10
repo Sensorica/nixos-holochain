@@ -28,7 +28,7 @@ The options of each instance (the full reference is [`module-options.md`](module
 
 The Moss page is one per machine, outside the instances:
 
-- `services.holochain.moss.dashboard.enable`: provision the Moss page in this machine's Grafana. It defaults to `config.services.grafana.enable`, so the monitor node gets the page even when it runs no Moss node; the page lists every Moss node its Prometheus scrapes under the conductor label `Moss`.
+- `services.holochain.moss.dashboard.enable`: provision the Moss page in this machine's Grafana. It defaults to `config.services.grafana.enable`, so the monitor node gets the page even when it runs no Moss node; the page lists every Moss node its Prometheus scrapes, under the conductor label `Moss` (the instance `moss-node`) or `Moss NAME` (any other instance); a node that runs several instances shows the worst of them in its status tile.
 - `services.holochain.moss.dashboard.title`: the page's title. The page's uid is `moss-node`; it is tagged `moss`, which is how the home page finds it to link to it.
 
 What an instance `NAME` runs:
@@ -93,7 +93,7 @@ services.holochain.moss.nodes.moss-node = {
 };
 ```
 
-The checks: `checks.x86_64-linux.vmTestMossNode` starts the single node in a VM with no terminal, waits for "Daemon ready.", checks the user, the helper, the `holochain_conductor_up{conductor="Moss"} 1` reading and a restart, and boots a second machine without the password file that must never reach "Daemon ready."; `vmTestMossNodes` runs two instances on the 0.15 and 0.16 lines on one machine, each with its own conductor, user and data, the 0.15 one with its own readings label and the 0.16 one joining its own group; `vmTestMossMigration` boots the single node from the module as released before instances, joins a group, switches to the instance `moss-node` and checks the node is still in its group with the same keystore files; `mossNodesOptions` evaluates the names, the aliases (the old options give the very same system as the instance) and the refusals; `moss-dashboard` and `moss-names` check the page and the names program, each also run on broken copies of its input that it must reject.
+The checks: `checks.x86_64-linux.vmTestMossNode` starts the single node in a VM with no terminal, waits for "Daemon ready.", checks the user, the helper, the `holochain_conductor_up{conductor="Moss"} 1` reading and a restart, and boots a second machine without the password file that must never reach "Daemon ready."; `vmTestMossNodes` runs two instances on the 0.15 and 0.16 lines on one machine, each with its own conductor, user and data, the 0.15 one with its own readings label and the 0.16 one joining its own group; `vmTestMossMigration` boots the single node from the module as released before instances, joins a group, switches to the instance `moss-node` and checks the node is still in its group with the same keystore files; `mossNodesOptions` evaluates the names, the aliases (the old options give the very same system as the instance) and the refusals; `moss-dashboard`, `moss-dashboard-instances` (every query of the page, run through promtool on two instances and two conductors that are not Moss ones, must select the two instances and no other) and `moss-names` check the page and the names program, each also run on broken copies of its input that it must reject.
 
 ### The 0.16 line
 
