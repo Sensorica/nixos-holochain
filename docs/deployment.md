@@ -430,7 +430,7 @@ Each entry's `url` should start with `http://bootstrap-host.:443/relay/`; iroh w
 
 - **The relay is open.** Anyone who can reach the port can relay traffic through it; the server has no authentication by default. Keep it on the LAN, or behind a firewall, unless that is what you want.
 
-Keep the server on the same Holochain line as the conductors. The module defaults to the 0.6 build (kitsune2 0.4.1, `nixos-holochain.packages.<system>.bootstrap-srv-0_6`); a 0.7 fleet sets `package = nixos-holochain.packages.<system>.bootstrap-srv` (kitsune2 0.5.0).
+Keep the server on the same Holochain line as the conductors. The module defaults to the 0.6 build (kitsune2 0.4.1, `nixos-holochain.packages.<system>.bootstrap-srv-0_6`); a 0.7 fleet sets `package = nixos-holochain.packages.<system>.bootstrap-srv` (kitsune2 0.5.4).
 
 Cost, measured in the `vmTestBootstrap` VM (one vCPU, 1 GiB, kitsune2 0.4.1 with the module's defaults, so four worker threads and nine threads in all) on 2026-09-27. RSS from `ps`, CPU from the unit's `CPUUsageNSec`:
 

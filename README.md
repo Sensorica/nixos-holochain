@@ -4,7 +4,7 @@
 
 This is for anyone who runs Holochain nodes on NixOS, or wants to: one always-on node at home, a lab or workshop fleet, a community node serving a hApp's DHT. You describe the node in Nix; the modules produce the systemd units, the conductor configuration, the lair passphrase and the idempotent hApp installer, and every change is a new NixOS generation you can roll back.
 
-**Status:** the modules work and are VM-tested. A conductor and its hApps come up at boot on both supported Holochain lines (0.7.0 and 0.6.3), a fleet's traffic is on a provisioned Grafana dashboard, and an HTTP gateway serves zome reads over HTTP. Fourteen NixOS VM tests run in CI. What is still open is hardware: one Holoport was installed from the [runbook](docs/deployment.md#installing-on-a-holoport-legacy-bios) on 2026-09-27, and the five-machine fleet is not deployed yet (issues [#8](https://github.com/Sensorica/nixos-holochain/issues/8) to [#12](https://github.com/Sensorica/nixos-holochain/issues/12)).
+**Status:** the modules work and are VM-tested. A conductor and its hApps come up at boot on both supported Holochain lines (0.7.2 and 0.6.3), a fleet's traffic is on a provisioned Grafana dashboard, and an HTTP gateway serves zome reads over HTTP. Fourteen NixOS VM tests run in CI. What is still open is hardware: one Holoport was installed from the [runbook](docs/deployment.md#installing-on-a-holoport-legacy-bios) on 2026-09-27, and the five-machine fleet is not deployed yet (issues [#8](https://github.com/Sensorica/nixos-holochain/issues/8) to [#12](https://github.com/Sensorica/nixos-holochain/issues/12)).
 **License:** [MIT](LICENSE), the license of nixpkgs, so any module here can be reused in other flakes or proposed upstream to nixpkgs as it is. The hApps these modules run keep their own licenses (Holochain itself and Moss are CAL-1.0, hREA is Apache-2.0).
 **Origin:** Successor to the archived [holoports-workshop](https://github.com/Sensorica/holoports-workshop), pivoting from HolOS appliance-image deployment to vanilla NixOS authorship.
 **Documentation:** the book at [sensorica.github.io/nixos-holochain](https://sensorica.github.io/nixos-holochain/), built from `docs/` with mdBook.
@@ -17,7 +17,7 @@ One module set serves both lines. The version of the conductor package a node ru
 
 | Holochain | From | How a node selects it | HTTP gateway | VM tests |
 |---|---|---|---|---|
-| 0.7.0 | holonix `main-0.7` (input `holonix`) | the default | `hc-http-gw` 0.4.0 | `vmTest`, `vmTestWithHapp`, `vmTestGrafana`, `vmTestGateway` |
+| 0.7.2 | holonix `main-0.7` (input `holonix`) | the default | `hc-http-gw` 0.4.2 | `vmTest`, `vmTestWithHapp`, `vmTestGrafana`, `vmTestGateway` |
 | 0.6.3 | holonix `main-0.6` (input `holonix-0_6`) | set `package` and `hcPackage` to this flake's `holochain-0_6` and `hc-0_6` | `hc-http-gw` 0.3.5 | `vmTest-0_6`, `vmTestWithHapp-0_6`, `vmTestConductorMetrics-0_6` |
 
 `vmTestWindtunnel` runs no conductor, so it belongs to neither line. To run a node on 0.6.3, set both packages in its `configuration.nix`, whose first line becomes `{config, pkgs, inputs, ...}:` so that `inputs` (passed by the template's `specialArgs`) and `pkgs` are in scope:
@@ -189,7 +189,7 @@ Fourteen NixOS VM tests, all built in CI: thirteen in the `nix flake check` job,
 
 | Check | What it proves |
 |---|---|
-| `vmTest` / `vmTest-0_6` | A bare conductor comes up and answers `list-apps` on 0.7.0 and on 0.6.3 |
+| `vmTest` / `vmTest-0_6` | A bare conductor comes up and answers `list-apps` on 0.7.2 and on 0.6.3 |
 | `vmTestWithHapp` / `vmTestWithHapp-0_6` | A hApp installs once, stays enabled, and survives a cold boot on both lines, and every one of its cells has its `holochain_dht_*` series on `/metrics` |
 | `vmTestConductorMetrics-0_6` | The conductor's gauges appear on `/metrics` on the 0.6 line |
 | `vmTestGrafana` | Conductor and per-DHT series reach Prometheus, the five dashboards are provisioned with their data source and "What is this machine running?" is Grafana's home page, opening on this machine, every service its modules list carries its version, every panel query answers through Grafana's own query API (three are only required not to error: the two temperature panels, since a VM has no sensor, and "Same data everywhere", which needs two nodes), and the pages name a failed unit, a dead node and a stale, silent or unreadable conductor as such |
@@ -268,7 +268,7 @@ Each ticked item names the pull request that closed it.
 - [x] Colmena prerequisites documented in `docs/deployment.md` (#13)
 - [x] `holochain-edgenode` drives both Holochain lines from the real admin CLI, not from documentation (#16)
 - [x] hApp installer verified: installs once, stays enabled, survives a cold boot (#16)
-- [x] NixOS VM tests on 0.7.0 and 0.6.3, built in CI (#16)
+- [x] NixOS VM tests on 0.7.2 and 0.6.3, built in CI (#16)
 - [ ] Validated on a physical machine ([#8](https://github.com/Sensorica/nixos-holochain/issues/8))
 
 **Phase 2: workshop ready**

@@ -118,7 +118,7 @@ A `nixos-rebuild switch` never touches the data dir. Rollbacks are safe.
 
 ## Two Holochain lines, one module
 
-The module supports Holochain 0.6 and 0.7 from a single option set. Everything that differs is derived from one value, `lib.versionOlder cfg.package.version "0.7"`, and both lines are exercised by real VM tests (`vmTest` / `vmTestWithHapp` on 0.7.0, `vmTest-0_6` / `vmTestWithHapp-0_6` on 0.6.3) rather than asserted. The root flake carries both toolchains: `holonix` pinned to `main-0.7` and `holonix-0_6` pinned to `main-0.6`, with the 0.6 binaries also exposed as `packages.<system>.holochain-0_6` and `hc-0_6`.
+The module supports Holochain 0.6 and 0.7 from a single option set. Everything that differs is derived from one value, `lib.versionOlder cfg.package.version "0.7"`, and both lines are exercised by real VM tests (`vmTest` / `vmTestWithHapp` on 0.7.2, `vmTest-0_6` / `vmTestWithHapp-0_6` on 0.6.3) rather than asserted. The root flake carries both toolchains: `holonix` pinned to `main-0.7` and `holonix-0_6` pinned to `main-0.6`, with the 0.6 binaries also exposed as `packages.<system>.holochain-0_6` and `hc-0_6`.
 
 Switching a node to the 0.6 line is two options:
 
@@ -546,7 +546,7 @@ Holonix's `hc` ships an `http-gw` subcommand, and the first design (ADR-009) use
 | Holochain | Gateway | Pinned here |
 |---|---|---|
 | 0.6.x | 0.3.x | `v0.3.5` (holochain_client 0.8.3, holochain_types 0.6.3) |
-| 0.7.x | 0.4.x | `v0.4.0` (holochain_client 0.9.0, holochain_types 0.7.0) |
+| 0.7.x | 0.4.x | `v0.4.2` (holochain_client 0.9.1 or later, holochain_types 0.7.2) |
 
 `packages/holochain-http-gateway.nix` builds the tagged source with `rustPlatform.buildRustPackage` and picks the release from the Holochain line, exactly as the network section does. Both are exposed as `packages.<system>.holochain-http-gateway` and `holochain-http-gateway-0_6`, so an operator can check which binary a node would run without evaluating a system.
 
@@ -586,7 +586,7 @@ The VM tests install real, published hApps, fetched by hash and never committed 
 
 | Test | Line | Bundle | sha256 |
 |---|---|---|---|
-| `vmTestWithHapp` | 0.7.0 | [Dino Adventure v0.3.0](https://github.com/holochain/dino-adventure/releases/download/v0.3.0/dino-adventure-v0.3.0.happ) | `4dd11f7c5f5ee73f9472827e48ab3538f53f37f819af610bf8de95c10ee74f72` |
+| `vmTestWithHapp` | 0.7.2 | [Dino Adventure v0.3.0](https://github.com/holochain/dino-adventure/releases/download/v0.3.0/dino-adventure-v0.3.0.happ) | `4dd11f7c5f5ee73f9472827e48ab3538f53f37f819af610bf8de95c10ee74f72` |
 | `vmTestWithHapp-0_6` | 0.6.3 | [Kando v0.17.5](https://github.com/holochain-apps/kando/releases/download/v0.17.5/kando.happ) | `a4cdee64fe32720077e0aade94630f24d0da5e91da33ccbe5bfd894d9d359f28` |
 
 ## Open questions

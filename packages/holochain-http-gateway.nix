@@ -24,11 +24,11 @@
   line ? "0.7",
 }: let
   releases = {
-    # holochain_client 0.9.0, holochain_types 0.7.0, edition 2024.
+    # holochain_client 0.9.1 or later, holochain_types 0.7.2, edition 2024.
     "0.7" = {
-      version = "0.4.0";
-      srcHash = "sha256-f+Ub145g4ceWun3/lVwL+bschyHaKpXSbkVRJmJG3pI=";
-      cargoHash = "sha256-CKaf0XFwKCqfCimMSuR2ieYDNSwTxaBUQycZ7tkQUjs=";
+      version = "0.4.2";
+      srcHash = "sha256-5QVdxbdb3R0Gl+hR74DfXp18gDnqmGovvIQAoKRx1c8=";
+      cargoHash = "sha256-2wD9icRY1Sb31mbiAxb44f5jFs+AIzMvtG5VZYG44Rs=";
     };
     # holochain_client 0.8.3, holochain_types 0.6.3, edition 2021.
     "0.6" = {

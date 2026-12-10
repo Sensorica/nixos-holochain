@@ -4,7 +4,7 @@
 # `kitsune2-bootstrap-srv`, serves both peer discovery (`/bootstrap/{space}`)
 # and the iroh relay (`/relay`) on one HTTP port, plus QUIC address discovery
 # on a UDP port. Holonix builds it as the package `bootstrap-srv` on both
-# Holochain lines (kitsune2 0.4.1 on main-0.6, 0.5.0 on main-0.7); upstream
+# Holochain lines (kitsune2 0.4.1 on main-0.6, 0.5.4 on main-0.7); upstream
 # documents only a container, and no NixOS module existed for it.
 #
 # Every flag below was read from the binary's own `--help` and from
@@ -94,7 +94,7 @@ in {
         conductors that use it. The default is the `bootstrap` of the line
         registry's "0.6" line, the holonix main-0.6 build (kitsune2 0.4.1) the
         pilot fleet runs. A 0.7 network takes `holochainLines.lines."0.7".bootstrap`,
-        which is `nixos-holochain.packages.''${system}.bootstrap-srv` (kitsune2 0.5.0).
+        which is `nixos-holochain.packages.''${system}.bootstrap-srv` (kitsune2 0.5.4).
       '';
     };
 
