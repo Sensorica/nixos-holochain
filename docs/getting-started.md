@@ -18,14 +18,13 @@ On a legacy-BIOS machine, read [the template's README](templates/minimal.md#firm
 
 If the installer fails, [Rescuing an install from another machine](deployment.md#rescuing-an-install-from-another-machine) takes the install over from a laptop by SSH.
 
-## 2. Turn on flakes for this shell and get git
+## 2. Turn on flakes for this shell
 
-A fresh NixOS has flakes disabled and no `git`.
-Enable flakes for the current shell only, then open a shell with `git` in it:
+A fresh NixOS has flakes disabled.
+Enable them for the current shell only:
 
 ```bash
 export NIX_CONFIG="experimental-features = nix-command flakes"
-nix shell nixpkgs#git
 ```
 
 Step 4 makes flakes permanent on the machine.
@@ -33,15 +32,15 @@ Step 4 makes flakes permanent on the machine.
 
 ## 3. Create the flake
 
-Work in a directory under git, because a flake inside a git repository only sees tracked files:
+Work in a new directory that is not a git repository:
 
 ```bash
-mkdir edgenode && cd edgenode && git init
+mkdir edgenode && cd edgenode
 nix flake init -t github:Sensorica/nixos-holochain/v0.1.0-rc.1#minimal
 ```
 
-Before it writes anything, Nix asks four y/N questions about the module repository's binary cache settings.
-Answer N to all four, or press Enter.
+Before it writes anything, Nix asks whether to trust the binary cache settings the module repository declares (`extra-substituters` and `extra-trusted-public-keys`).
+Answer N to every question, or press Enter.
 The warnings that follow are expected, and step 5 passes the cache explicitly.
 
 This writes `flake.nix`, `configuration.nix`, a placeholder `hardware-configuration.nix` and a `README.md`.
@@ -87,7 +86,7 @@ Then make these changes:
    The Holochain Foundation's binary cache needs no line of its own: `services.holochain.edgenode.binaryCache.enable` is on by default, and declares it for later rebuilds.
 
 3. Optionally, name a hApp to install on first boot by uncommenting the `happs` block.
-   `src` is a `.happ` file in this directory, tracked by git, or a `pkgs.fetchurl` of one.
+   `src` is a `.happ` file in this directory, or a `pkgs.fetchurl` of one.
    `networkSeed` puts the app on its own network.
    [`happs/README.md`](https://github.com/Sensorica/nixos-holochain/blob/main/happs/README.md) has a ready fetch-by-hash block for Dino Adventure, a Holochain Foundation demo app built for the 0.7 line this template runs.
    To use `pkgs.fetchurl`, change the file's first line from `{config, ...}:` to `{config, pkgs, ...}:`.
@@ -104,13 +103,15 @@ line = "0.6";
 ## 5. Check and switch
 
 ```bash
-git add flake.nix configuration.nix hardware-configuration.nix README.md
 nix flake check --no-build
-git add flake.lock
 ```
 
 The first `nix flake check` resolves the inputs and writes `flake.lock`.
-The lock pins the exact revisions of nixpkgs, the modules and Holochain, so tracking it is what makes the next rebuild the same system.
+The lock pins the exact revisions of nixpkgs, the modules and Holochain, so keeping it is what makes the next rebuild the same system.
+
+The directory is deliberately not a git repository.
+Nix then treats it as a plain path flake and reads every file in it, so git's ownership checks on a directory owned by your user do not come into play when `sudo` runs the switch.
+If you want the configuration under git later, keep it in a separate directory and copy the files in.
 
 The first switch needs the binary cache on the command line.
 The cache in `binaryCache.enable` only reaches `nix.conf` once a switch has activated it, and the `nixConfig` the module repository declares does not reach a flake that imports it.

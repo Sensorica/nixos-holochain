@@ -37,6 +37,19 @@ To rehearse before tagging, run the workflow by hand from the Actions tab ("Rele
 
 The same four steps with `0.1.0` in place of `0.1.0-rc.1`, except for how step 1 fills the section. The `## [0.1.0]` section lists everything since the previous final release, so someone upgrading from it reads one section. After a candidate, `## [Unreleased]` holds only what changed since that candidate, so step 1 assembles `## [0.1.0]` from the entries of every `0.1.0-rc.N` section merged with what is under `## [Unreleased]`, and leaves the candidate sections in place below it as history. When nothing changed since the last candidate, `## [Unreleased]` is empty and the new section is the candidates' entries alone. A section left empty fails the release at its first step.
 
+## Point the documentation at the new tag
+
+The install examples name a release tag, so a release leaves them pointing at the previous one until someone moves them.
+Before you tag a version, or in the pull request that prepares it, replace the old tag with the new one wherever it appears:
+
+```bash
+git grep -l 'v0.1.0-rc.1'
+```
+
+At the time of writing this finds `README.md`, `docs/introduction.md`, `docs/getting-started.md`, `docs/architecture.md` and `templates/minimal/README.md`.
+For `v0.1.0`, replace `v0.1.0-rc.1` with `v0.1.0` in each, leaving `CHANGELOG.md` and this page's own examples alone.
+Then run `git grep 'v0.1.0-rc'` and confirm that only history is left.
+
 ## Link references
 
 Each version heading is a link, defined at the foot of `CHANGELOG.md`:

@@ -41,11 +41,13 @@ services.holochain.gateway = {
 };
 ```
 
-The gateway does nothing to tell a read from a write. `allowedFns.<app> = ["*"]` is accepted, because upstream accepts it, and raises an evaluation warning, because it publishes the app's write functions to anything that can reach the port.
+The gateway does nothing to tell a read from a write.
+`allowedFns.<app> = ["*"]` is accepted, because upstream accepts it, and raises an evaluation warning, because it publishes the app's write functions to anything that can reach the port.
 
 ## The first call after boot is slow
 
-The conductor compiles a hApp's wasm on its first zome call, and on a cold node that took 54 to 61 s in the VM tests. `zomeCallTimeoutMs` defaults to 10000, so a reader who curls the gateway right after boot may see one 500 before the cell is warm; the second call answers in milliseconds.
+The conductor compiles a hApp's wasm on its first zome call, and on a cold node that took 54 to 61 s in the VM tests.
+`zomeCallTimeoutMs` defaults to 10000, so a reader who curls the gateway right after boot may see one 500 before the cell is warm; the second call answers in milliseconds.
 Wait for `holochain-happ-installer.service` to finish and call once before pointing a demo at it.
 
 ## Two implementation details worth knowing
@@ -57,5 +59,6 @@ The full variable list is in each option's description in [`module-options.md`](
 
 ## The test
 
-`vmTestGateway` installs Dino Adventure v0.3.0 on a real conductor, allows exactly one function, and drives the gateway over HTTP. `get_all_dinos_local` is a pure read taking no payload; `get_all_dinos` is its sibling in the same zome, equally a read, and deliberately left off the allow list.
+`vmTestGateway` installs Dino Adventure v0.3.0 on a real conductor, allows exactly one function, and drives the gateway over HTTP.
+`get_all_dinos_local` is a pure read taking no payload; `get_all_dinos` is its sibling in the same zome, equally a read, and deliberately left off the allow list.
 The 200 proves the whole path from HTTP to the zome and back; the 403 on a function that exists proves the allow list is what refuses it, not a missing route.

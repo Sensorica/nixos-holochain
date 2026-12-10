@@ -270,7 +270,7 @@ Upstream publishes one gateway line per Holochain line, and the registry names t
 |---|---|---|
 | `holochain-conductor.service` | notify (simple when `useSystemdNotify = false`) | `edgenode.enable` |
 | `holochain-happ-installer.service` | oneshot, `RemainAfterExit`, runs every boot | `edgenode.happs` is not empty |
-| `prometheus-node_exporter.service` | simple | `edgenode.nodeExporter.enable`, or `fleet.grafana.enable` |
+| `prometheus-node-exporter.service` | simple | `edgenode.nodeExporter.enable`, or `fleet.grafana.enable` |
 | `holochain-conductor-metrics.service` and `.timer` | oneshot, driven by the timer | `edgenode.conductorMetrics.enable` |
 | `grafana.service` and `prometheus.service` | simple | `fleet.grafana.enable` |
 | `holochain-http-gateway.service` | simple, `DynamicUser`, restarts until the conductor answers | `gateway.enable` |
