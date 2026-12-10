@@ -308,7 +308,10 @@ Five dashboards ship, all tagged `holochain`, each titled with the one question 
 
 Every app part reads one of six words, worst first: **Not running**, **No fresh readings**, **Lost contact**, **No one else yet** (grey, and normal for a machine alone), **Catching up** and **In step**. The room and fleet pages explain each in a sentence at the bottom. They are computed once, by the recording rules of `observability/rules.nix`, so no two pages can disagree; a machine reads by its worst conductor, and an app by its worst part. No page shows a hash, an installed app id or a scrape address, except the collapsed "For bug reports" row of the network page, which exists to be pasted into an issue.
 
-Each machine lists the services it runs, from the modules enabled on it: the conductor, the app installer, the readings timer, the HTTP gateway, the local bootstrap and relay, the Wind Tunnel runner, Prometheus and Grafana on the monitor, and beside them node_exporter, sshd, Tailscale and the Nix daemon when they are enabled. The home page lists them by name with their state, the version of the package each runs (from Nix, a dash where a unit declares none) and when each last started; the node page lists them by name with their state; the fleet page lists the ones that are not running; a machine's tile on the room screen reads "A service is down" while one has failed, keeps failing and restarting, has stopped or does not answer. The table of every service and where its name and state come from is in [architecture.md](architecture.md#services-from-what-each-node-runs). A machine needs node_exporter's textfile collector for its list to reach the pages; an edgenode and a monitor have it already.
+Each machine lists the services it runs, from the modules enabled on it: the conductor, the app installer, the readings timer, the HTTP gateway, the local bootstrap and relay, the Wind Tunnel runner, Prometheus and Grafana on the monitor, and beside them node_exporter, sshd, Tailscale and the Nix daemon when they are enabled.
+The home page lists them by name with their state, the version of the package each runs (from Nix, a dash where a unit declares none) and when each last started; the node page lists them by name with their state; the fleet page lists the ones that are not running; a machine's tile on the room screen reads "A service is down" while one has failed, keeps failing and restarting, has stopped or does not answer.
+The table of every service and where its name and state come from is in [the observability reference](observability.md#services-from-what-each-node-runs).
+A machine needs node_exporter's textfile collector for its list to reach the pages; an edgenode and a monitor have it already.
 
 Two options feed the pages. `overviewUnits`, on the monitor, adds units to watch on every machine that runs them, with the name a person reads for each: `overviewUnits = { "caddy.service" = "Web server"; };` (a list, `[ "caddy.service" ]`, still works and shows the unit name). A service of your own on one machine goes in that machine's own list instead: `services.holochain.services.units."caddy.service" = "Web server";`. `room` (`app`, `part`, `label`) picks the one app part whose writes the room screen follows; left unset, that chart says so. Temperatures are empty in this VM and on any machine without hardware sensors; that is expected.
 
@@ -346,7 +349,7 @@ curl -s localhost:9100/metrics | grep '^holochain_'
 
 `holochain_conductor_up{conductor="Holochain"} 0` means the timer is running and the conductor is not answering; check `journalctl -u holochain-conductor`. The `conductor` label is `conductorMetrics.name`. No `holochain_` lines at all means the timer has not fired yet, or `conductorMetrics.enable` is off. A `node_textfile_scrape_error` of 1 with another conductor's textfile in the same directory (a Moss node, say) means the two files declare a family differently: both must be written by `holochain-conductor-exporter`, and node_exporter's log names the family.
 
-Each DHT the conductor is in has its own `holochain_dht_*` series, labelled with the conductor, the installed app id (`app_id`), the role and the DNA hash, and one `holochain_dht_info` line that names it for dashboards (see [Names](architecture.md#names)):
+Each DHT the conductor is in has its own `holochain_dht_*` series, labelled with the conductor, the installed app id (`app_id`), the role and the DNA hash, and one `holochain_dht_info` line that names it for dashboards (see [Names](observability.md#names)):
 
 ```bash
 # one line per cell of every enabled app
@@ -365,8 +368,8 @@ On the monitor node:
 curl -s localhost:9090/api/v1/targets | jq '.data.activeTargets[] | {scrapeUrl, health, lastError}'
 
 # the five provisioned dashboards should be there, six where the Moss page is
-# export GRAFANA_ADMIN_PASSWORD first; on a node that kept the module
-# default it is the workshop password
+# export GRAFANA_ADMIN_PASSWORD first: the password in the file you gave
+# to services.holochain.fleet.grafana.adminPasswordFile
 curl -s -u "admin:$GRAFANA_ADMIN_PASSWORD" 'localhost:3000/api/search?tag=holochain' | jq -r '.[].uid'
 
 # every node by name, with its state (4 is Running, 2 A service is down)
