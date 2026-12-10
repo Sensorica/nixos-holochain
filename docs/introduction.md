@@ -36,7 +36,7 @@ One `nixos-rebuild` brings up a conductor with its keystore, installs your hApps
 ## Where it stands
 
 v0.1.0 is the first community release.
-The modules work and are VM-tested on Holochain 0.7 and 0.6.
+The modules work and are VM-tested on Holochain 0.7.2 and 0.6.
 The project is licensed [MIT](https://github.com/Sensorica/nixos-holochain/blob/main/LICENSE) and succeeds the archived [holoports-workshop](https://github.com/Sensorica/holoports-workshop).
 
 ## Three ways through this book

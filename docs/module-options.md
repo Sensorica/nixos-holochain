@@ -15,7 +15,8 @@ Whether to enable the Kitsune2 bootstrap and relay server (` kitsune2-bootstrap-
 One process serves peer discovery at ` /bootstrap/{space} ` and an iroh
 relay at ` /relay ` on the same port\. Point conductors at it with
 ` services.holochain.edgenode.bootstrapUrl = "http(s)://<host>:<port>" `
-and ` relayUrl = "http(s)://<host>:<port>/relay" `\.
+and ` relayUrl = "http(s)://<host>:<port>/relay" ` (on Holochain 0\.7\.2
+drop the ` /relay `: see the ` relayUrl ` option of the edgenode)\.
 
 The relay is open: it has no authentication by default, so anyone who
 can reach the port can relay traffic through it\. Keep it on a LAN or
@@ -58,7 +59,7 @@ The ` kitsune2-bootstrap-srv ` package; keep it on the line of the
 conductors that use it\. The default is the ` bootstrap ` of the line
 registry’s “0\.6” line, the holonix main-0\.6 build (kitsune2 0\.4\.1) the
 pilot fleet runs\. A 0\.7 network takes ` holochainLines.lines."0.7".bootstrap `,
-which is ` nixos-holochain.packages.${system}.bootstrap-srv ` (kitsune2 0\.5\.0)\.
+which is ` nixos-holochain.packages.${system}.bootstrap-srv ` (kitsune2 0\.5\.4)\.
 
 
 
@@ -265,8 +266,9 @@ The loopback TCP port the server listens on behind nginx\.
 
 
 The public DNS name nginx serves and requests the certificate for\.
-Conductors use ` https://<domain> ` as their bootstrap URL and
-` https://<domain>/relay ` as their relay URL\.
+Conductors use ` https://<domain> ` as their bootstrap URL and, on
+Holochain 0\.7\.2 and later, as their relay URL too, with no path
+(the 0\.6 line takes ` https://<domain>/relay `)\.
 
 
 
@@ -940,7 +942,7 @@ attribute set of (submodule)
 {
   dino-adventure = {
     src = pkgs.fetchurl {
-      url = "https://github.com/holochain/dino-adventure/releases/download/v0.3.0/dino-adventure-v0.3.0.happ";
+      url = "https://github.com/holochain/dino-adventure/releases/download/v0.3.1/dino-adventure-v0.3.1.happ";
       sha256 = "...";
     };
     networkSeed = "workshop-2026";
@@ -1360,9 +1362,14 @@ by the conductor on both lines; ` null ` selects
 0\.6\.3 and 0\.7\.0 write for themselves\.
 
 For a ` services.holochain.bootstrap ` server this is
-` http(s)://<host>:<port>/relay `: the same server as ` bootstrapUrl `,
-on the ` /relay ` path\. A plain ` http:// ` relay also needs
-` relayAllowPlainText `\.
+the same server as ` bootstrapUrl `\. On Holochain 0\.7\.2 and later give it
+without a path, ` http(s)://<host>:<port> `: iroh 1\.5 joins ` relay ` and
+` ping ` onto this URL and the server answers both at its root, so a URL
+ending in ` /relay ` makes the probe ask for ` /relay/ping `, which is a
+404, and over plain HTTP the conductor finds no home relay (the module
+warns, and ` vmTestBootstrap-0_7-relayPrefix `, a falsifier, shows it)\.
+On the 0\.6 line the URL ends in ` /relay `, the form ` vmTestBootstrap `
+runs\. A plain ` http:// ` relay also needs ` relayAllowPlainText `\.
 
 
 

@@ -63,8 +63,8 @@
     # 0.6-line equivalent. Hashes from `nix-prefetch-url`, cross-checked
     # against `sha256sum` of the resulting store path.
     dinoAdventureHapp = pkgs.fetchurl {
-      url = "https://github.com/holochain/dino-adventure/releases/download/v0.3.0/dino-adventure-v0.3.0.happ";
-      sha256 = "4dd11f7c5f5ee73f9472827e48ab3538f53f37f819af610bf8de95c10ee74f72";
+      url = "https://github.com/holochain/dino-adventure/releases/download/v0.3.1/dino-adventure-v0.3.1.happ";
+      sha256 = "d7780495ea0405c03eb7550d79d795296b49a64fb1ca55f853b6e567460057a1";
     };
     kandoHapp = pkgs.fetchurl {
       url = "https://github.com/holochain-apps/kando/releases/download/v0.17.5/kando.happ";

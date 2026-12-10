@@ -452,7 +452,7 @@ The VM tests install real, published hApps fetched by hash and never committed (
 
 | Test | Line | Bundle | sha256 |
 |---|---|---|---|
-| `vmTestWithHapp` | 0.7.0 | [Dino Adventure v0.3.0](https://github.com/holochain/dino-adventure/releases/download/v0.3.0/dino-adventure-v0.3.0.happ) | `4dd11f7c5f5ee73f9472827e48ab3538f53f37f819af610bf8de95c10ee74f72` |
+| `vmTestWithHapp` | 0.7.2 | [Dino Adventure v0.3.1](https://github.com/holochain/dino-adventure/releases/download/v0.3.1/dino-adventure-v0.3.1.happ) | `d7780495ea0405c03eb7550d79d795296b49a64fb1ca55f853b6e567460057a1` |
 | `vmTestWithHapp-0_6` | 0.6.3 | [Kando v0.17.5](https://github.com/holochain-apps/kando/releases/download/v0.17.5/kando.happ) | `a4cdee64fe32720077e0aade94630f24d0da5e91da33ccbe5bfd894d9d359f28` |
 
 ## What is not settled

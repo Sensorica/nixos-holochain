@@ -4,7 +4,7 @@
 # `kitsune2-bootstrap-srv`, serves both peer discovery (`/bootstrap/{space}`)
 # and the iroh relay (`/relay`) on one HTTP port, plus QUIC address discovery
 # on a UDP port. Holonix builds it as the package `bootstrap-srv` on both
-# Holochain lines (kitsune2 0.4.1 on main-0.6, 0.5.0 on main-0.7); upstream
+# Holochain lines (kitsune2 0.4.1 on main-0.6, 0.5.4 on main-0.7); upstream
 # documents only a container, and no NixOS module existed for it.
 #
 # Every flag below was read from the binary's own `--help` and from
@@ -76,7 +76,8 @@ in {
       One process serves peer discovery at `/bootstrap/{space}` and an iroh
       relay at `/relay` on the same port. Point conductors at it with
       `services.holochain.edgenode.bootstrapUrl = "http(s)://<host>:<port>"`
-      and `relayUrl = "http(s)://<host>:<port>/relay"`.
+      and `relayUrl = "http(s)://<host>:<port>/relay"` (on Holochain 0.7.2
+      drop the `/relay`: see the `relayUrl` option of the edgenode).
 
       The relay is open: it has no authentication by default, so anyone who
       can reach the port can relay traffic through it. Keep it on a LAN or
@@ -94,7 +95,7 @@ in {
         conductors that use it. The default is the `bootstrap` of the line
         registry's "0.6" line, the holonix main-0.6 build (kitsune2 0.4.1) the
         pilot fleet runs. A 0.7 network takes `holochainLines.lines."0.7".bootstrap`,
-        which is `nixos-holochain.packages.''${system}.bootstrap-srv` (kitsune2 0.5.0).
+        which is `nixos-holochain.packages.''${system}.bootstrap-srv` (kitsune2 0.5.4).
       '';
     };
 
@@ -230,8 +231,9 @@ in {
         example = "bootstrap.example.org";
         description = ''
           The public DNS name nginx serves and requests the certificate for.
-          Conductors use `https://<domain>` as their bootstrap URL and
-          `https://<domain>/relay` as their relay URL.
+          Conductors use `https://<domain>` as their bootstrap URL and, on
+          Holochain 0.7.2 and later, as their relay URL too, with no path
+          (the 0.6 line takes `https://<domain>/relay`).
         '';
       };
 

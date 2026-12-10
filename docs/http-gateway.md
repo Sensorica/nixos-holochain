@@ -20,7 +20,7 @@ It was replaced because the bundled build carries whatever gateway version that 
 | Holochain | Gateway | Pinned here |
 |---|---|---|
 | 0.6.x | 0.3.x | `v0.3.5` (holochain_client 0.8.3, holochain_types 0.6.3) |
-| 0.7.x | 0.4.x | `v0.4.0` (holochain_client 0.9.0, holochain_types 0.7.0) |
+| 0.7.x | 0.4.x | `v0.4.2` (holochain_client 0.9.1 or later, holochain_types 0.7.2) |
 
 `packages/holochain-http-gateway.nix` builds the tagged source with `rustPlatform.buildRustPackage` and picks the release from the Holochain line, exactly as the network section does.
 Both are exposed as `packages.<system>.holochain-http-gateway` and `holochain-http-gateway-0_6`, so an operator can check which binary a node would run without evaluating a system.
@@ -59,6 +59,6 @@ The full variable list is in each option's description in [`module-options.md`](
 
 ## The test
 
-`vmTestGateway` installs Dino Adventure v0.3.0 on a real conductor, allows exactly one function, and drives the gateway over HTTP.
+`vmTestGateway` installs Dino Adventure v0.3.1 on a real conductor, allows exactly one function, and drives the gateway over HTTP.
 `get_all_dinos_local` is a pure read taking no payload; `get_all_dinos` is its sibling in the same zome, equally a read, and deliberately left off the allow list.
 The 200 proves the whole path from HTTP to the zome and back; the 403 on a function that exists proves the allow list is what refuses it, not a missing route.

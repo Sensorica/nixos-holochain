@@ -59,6 +59,15 @@
   # The one fact everything version-dependent is derived from.
   isPre07 = lib.versionOlder cfg.package.version "0.7";
 
+  # Holochain 0.7.2 ships iroh 1.5, which joins `relay` and `ping` onto the
+  # relay URL; the bootstrap server answers both at its root, so a URL that
+  # ends in `/relay` makes the probe ask for `/relay/ping` (a 404).
+  relayUnderPrefix =
+    cfg.relayUrl
+    != null
+    && lib.versionAtLeast cfg.package.version "0.7.2"
+    && lib.hasSuffix "/relay" (lib.removeSuffix "/" cfg.relayUrl);
+
   # 0.6 defaults: Holo-Host/edgenode docker/conductor-config-0.6.1.template.yaml.
   # 0.7 defaults: `holochain --create-config` of 0.7.0.
   defaultBootstrapUrl =
@@ -423,9 +432,14 @@ in {
         0.6.3 and 0.7.0 write for themselves.
 
         For a `services.holochain.bootstrap` server this is
-        `http(s)://<host>:<port>/relay`: the same server as `bootstrapUrl`,
-        on the `/relay` path. A plain `http://` relay also needs
-        `relayAllowPlainText`.
+        the same server as `bootstrapUrl`. On Holochain 0.7.2 and later give it
+        without a path, `http(s)://<host>:<port>`: iroh 1.5 joins `relay` and
+        `ping` onto this URL and the server answers both at its root, so a URL
+        ending in `/relay` makes the probe ask for `/relay/ping`, which is a
+        404, and over plain HTTP the conductor finds no home relay (the module
+        warns, and `vmTestBootstrap-0_7-relayPrefix`, a falsifier, shows it).
+        On the 0.6 line the URL ends in `/relay`, the form `vmTestBootstrap`
+        runs. A plain `http://` relay also needs `relayAllowPlainText`.
       '';
     };
 
@@ -561,7 +575,7 @@ in {
         {
           dino-adventure = {
             src = pkgs.fetchurl {
-              url = "https://github.com/holochain/dino-adventure/releases/download/v0.3.0/dino-adventure-v0.3.0.happ";
+              url = "https://github.com/holochain/dino-adventure/releases/download/v0.3.1/dino-adventure-v0.3.1.happ";
               sha256 = "...";
             };
             networkSeed = "workshop-2026";
@@ -680,6 +694,8 @@ in {
     warnings =
       lib.optional (!isPre07 && cfg.signalUrl != null)
       "services.holochain.edgenode.signalUrl is set, but network.signal_url was removed from the Holochain 0.7 config schema and is ignored. Use services.holochain.edgenode.relayUrl instead."
+      ++ lib.optional relayUnderPrefix
+      "services.holochain.edgenode.relayUrl ends in /relay, and Holochain ${cfg.package.version} joins `relay` and `ping` onto that URL: the server answers both at its root, so the probe asks for /relay/ping and gets a 404, and over plain HTTP the conductor finds no home relay. Drop the /relay path on 0.7.2 and later (relayUrl = \"http://<host>:<port>\"); see docs/deployment.md."
       ++ lib.optional (isPre07 && cfg.dbSyncLevel != null)
       "services.holochain.edgenode.dbSyncLevel is set, but db_sync_level exists only from Holochain 0.7 and is ignored on ${cfg.package.version}."
       ++ lib.optional (isPre07 && cfg.wasmBackend != null)

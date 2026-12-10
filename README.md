@@ -99,7 +99,7 @@ You pick one by name with `line`, and the modules take the conductor, `hc` and t
 
 | `line` | Holochain | HTTP gateway | Notes |
 |---|---|---|---|
-| `"0.7"` | 0.7.x, from holonix `main-0.7` | `hc-http-gw` 0.4.0 | The default. |
+| `"0.7"` | 0.7.x, from holonix `main-0.7` | `hc-http-gw` 0.4.2 | The default. |
 | `"0.6"` | 0.6.3, from holonix `main-0.6` | `hc-http-gw` 0.3.5 | |
 | `"moss-0.15"` | 0.6.1, with Moss 0.15 | | For Moss nodes. |
 | `"moss-0.16"` | 0.7.1 with mDNS, with Moss 0.16 | | For Moss nodes. |
@@ -183,6 +183,8 @@ Checks live one per file under [`tests/`](tests/), and [`nix/checks.nix`](nix/ch
 | `vmTestServices` | The node page names exactly the services the enabled modules installed, and a failed one reads as such |
 | `vmTestGateway` | A zome read answers 200 with JSON through the gateway, and a function outside the allow list answers 403 |
 | `vmTestBootstrap` | Two 0.6 edgenodes with no internet find each other through a `holochain-bootstrap` server |
+| `vmTestBootstrap-0_7`, `vmTestBootstrap-0_7-server-0_7_1` | The same on Holochain 0.7.2, through the server holonix builds and through the stock 0.7.1 `kitsune2-bootstrap-srv`, with the relay URL without a `/relay` path; the falsifier `vmTestBootstrap-0_7-relayPrefix`, with the path, must fail |
+| `edgenodeRelayWarning` | A relay URL ending in `/relay` warns on Holochain 0.7.2 and later, and is silent on the root form, on 0.7.1, on 0.6 and with the default relay |
 | `vmTestAdminPlane` | A client joins the tailnet through nginx, and Grafana answers on its own name |
 | `vmTestMossNodes`, `vmTestMossMigration` | Two Moss nodes share one machine, and a single node migrates to an instance and stays in its group |
 | `vmTestHoloportInstall` | `holoport-install` lays out an empty disk and installs `node-01` of `examples/community-node`, which then boots under SeaBIOS |
