@@ -629,17 +629,18 @@ in {
         };
         analytics.reporting_enabled = false;
 
-        # A first start on an empty sqlite database runs the schema,
-        # annotation and unified-storage migrations for minutes on a slow
-        # host, and dashboard provisioning needs a write lock on the same
-        # file. Without these, provisioning meets SQLITE_BUSY, Grafana exits
-        # 1 and only systemd's restart brings it up (issue #129). WAL lets
-        # readers and the writer coexist; the retries cover the writer
-        # meeting another writer.
+        # Dashboard provisioning writes to the sqlite database while
+        # Grafana's own start-up services (unified storage, search index)
+        # write to it too. A retry sleeps about 11 ms, so the 20 retries
+        # these settings used to allow gave up after a quarter of a second:
+        # on a loaded host provisioning met SQLITE_BUSY, Grafana exited 1
+        # and only systemd's restart brought it up (issue #129). WAL lets
+        # readers and the writer coexist; 1000 retries wait about ten
+        # seconds for the other writer.
         database = {
           wal = true;
-          query_retries = 20;
-          transaction_retries = 20;
+          query_retries = 1000;
+          transaction_retries = 1000;
         };
         dashboards.default_home_dashboard_path = lib.mkIf dashboardsInStore (lib.mkDefault "${homeDashboard}");
       };
