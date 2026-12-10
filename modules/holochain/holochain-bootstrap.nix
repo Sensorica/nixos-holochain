@@ -231,8 +231,9 @@ in {
         example = "bootstrap.example.org";
         description = ''
           The public DNS name nginx serves and requests the certificate for.
-          Conductors use `https://<domain>` as their bootstrap URL and
-          `https://<domain>/relay` as their relay URL.
+          Conductors use `https://<domain>` as their bootstrap URL and, on
+          Holochain 0.7.2 and later, as their relay URL too, with no path
+          (the 0.6 line takes `https://<domain>/relay`).
         '';
       };
 

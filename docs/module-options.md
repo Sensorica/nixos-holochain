@@ -266,8 +266,9 @@ The loopback TCP port the server listens on behind nginx\.
 
 
 The public DNS name nginx serves and requests the certificate for\.
-Conductors use ` https://<domain> ` as their bootstrap URL and
-` https://<domain>/relay ` as their relay URL\.
+Conductors use ` https://<domain> ` as their bootstrap URL and, on
+Holochain 0\.7\.2 and later, as their relay URL too, with no path
+(the 0\.6 line takes ` https://<domain>/relay `)\.
 
 
 
@@ -1361,14 +1362,14 @@ by the conductor on both lines; ` null ` selects
 0\.6\.3 and 0\.7\.0 write for themselves\.
 
 For a ` services.holochain.bootstrap ` server this is
-` http(s)://<host>:<port>/relay ` on 0\.6 and 0\.7\.0: the same server as
-` bootstrapUrl `, on the ` /relay ` path\. Holochain 0\.7\.2 (iroh 1\.5) joins
-` relay ` and ` ping ` onto this URL, and the server answers both at its
-root, so on 0\.7\.2 give it without the path,
-` http(s)://<host>:<port> `\. Over plain HTTP, a 0\.7\.2 conductor given
-the ` /relay ` form never finds a home relay, because its latency probe
-on ` /relay/ping ` gets a 404 (` vmTestBootstrap-0_7-relayPrefix `, a
-falsifier)\. A plain ` http:// ` relay also needs ` relayAllowPlainText `\.
+the same server as ` bootstrapUrl `\. On Holochain 0\.7\.2 and later give it
+without a path, ` http(s)://<host>:<port> `: iroh 1\.5 joins ` relay ` and
+` ping ` onto this URL and the server answers both at its root, so a URL
+ending in ` /relay ` makes the probe ask for ` /relay/ping `, which is a
+404, and over plain HTTP the conductor finds no home relay (the module
+warns, and ` vmTestBootstrap-0_7-relayPrefix `, a falsifier, shows it)\.
+On the 0\.6 line the URL ends in ` /relay `, the form ` vmTestBootstrap `
+runs\. A plain ` http:// ` relay also needs ` relayAllowPlainText `\.
 
 
 

@@ -31,13 +31,20 @@
   bobBootstrapPort ? 443,
   line ? "0.6",
   serverPackage ? null,
-  # The path of the relay URL the conductors are given. The 0.6 line and
-  # Holochain 0.7.0 and 0.7.1 take `/relay`, which their iroh ignores. iroh
-  # 1.5, in 0.7.2, joins `relay` and `ping` onto the URL, and the bootstrap
-  # server answers both at its root, so a 0.7.2 conductor needs "".
+  # The path of the relay URL the conductors are given. The 0.6 line took
+  # `/relay`. iroh 1.5, in Holochain 0.7.2, joins `relay` and `ping` onto
+  # the URL, and the bootstrap server answers both at its root, so a 0.7.2
+  # conductor needs "". What 0.7.0 and 0.7.1 do with either form is untested.
   relayPath ? "/relay",
+  # For the falsifier: after the discovery fails, assert why (no peer URL
+  # on either conductor) instead of leaving a bare timeout.
+  explainNoRelay ? false,
 }: let
   on07 = line == "0.7";
+  pyBool = b:
+    if b
+    then "True"
+    else "False";
   appId =
     if on07
     then "dino-adventure"
@@ -91,6 +98,7 @@ in
       import time
 
       CALL = "${adminCall.${line}}"
+      EXPLAIN_NO_RELAY = ${pyBool explainNoRelay}
 
 
       def cpu_ns():
@@ -186,8 +194,8 @@ in
       alice.log(f"dna={dna} alice={alice_id} bob={bob_id}")
 
 
-      # iroh writes the relay host as a fully qualified name, with a
-      # trailing dot: http://bootstrap.:443/relay/<endpoint id>.
+      # The peer URL is the relay URL and the endpoint id: with the `/relay`
+      # form on 0.6, http://bootstrap.:443/relay/<id> (iroh writes the host with a trailing dot); with the root form on 0.7.2, http://bootstrap:443/<id>.
       ON_OUR_RELAY = re.compile(r"^http://bootstrap\.?:443${relayPath}/")
 
 
@@ -225,8 +233,17 @@ in
       finally:
           alice.succeed(f"{CALL} dump-network-stats >&2")
           bob.succeed(f"{CALL} dump-network-stats >&2")
+          # Diagnostics only: a failing journal read must not hide why
+          # the discovery above failed.
           for n, unit in [(alice, "holochain-conductor"), (bob, "holochain-conductor"), (bootstrap, "holochain-bootstrap")]:
-              n.succeed(f"journalctl -u {unit} --no-pager -n 60 >&2")
+              n.execute(f"journalctl -u {unit} --no-pager -n 60 >&2")
+          if EXPLAIN_NO_RELAY:
+              # The falsifier's reason: a conductor with no home relay
+              # publishes no peer URL, so the transport reports none.
+              for n in [alice, bob]:
+                  urls = json.loads(n.succeed(f"{CALL} dump-network-stats"))["transport_stats"]["peer_urls"]
+                  assert urls == [], f"{n.name} has peer URLs {urls}: the relay URL is not what failed"
+              raise AssertionError("no conductor found a home relay: with the /relay path iroh 1.5 asks for /relay/ping and gets a 404, so no peer URL is published")
       alice.log(f"MEASURE discovery: both sides saw each other after {time.monotonic() - start:.0f}s")
       report("boot to mutual discovery of two conductors", exchange_cpu, exchange_t)
       window("two conductors connected, steady state", 60)

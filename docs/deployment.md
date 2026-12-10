@@ -399,10 +399,21 @@ That listens on TCP 443 over plain HTTP and on UDP 7842 for QUIC address discove
 On every edgenode, the three options that point it there (`bootstrap-host` stands for that machine's name or LAN address):
 
 ```nix
+services.holochain.edgenode = { bootstrapUrl = "http://bootstrap-host:443"; relayUrl = "http://bootstrap-host:443"; relayAllowPlainText = true; };
+```
+
+That is the form for the 0.7 line, which is Holochain 0.7.2: the relay URL has no `/relay` path.
+Holochain 0.7.2 ships iroh 1.5.0, which joins `relay` and `ping` onto the relay URL, and the server answers both at its root.
+With a URL ending in `/relay` the latency probe asks for `/relay/ping`, gets a 404, and over plain HTTP the conductor finds no home relay and publishes no peer URL; the module warns when it sees that on 0.7.2 or later.
+Two 0.7.2 conductors find each other with the root form through either the server holonix builds for 0.7.2 or the stock 0.7.1 server (`vmTestBootstrap-0_7`, `vmTestBootstrap-0_7-server-0_7_1`), and the peer URLs then read `http://bootstrap-host:443/<id>`.
+
+On the 0.6 line, which `vmTestBootstrap` runs, the relay URL ends in `/relay`, the form this repository has always shown:
+
+```nix
 services.holochain.edgenode = { bootstrapUrl = "http://bootstrap-host:443"; relayUrl = "http://bootstrap-host:443/relay"; relayAllowPlainText = true; };
 ```
 
-That is the form this repository has used on 0.6 and 0.7.0, and the Moss pilot uses on its 0.7.1 build. On a 0.7.2 conductor write `relayUrl = "http://bootstrap-host:443"`, with no `/relay`. Holochain 0.7.2 ships iroh 1.5.0, which joins `relay` and `ping` onto the relay URL, and the server answers both at its root, so with the `/relay` form the latency probe asks for `/relay/ping`, gets a 404, and over plain HTTP the conductor finds no home relay and publishes no peer URL. Two 0.7.2 conductors find each other with the root form through either the server holonix builds for 0.7.2 or the stock 0.7.1 server (`vmTestBootstrap-0_7`, `vmTestBootstrap-0_7-server-0_7_1`), and the peer URLs then read `http://bootstrap-host.:443/<id>` without `/relay`. Not tested: the root form on a 0.7.1 conductor, and HTTPS with the `/relay` form on 0.7.2.
+Not tested: the root form on a 0.6 or 0.7.1 conductor, what the Moss pilot's 0.7.1 build does with either form (it keeps `/relay`), and HTTPS with the `/relay` form on 0.7.2.
 
 `relayAllowPlainText` is required for an `http://` relay: the conductor refuses one without it, and the module fails evaluation rather than ship a conductor that will not start. All nodes that should see each other must use the same bootstrap server.
 
@@ -424,7 +435,7 @@ To see the other agents a conductor learnt about, on a 0.6 node (`hc client call
 hc sandbox call --running 4444 list-agents
 ```
 
-Each entry's `url` should start with `http://bootstrap-host.:443/relay/`; iroh writes the host with a trailing dot.
+Each entry's `url` should start with the relay URL's host: `http://bootstrap-host.:443/relay/` on the 0.6 line (iroh writes the host with a trailing dot there), `http://bootstrap-host:443/` on 0.7.2 with the root form.
 
 **Two limits, stated plainly.**
 

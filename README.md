@@ -185,7 +185,7 @@ The full reference for `holochain-edgenode`, `holochain-grafana`, `holochain-htt
 
 ## Tests
 
-Fourteen NixOS VM tests, all built in CI: thirteen in the `nix flake check` job, and `vmTestHoloportInstall` in a job of its own because it copies a whole system onto a virtual disk ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+Twenty-two NixOS VM tests, all built in CI: twenty-one in the build step of the `nix flake check` job, and `vmTestHoloportInstall` in a job of its own because it copies a whole system onto a virtual disk ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 
 | Check | What it proves |
 |---|---|
@@ -199,9 +199,10 @@ Fourteen NixOS VM tests, all built in CI: thirteen in the `nix flake check` job,
 | `vmTestWdocker` | The packaged Moss `wdocker` starts its pinned Holochain 0.6.1 conductor through `wdaemon` in an offline VM, downloads nothing into its `bins` directory, and `wdocker stop` ends the conductor |
 | `vmTestMossNode` | The Moss node service starts with no terminal, reads its password from a credential, survives a restart and reports `holochain_conductor_up{conductor="Moss"} 1`; with no password file it never starts, and an empty one is refused |
 | `vmTestBootstrap` | Two 0.6 edgenodes with no internet find each other through a `holochain-bootstrap` server and its plain-HTTP relay; its falsifier, with one node on the wrong port, must fail |
+| `vmTestBootstrap-0_7` / `vmTestBootstrap-0_7-server-0_7_1` | The same on the 0.7 line, Holochain 0.7.2: two edgenodes find each other through the server holonix builds and through the stock 0.7.1 `kitsune2-bootstrap-srv`; the relay URL has no `/relay` path, and the falsifier `vmTestBootstrap-0_7-relayPrefix`, with the path, must fail |
 | `vmTestHoloportInstall` | `holoport-install` lays out an empty SATA disk the ADR-017 way and installs `node-01` of `examples/community-node` on it; the disk then boots under SeaBIOS, which is legacy BIOS like a Holoport, with GRUB for both firmwares, the conductor active, the example's hApp enabled once and Grafana answering |
 
-The checks without a VM are built in the same job: `edgenodeConfigRender` (`relayAllowPlainText`, `requestTimeoutS`, `dbSyncLevel` and `wasmBackend` render on each line, and that line's real conductor starts on the result), the exporter checks (`conductorMetricsJq`, `dhtMetricsJq`, `metricsHelpAgreement`, `metricsNameShape`, `edgenodeNamesWiring`), the Grafana checks (`holochainRules`, `grafanaProvisioning`, `dashboardLabels`, `dashboardWords`, `dashboardQueries`), the Moss checks (`moss-dashboard`, `moss-names`), and `edgenodeBinaryCache`, which `nix flake check` settles at evaluation.
+The checks without a VM are built in the same job: `edgenodeConfigRender` (`relayAllowPlainText`, `requestTimeoutS`, `dbSyncLevel` and `wasmBackend` render on each line, and that line's real conductor starts on the result), `edgenodeRelayWarning` (a relay URL ending in `/relay` warns on Holochain 0.7.2 and later, and is silent on the root form, on 0.7.1, on 0.6 and with the default relay), the exporter checks (`conductorMetricsJq`, `dhtMetricsJq`, `metricsHelpAgreement`, `metricsNameShape`, `edgenodeNamesWiring`), the Grafana checks (`holochainRules`, `grafanaProvisioning`, `dashboardLabels`, `dashboardWords`, `dashboardQueries`), the Moss checks (`moss-dashboard`, `moss-names`), and `edgenodeBinaryCache`, which `nix flake check` settles at evaluation.
 
 ```bash
 nix flake check --no-build --all-systems

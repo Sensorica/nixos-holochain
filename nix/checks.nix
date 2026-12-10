@@ -35,6 +35,9 @@
       optionAliases = import ../tests/option-aliases.nix args;
       edgenodeBinaryCache = import ../tests/edgenode-binary-cache.nix args;
       edgenodeConfigRender = import ../tests/edgenode-config-render.nix args;
+      # The warning for a /relay relay URL on 0.7.2 and later, and its
+      # silences (tests/edgenode-relay-warning.nix).
+      edgenodeRelayWarning = import ../tests/edgenode-relay-warning.nix args;
       conductorMetricsJq = import ../tests/conductor-metrics-jq.nix args;
       dhtMetricsJq = import ../tests/dht-metrics-jq.nix args;
       # The whole exporter, run for an edgenode-shaped and a Moss-shaped

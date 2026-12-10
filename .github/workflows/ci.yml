@@ -160,9 +160,12 @@ jobs:
             .#checks.x86_64-linux.moss-dashboard \
             .#checks.x86_64-linux.moss-names \
             .#checks.x86_64-linux.vmTestBootstrap \
+            .#checks.x86_64-linux.vmTestBootstrap-0_7 \
+            .#checks.x86_64-linux.vmTestBootstrap-0_7-server-0_7_1 \
             .#checks.x86_64-linux.vmTestServices \
             .#checks.x86_64-linux.vmTestServices-noBootstrap \
             .#checks.x86_64-linux.edgenodeConfigRender \
+            .#checks.x86_64-linux.edgenodeRelayWarning \
             .#checks.x86_64-linux.nixosModulesEval \
             .#checks.x86_64-linux.publicGuard \
             .#checks.x86_64-linux.layout
