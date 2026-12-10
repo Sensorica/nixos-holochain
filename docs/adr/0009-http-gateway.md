@@ -36,4 +36,4 @@ Consequence recorded in #15, section 7, for slice 4 ([#5](https://github.com/Sen
 
 ## Later record
 
-- [docs/architecture.md § Not the bundled `hc http-gw`](../architecture.md#not-the-bundled-hc-http-gw) describes the build on `main` and the release pinned for each line.
+- [docs/http-gateway.md § Not the bundled `hc http-gw`](../http-gateway.md#not-the-bundled-hc-http-gw) describes the build on `main` and the release pinned for each line.

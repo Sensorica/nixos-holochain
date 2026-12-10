@@ -628,6 +628,20 @@ in {
           secret_key = secretKeyPath;
         };
         analytics.reporting_enabled = false;
+
+        # Dashboard provisioning writes to the sqlite database while
+        # Grafana's own start-up services (unified storage, search index)
+        # write to it too. A retry sleeps about 11 ms, so the 20 retries
+        # these settings used to allow gave up after a quarter of a second:
+        # on a loaded host provisioning met SQLITE_BUSY, Grafana exited 1
+        # and only systemd's restart brought it up (issue #129). WAL lets
+        # readers and the writer coexist; 1000 retries wait about ten
+        # seconds for the other writer.
+        database = {
+          wal = true;
+          query_retries = 1000;
+          transaction_retries = 1000;
+        };
         dashboards.default_home_dashboard_path = lib.mkIf dashboardsInStore (lib.mkDefault "${homeDashboard}");
       };
 

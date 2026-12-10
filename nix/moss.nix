@@ -11,6 +11,7 @@
     pkgs,
     system,
     lib,
+    shared,
     ...
   }: let
     # The Moss page and the names program, checked without a VM.
@@ -20,6 +21,8 @@
       exporter = pkgs.callPackage ../observability/exporter.nix {
         hc = inputs.holonix-0_6.packages.${system}.hc;
       };
+      rules = shared.holochainRulesFile;
+      inherit (shared.metricsChecks) runs;
       dashboard = ../observability/dashboards-moss/moss-node.json;
       namesJq = ../modules/moss/moss-node-names.jq;
     };
@@ -57,6 +60,7 @@
 
       # The Moss page and the names program, without a VM (tests/moss.nix).
       checks.moss-dashboard = mossChecks.mossDashboard;
+      checks.moss-dashboard-instances = mossChecks.mossDashboardInstances;
       checks.moss-names = mossChecks.mossNames;
     };
 }
