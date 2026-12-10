@@ -64,9 +64,9 @@
           "type": "prometheus",
           "uid": "holochain-prometheus"
         },
-        "definition": "label_values(holochain_conductor_up{conductor=\"Moss\"}, node)",
+        "definition": "label_values(holochain_conductor_up{conductor=~\"Moss( .+)?\"}, node)",
         "query": {
-          "query": "label_values(holochain_conductor_up{conductor=\"Moss\"}, node)",
+          "query": "label_values(holochain_conductor_up{conductor=~\"Moss( .+)?\"}, node)",
           "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
         "refresh": 2,
@@ -112,7 +112,7 @@
             "type": "prometheus",
             "uid": "holochain-prometheus"
           },
-          "expr": "max(time() - holochain_conductor_metrics_scrape_timestamp_seconds{conductor=\"Moss\", node=~\"$node\"}) or vector(1e9)",
+          "expr": "max(time() - holochain_conductor_metrics_scrape_timestamp_seconds{conductor=~\"Moss( .+)?\", node=~\"$node\"}) or vector(1e9)",
           "legendFormat": "Oldest reading",
           "instant": true,
           "range": false
@@ -180,7 +180,7 @@
       "id": 2,
       "type": "stat",
       "title": "Moss node",
-      "description": "Whether the Moss conductor on each node answers, with fresh readings. The node runs in its owner's session, not as a system service, so this is the only place it shows as down.",
+      "description": "Whether the Moss conductor on each node answers, with fresh readings; a node that runs several Moss instances shows the worst of them. The node runs in its owner's session, not as a system service, so this is the only place it shows as down.",
       "datasource": {
         "type": "prometheus",
         "uid": "holochain-prometheus"
@@ -198,7 +198,7 @@
             "type": "prometheus",
             "uid": "holochain-prometheus"
           },
-          "expr": "holochain:conductor_state{conductor=\"Moss\", node=~\"$node\"}",
+          "expr": "min by (node) (holochain:conductor_state{conductor=~\"Moss( .+)?\", node=~\"$node\"})",
           "legendFormat": "{{node}}",
           "instant": true,
           "range": false
@@ -283,7 +283,7 @@
             "type": "prometheus",
             "uid": "holochain-prometheus"
           },
-          "expr": "min(holochain:dht_peers:named{conductor=\"Moss\", node=~\"$node\", app_kind=\"Group\"})",
+          "expr": "min(holochain:dht_peers:named{conductor=~\"Moss( .+)?\", node=~\"$node\", app_kind=\"Group\"})",
           "legendFormat": "Others in the group",
           "instant": true,
           "range": false
@@ -352,7 +352,7 @@
             "type": "prometheus",
             "uid": "holochain-prometheus"
           },
-          "expr": "min(holochain:dht_share:named{conductor=\"Moss\", node=~\"$node\", app_kind=\"Group\"}) or (min(holochain:dht_peers:named{conductor=\"Moss\", node=~\"$node\", app_kind=\"Group\"}) * 0 - 1)",
+          "expr": "min(holochain:dht_share:named{conductor=~\"Moss( .+)?\", node=~\"$node\", app_kind=\"Group\"}) or (min(holochain:dht_peers:named{conductor=~\"Moss( .+)?\", node=~\"$node\", app_kind=\"Group\"}) * 0 - 1)",
           "legendFormat": "Share held",
           "instant": true,
           "range": false
@@ -437,7 +437,7 @@
             "type": "prometheus",
             "uid": "holochain-prometheus"
           },
-          "expr": "count(holochain_app_info{conductor=\"Moss\", node=~\"$node\", app_kind!=\"Group\", status=\"enabled\"}) or vector(0)",
+          "expr": "count(holochain_app_info{conductor=~\"Moss( .+)?\", node=~\"$node\", app_kind!=\"Group\", status=\"enabled\"}) or vector(0)",
           "legendFormat": "Tools",
           "instant": true,
           "range": false
@@ -501,7 +501,7 @@
             "type": "prometheus",
             "uid": "holochain-prometheus"
           },
-          "expr": "count(holochain:app_state:named{conductor=\"Moss\", node=~\"$node\", app_kind!=\"Group\"} == 2 or holochain:app_state:named{conductor=\"Moss\", node=~\"$node\", app_kind!=\"Group\"} == 3) or vector(0)",
+          "expr": "count(holochain:app_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\", app_kind!=\"Group\"} == 2 or holochain:app_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\", app_kind!=\"Group\"} == 3) or vector(0)",
           "legendFormat": "Tools alone",
           "instant": true,
           "range": false
@@ -569,7 +569,7 @@
             "type": "prometheus",
             "uid": "holochain-prometheus"
           },
-          "expr": "holochain:dht_state:named{conductor=\"Moss\", node=~\"$node\"} + 0",
+          "expr": "holochain:dht_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"} + 0",
           "format": "table",
           "instant": true,
           "range": false
@@ -580,7 +580,7 @@
             "type": "prometheus",
             "uid": "holochain-prometheus"
           },
-          "expr": "holochain:dht_peers:named{conductor=\"Moss\", node=~\"$node\"} + 0",
+          "expr": "holochain:dht_peers:named{conductor=~\"Moss( .+)?\", node=~\"$node\"} + 0",
           "format": "table",
           "instant": true,
           "range": false
@@ -591,7 +591,7 @@
             "type": "prometheus",
             "uid": "holochain-prometheus"
           },
-          "expr": "holochain:dht_share:named{conductor=\"Moss\", node=~\"$node\"} + 0",
+          "expr": "holochain:dht_share:named{conductor=~\"Moss( .+)?\", node=~\"$node\"} + 0",
           "format": "table",
           "instant": true,
           "range": false
@@ -602,7 +602,7 @@
             "type": "prometheus",
             "uid": "holochain-prometheus"
           },
-          "expr": "(holochain:dht_heard:named{conductor=\"Moss\", node=~\"$node\"} unless on (instance, conductor, app_id, role, dna) (holochain:dht_state == 3)) + 0",
+          "expr": "(holochain:dht_heard:named{conductor=~\"Moss( .+)?\", node=~\"$node\"} unless on (instance, conductor, app_id, role, dna) (holochain:dht_state == 3)) + 0",
           "format": "table",
           "instant": true,
           "range": false
@@ -613,7 +613,7 @@
             "type": "prometheus",
             "uid": "holochain-prometheus"
           },
-          "expr": "holochain_dht_pending_fetches{conductor=\"Moss\", node=~\"$node\"} * on (instance, conductor, app_id, role, dna) group_left (app_name, app_kind, part_name, network_label) holochain:dht_names",
+          "expr": "holochain_dht_pending_fetches{conductor=~\"Moss( .+)?\", node=~\"$node\"} * on (instance, conductor, app_id, role, dna) group_left (app_name, app_kind, part_name, network_label) holochain:dht_names",
           "format": "table",
           "instant": true,
           "range": false
@@ -1003,7 +1003,7 @@
             "type": "prometheus",
             "uid": "holochain-prometheus"
           },
-          "expr": "min by (app_name) (holochain:app_state:named{conductor=\"Moss\", node=~\"$node\"})",
+          "expr": "min by (app_name) (holochain:app_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"})",
           "legendFormat": "{{app_name}}",
           "instant": false,
           "range": true
@@ -1117,7 +1117,7 @@
                 "type": "prometheus",
                 "uid": "holochain-prometheus"
               },
-              "expr": "holochain:dht_share:named{conductor=\"Moss\", node=~\"$node\"}",
+              "expr": "holochain:dht_share:named{conductor=~\"Moss( .+)?\", node=~\"$node\"}",
               "legendFormat": "{{network_label}}",
               "instant": false,
               "range": true
@@ -1194,7 +1194,7 @@
                 "type": "prometheus",
                 "uid": "holochain-prometheus"
               },
-              "expr": "holochain:dht_missing:named{conductor=\"Moss\", node=~\"$node\"}",
+              "expr": "holochain:dht_missing:named{conductor=~\"Moss( .+)?\", node=~\"$node\"}",
               "legendFormat": "{{network_label}}",
               "instant": false,
               "range": true
@@ -1249,7 +1249,7 @@
                 "type": "prometheus",
                 "uid": "holochain-prometheus"
               },
-              "expr": "clamp_min(holochain_dht_peer_timeouts_total{conductor=\"Moss\", node=~\"$node\"} - (holochain_dht_peer_timeouts_total{conductor=\"Moss\", node=~\"$node\"} offset 15m or holochain_dht_peer_timeouts_total{conductor=\"Moss\", node=~\"$node\"}), 0) * on (instance, conductor, app_id, role, dna) group_left (network_label) holochain:dht_names",
+              "expr": "clamp_min(holochain_dht_peer_timeouts_total{conductor=~\"Moss( .+)?\", node=~\"$node\"} - (holochain_dht_peer_timeouts_total{conductor=~\"Moss( .+)?\", node=~\"$node\"} offset 15m or holochain_dht_peer_timeouts_total{conductor=~\"Moss( .+)?\", node=~\"$node\"}), 0) * on (instance, conductor, app_id, role, dna) group_left (network_label) holochain:dht_names",
               "legendFormat": "{{network_label}}",
               "instant": false,
               "range": true

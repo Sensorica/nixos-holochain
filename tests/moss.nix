@@ -5,6 +5,12 @@
 # panel described, and no uid that one of them already uses. It also asks the
 # tool table and the group's share to say in words why they are empty.
 #
+# mossDashboardInstances runs every query of the Moss page through promtool on
+# the exporter's output for two Moss instances (the conductor labels `Moss` and
+# `Moss commons`, as modules/moss/nodes.nix names them) and two conductors that
+# are not Moss ones, and requires the page's series selectors to select the
+# two instances and nothing else.
+#
 # mossNames runs moss-node-names.jq on a previous exporter file, then feeds the
 # names file it writes to nixos-holochain's dht-metrics.jq with the Moss
 # conductor not answering, and reads what the dashboards would show: the group
@@ -18,6 +24,10 @@
   nixos-holochain,
   # The exporter, for its jq programs (dht-metrics.jq and families.jq).
   exporter,
+  # The rendered rule file and the exporter's runs on the fixture conductors,
+  # for mossDashboardInstances.
+  rules,
+  runs,
   dashboard ? ../observability/dashboards-moss/moss-node.json,
   namesJq ? ../modules/moss/moss-node-names.jq,
 }: {
@@ -63,6 +73,71 @@
       broken "is used by" '.uid = "holochain-node"'
       broken "a panel says nothing when empty" \
         'del(.. | objects | select(.title? == "Is each tool connected and complete?") | .fieldConfig.defaults.noValue)'
+      touch $out
+    '';
+
+  mossDashboardInstances =
+    pkgs.runCommand "moss-dashboard-instances" {
+      nativeBuildInputs = [pkgs.jq pkgs.prometheus.cli];
+    } ''
+      # The Moss fixture as two instances of one machine, the default one and
+      # the instance "commons", beside a conductor whose label only starts
+      # like theirs ("Mossy") and the edgenode's ("Workshop").
+      sed 's/conductor="Moss"/conductor="Moss commons"/g' ${runs}/moss-node.prom > commons.prom
+      sed 's/conductor="Moss"/conductor="Mossy"/g' ${runs}/moss-node.prom > mossy.prom
+      series() {
+        cat "$@" | grep -v '^#' \
+          | sed -E 's/^([a-z_]+)\{/\1{instance="homelab:9100",job="holochain-nodes",node="homelab",/' \
+          | jq -R 'capture("^(?<s>.*) (?<v>[^ ]+)$")
+              | {series: .s,
+                 values: (if (.s | startswith("holochain_conductor_metrics_scrape_timestamp_seconds{"))
+                          then "0+60x60" else "\(.v)+0x60" end)}' \
+          | jq -s '. + [{series: "up{instance=\"homelab:9100\",job=\"holochain-nodes\",node=\"homelab\"}", values: "1+0x60"}]'
+      }
+      series ${runs}/moss-node.prom commons.prom mossy.prom ${runs}/holochain-conductor.prom > input.json
+
+      # The promtool tests for one copy of the page: every series selector it
+      # reads, with the node filled as Grafana fills it, plus the selector of
+      # the node variable. Each one that names a conductor must select the two
+      # Moss instances, and no other conductor.
+      tests() {
+        jq -c '[.panels[] | ., (.panels // [])[]] | .[] | (.targets // [])[] | {expr: (.expr | gsub("\\$node"; "homelab"))}' "$1" > exprs.jsonl
+        jq -c '.templating.list[] | select(.name == "node") | {expr: (.definition | capture("^label_values\\((?<s>.*), node\\)$").s)}' "$1" >> exprs.jsonl
+        jq -s -f ${nixos-holochain}/observability/tests/query-selectors.jq exprs.jsonl > selectors.json
+        jq -n --slurpfile selectors selectors.json --slurpfile input input.json '
+          [$selectors[0][] | select(contains("conductor="))] as $named
+          | if ($named | length) < 10 then error("the page names its conductor in only \($named | length) selectors") else . end
+          | {rule_files: ["${rules}"], evaluation_interval: "1m",
+             tests: [{name: "the page reads every Moss instance",
+                      interval: "1m", input_series: $input[0],
+                      promql_expr_test: [$named[]
+                        | {expr: "count by (conductor) (\(.)) > bool 0", eval_time: "30m",
+                           exp_samples: [{labels: "{conductor=\"Moss\"}", value: 1},
+                                         {labels: "{conductor=\"Moss commons\"}", value: 1}]}]}]}'
+      }
+      tests ${dashboard} > tests.json
+      echo "selectors checked on two instances: $(jq '.tests[0].promql_expr_test | length' tests.json)"
+      promtool test rules tests.json
+
+      # Broken on purpose: the page as it was, reading only the conductor
+      # named Moss, and a pattern that also takes a conductor whose label
+      # merely starts with Moss. Each must fail.
+      broken() {
+        local reason=$1 from=$2 to=$3
+        sed "s|$from|$to|g" ${dashboard} > copy.json
+        if cmp -s ${dashboard} copy.json; then
+          echo "the edit for $reason changed nothing" >&2
+          exit 1
+        fi
+        tests copy.json > copy-tests.json
+        if promtool test rules copy-tests.json > broken.log 2>&1; then
+          echo "still passes with $reason" >&2
+          exit 1
+        fi
+        echo "fails as it should: $reason"
+      }
+      broken "the page reading only the conductor named Moss" 'conductor=~\\"Moss( .+)?\\"' 'conductor=\\"Moss\\"'
+      broken "a pattern that also takes Mossy" 'conductor=~\\"Moss( .+)?\\"' 'conductor=~\\"Moss.*\\"'
       touch $out
     '';
 
