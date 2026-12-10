@@ -76,7 +76,8 @@ in {
       One process serves peer discovery at `/bootstrap/{space}` and an iroh
       relay at `/relay` on the same port. Point conductors at it with
       `services.holochain.edgenode.bootstrapUrl = "http(s)://<host>:<port>"`
-      and `relayUrl = "http(s)://<host>:<port>/relay"`.
+      and `relayUrl = "http(s)://<host>:<port>/relay"` (on Holochain 0.7.2
+      drop the `/relay`: see the `relayUrl` option of the edgenode).
 
       The relay is open: it has no authentication by default, so anyone who
       can reach the port can relay traffic through it. Keep it on a LAN or

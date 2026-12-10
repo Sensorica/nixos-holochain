@@ -131,6 +131,22 @@
       # Two 0.6 edgenodes find each other through a holochain-bootstrap
       # server with no internet, over its plain-HTTP relay.
       vmTestBootstrap = bootstrapTest {name = "holochain-bootstrap";};
+      # The same two-edgenode discovery on the 0.7 line, against the server
+      # holonix builds for it (kitsune2 0.5.4), and against the stock
+      # 0.7.1 server a Moss 0.16 pilot publishes to: the evidence that a
+      # 0.7.2 conductor and a 0.7.1 bootstrap server work together.
+      vmTestBootstrap-0_7 = bootstrapTest {
+        name = "holochain-bootstrap-0_7";
+        line = "0.7";
+        relayPath = "";
+        serverPackage = self.packages.${system}.bootstrap-srv;
+      };
+      ${onX86 "vmTestBootstrap-0_7-server-0_7_1"} = bootstrapTest {
+        name = "holochain-bootstrap-0_7-server-0_7_1";
+        line = "0.7";
+        relayPath = "";
+        serverPackage = self.packages.${system}.bootstrap-srv-0_7_1;
+      };
       # Every service the enabled modules install, on the node page by
       # its name, derived from the configuration: with the bootstrap
       # server and the HTTP gateway, then without the server.

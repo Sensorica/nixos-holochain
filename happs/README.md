@@ -10,8 +10,8 @@ Fetch it by hash, so the configuration is reproducible and the bundle stays out 
 services.holochain.edgenode.happs = {
   dino-adventure = {
     src = pkgs.fetchurl {
-      url = "https://github.com/holochain/dino-adventure/releases/download/v0.3.0/dino-adventure-v0.3.0.happ";
-      sha256 = "4dd11f7c5f5ee73f9472827e48ab3538f53f37f819af610bf8de95c10ee74f72";
+      url = "https://github.com/holochain/dino-adventure/releases/download/v0.3.1/dino-adventure-v0.3.1.happ";
+      sha256 = "d7780495ea0405c03eb7550d79d795296b49a64fb1ca55f853b6e567460057a1";
     };
     networkSeed = "workshop-2026";
   };
@@ -34,8 +34,10 @@ Both are published releases, fetched by hash in `nix/shared.nix`:
 
 | Bundle | Line | Used by | sha256 |
 |---|---|---|---|
-| [Dino Adventure v0.3.0](https://github.com/holochain/dino-adventure/releases/download/v0.3.0/dino-adventure-v0.3.0.happ) | 0.7.0 | `checks.vmTestWithHapp` | `4dd11f7c5f5ee73f9472827e48ab3538f53f37f819af610bf8de95c10ee74f72` |
+| [Dino Adventure v0.3.1](https://github.com/holochain/dino-adventure/releases/download/v0.3.1/dino-adventure-v0.3.1.happ) | 0.7.1 | `checks.vmTestWithHapp` | `d7780495ea0405c03eb7550d79d795296b49a64fb1ca55f853b6e567460057a1` |
 | [Kando v0.17.5](https://github.com/holochain-apps/kando/releases/download/v0.17.5/kando.happ) | 0.6.3 | `checks.vmTestWithHapp-0_6` | `a4cdee64fe32720077e0aade94630f24d0da5e91da33ccbe5bfd894d9d359f28` |
+
+Dino Adventure v0.3.0 was built on hdk 0.7.0 and its `init` writes a capability grant in the 0.7.0 shape, so on a 0.7.2 conductor it installs but its first zome call fails with `missing field `constraint``: Holochain 0.7.1 renamed that field (a breaking change). `vmTestGateway` found it, and v0.3.1, built on hdk 0.7.1, is built for 0.7.1 and later, and it passes `vmTestGateway` on 0.7.2. A 0.7.0 hApp that writes capability grants has to be rebuilt on hdk 0.7.1 before it runs on either.
 
 Neither test is conditional. An earlier version of `vmTestWithHapp` was gated on `builtins.pathExists ./happs/windtunnel.happ`, which meant it silently did not exist: a flake only sees git-tracked files, and `*.happ` is gitignored.
 

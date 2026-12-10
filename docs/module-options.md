@@ -15,7 +15,8 @@ Whether to enable the Kitsune2 bootstrap and relay server (` kitsune2-bootstrap-
 One process serves peer discovery at ` /bootstrap/{space} ` and an iroh
 relay at ` /relay ` on the same port\. Point conductors at it with
 ` services.holochain.edgenode.bootstrapUrl = "http(s)://<host>:<port>" `
-and ` relayUrl = "http(s)://<host>:<port>/relay" `\.
+and ` relayUrl = "http(s)://<host>:<port>/relay" ` (on Holochain 0\.7\.2
+drop the ` /relay `: see the ` relayUrl ` option of the edgenode)\.
 
 The relay is open: it has no authentication by default, so anyone who
 can reach the port can relay traffic through it\. Keep it on a LAN or
@@ -58,7 +59,7 @@ The ` kitsune2-bootstrap-srv ` package; keep it on the line of the
 conductors that use it\. The default is the ` bootstrap ` of the line
 registry’s “0\.6” line, the holonix main-0\.6 build (kitsune2 0\.4\.1) the
 pilot fleet runs\. A 0\.7 network takes ` holochainLines.lines."0.7".bootstrap `,
-which is ` nixos-holochain.packages.${system}.bootstrap-srv ` (kitsune2 0\.5\.0)\.
+which is ` nixos-holochain.packages.${system}.bootstrap-srv ` (kitsune2 0\.5\.4)\.
 
 
 
@@ -940,7 +941,7 @@ attribute set of (submodule)
 {
   dino-adventure = {
     src = pkgs.fetchurl {
-      url = "https://github.com/holochain/dino-adventure/releases/download/v0.3.0/dino-adventure-v0.3.0.happ";
+      url = "https://github.com/holochain/dino-adventure/releases/download/v0.3.1/dino-adventure-v0.3.1.happ";
       sha256 = "...";
     };
     networkSeed = "workshop-2026";
@@ -1360,9 +1361,14 @@ by the conductor on both lines; ` null ` selects
 0\.6\.3 and 0\.7\.0 write for themselves\.
 
 For a ` services.holochain.bootstrap ` server this is
-` http(s)://<host>:<port>/relay `: the same server as ` bootstrapUrl `,
-on the ` /relay ` path\. A plain ` http:// ` relay also needs
-` relayAllowPlainText `\.
+` http(s)://<host>:<port>/relay ` on 0\.6 and 0\.7\.0: the same server as
+` bootstrapUrl `, on the ` /relay ` path\. Holochain 0\.7\.2 (iroh 1\.5) joins
+` relay ` and ` ping ` onto this URL, and the server answers both at its
+root, so on 0\.7\.2 give it without the path,
+` http(s)://<host>:<port> `\. Over plain HTTP, a 0\.7\.2 conductor given
+the ` /relay ` form never finds a home relay, because its latency probe
+on ` /relay/ping ` gets a 404 (` vmTestBootstrap-0_7-relayPrefix `, a
+falsifier)\. A plain ` http:// ` relay also needs ` relayAllowPlainText `\.
 
 
 

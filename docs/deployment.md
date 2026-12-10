@@ -402,6 +402,8 @@ On every edgenode, the three options that point it there (`bootstrap-host` stand
 services.holochain.edgenode = { bootstrapUrl = "http://bootstrap-host:443"; relayUrl = "http://bootstrap-host:443/relay"; relayAllowPlainText = true; };
 ```
 
+That is the form this repository has used on 0.6 and 0.7.0, and the Moss pilot uses on its 0.7.1 build. On a 0.7.2 conductor write `relayUrl = "http://bootstrap-host:443"`, with no `/relay`. Holochain 0.7.2 ships iroh 1.5.0, which joins `relay` and `ping` onto the relay URL, and the server answers both at its root, so with the `/relay` form the latency probe asks for `/relay/ping`, gets a 404, and over plain HTTP the conductor finds no home relay and publishes no peer URL. Two 0.7.2 conductors find each other with the root form through either the server holonix builds for 0.7.2 or the stock 0.7.1 server (`vmTestBootstrap-0_7`, `vmTestBootstrap-0_7-server-0_7_1`), and the peer URLs then read `http://bootstrap-host.:443/<id>` without `/relay`. Not tested: the root form on a 0.7.1 conductor, and HTTPS with the `/relay` form on 0.7.2.
+
 `relayAllowPlainText` is required for an `http://` relay: the conductor refuses one without it, and the module fails evaluation rather than ship a conductor that will not start. All nodes that should see each other must use the same bootstrap server.
 
 Check it from any node:

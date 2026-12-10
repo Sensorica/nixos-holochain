@@ -21,6 +21,14 @@
         name = "holochain-bootstrap-wrong-port";
         bobBootstrapPort = 444;
       };
+      # The 0.7.2 conductors given the relay URL with its `/relay` path,
+      # the form 0.6 and 0.7.0 take: iroh 1.5 probes `/relay/ping`, gets a
+      # 404 and never finds a home relay, so no peer URL is published.
+      vmTestBootstrap-0_7-relayPrefix = bootstrapTest {
+        name = "holochain-bootstrap-0_7-relay-prefix";
+        line = "0.7";
+        serverPackage = self.packages.${system}.bootstrap-srv;
+      };
       # The services test, expecting the bootstrap server where it does
       # not run, and not expecting it where it does.
       vmTestServices-bootstrapMissing = servicesTest {

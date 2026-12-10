@@ -423,9 +423,14 @@ in {
         0.6.3 and 0.7.0 write for themselves.
 
         For a `services.holochain.bootstrap` server this is
-        `http(s)://<host>:<port>/relay`: the same server as `bootstrapUrl`,
-        on the `/relay` path. A plain `http://` relay also needs
-        `relayAllowPlainText`.
+        `http(s)://<host>:<port>/relay` on 0.6 and 0.7.0: the same server as
+        `bootstrapUrl`, on the `/relay` path. Holochain 0.7.2 (iroh 1.5) joins
+        `relay` and `ping` onto this URL, and the server answers both at its
+        root, so on 0.7.2 give it without the path,
+        `http(s)://<host>:<port>`. Over plain HTTP, a 0.7.2 conductor given
+        the `/relay` form never finds a home relay, because its latency probe
+        on `/relay/ping` gets a 404 (`vmTestBootstrap-0_7-relayPrefix`, a
+        falsifier). A plain `http://` relay also needs `relayAllowPlainText`.
       '';
     };
 
@@ -561,7 +566,7 @@ in {
         {
           dino-adventure = {
             src = pkgs.fetchurl {
-              url = "https://github.com/holochain/dino-adventure/releases/download/v0.3.0/dino-adventure-v0.3.0.happ";
+              url = "https://github.com/holochain/dino-adventure/releases/download/v0.3.1/dino-adventure-v0.3.1.happ";
               sha256 = "...";
             };
             networkSeed = "workshop-2026";
