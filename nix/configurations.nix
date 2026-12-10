@@ -36,7 +36,7 @@ in {
         self.nixosModules.holochain-edgenode
         vmBase
         {
-          services.holochain-edgenode.enable = true;
+          services.holochain.edgenode.enable = true;
 
           systemd.tmpfiles.rules = [
             "d /var/lib/secrets 0700 root root - -"
@@ -68,16 +68,16 @@ in {
         {
           networking.hostName = "observability-vm";
 
-          services.holochain-edgenode = {
+          services.holochain.edgenode = {
             enable = true;
-            metricsExporter.enable = true;
+            nodeExporter.enable = true;
             conductorMetrics.enable = true;
             # A short interval so a demo VM fills its panels while someone
             # is still watching. A real fleet leaves this at 30s.
             conductorMetrics.interval = "10s";
           };
 
-          services.holochain-grafana = {
+          services.holochain.fleet.grafana = {
             enable = true;
             scrapeTargets = ["127.0.0.1:9100"];
             # A throwaway VM's password, written at boot; a real host

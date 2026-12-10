@@ -49,19 +49,18 @@
     host [
       edgenodeNode
       self.nixosModules.holochain-http-gateway
-      {services.holochain-edgenode.enable = true;}
+      {services.holochain.edgenode.enable = true;}
       extra
     ];
-  e = cfg: cfg.services.holochain-edgenode;
-  gw = cfg: cfg.services.holochain-http-gateway;
+  e = cfg: cfg.services.holochain.edgenode;
+  gw = cfg: cfg.services.holochain.gateway;
 
   moss = extra:
     host [
       edgenodeNode
       self.nixosModules.holochain-moss-node
       {
-        services.holochain-moss-node = {
-          enable = true;
+        services.holochain.moss.nodes.moss-node = {
           passwordFile = "/var/lib/secrets/moss-node-password";
           # The readings need the edgenode's node exporter, which is not
           # what these cases are about.
@@ -70,7 +69,7 @@
       }
       extra
     ];
-  m = cfg: cfg.services.holochain-moss-node;
+  m = cfg: cfg.services.holochain.moss.nodes.moss-node;
 
   conductorCases = {
     "the registry names the conductor lines 0.6 and 0.7" =
@@ -93,8 +92,8 @@
 
     "line = \"0.6\" alone selects every package of the 0.6 line" = let
       c = edge {
-        services.holochain-edgenode.line = "0.6";
-        services.holochain-http-gateway.enable = true;
+        services.holochain.edgenode.line = "0.6";
+        services.holochain.gateway.enable = true;
       };
     in
       same (e c).package p.holochain-0_6
@@ -103,13 +102,13 @@
       && failed c == [];
 
     "line = \"0.7\" with the gateway selects the 0.7 gateway" = let
-      c = edge {services.holochain-http-gateway.enable = true;};
+      c = edge {services.holochain.gateway.enable = true;};
     in
       same (gw c).package p.holochain-http-gateway && failed c == [];
 
     "a host that sets the 0.6 packages and no line evaluates unchanged on 0.6" = let
       c = edge {
-        services.holochain-edgenode = {
+        services.holochain.edgenode = {
           package = p.holochain-0_6;
           hcPackage = p.hc-0_6;
         };
@@ -118,19 +117,19 @@
       (e c).line == "0.6" && failed c == [];
 
     "a host that sets only the 0.6 conductor gets the 0.6 hc with it" = let
-      c = edge {services.holochain-edgenode.package = p.holochain-0_6;};
+      c = edge {services.holochain.edgenode.package = p.holochain-0_6;};
     in
       (e c).line == "0.6" && same (e c).hcPackage p.hc-0_6 && failed c == [];
 
     # The falsifiers: pieces from two lines.
     "line 0.7 with the 0.6 hc is refused, naming both lines" = let
-      c = edge {services.holochain-edgenode.hcPackage = p.hc-0_6;};
+      c = edge {services.holochain.edgenode.hcPackage = p.hc-0_6;};
     in
       namesBoth "0.7" "0.6" c && refusedAtBuild c;
 
     "the 0.6 conductor with the 0.7 hc is refused, naming both lines" = let
       c = edge {
-        services.holochain-edgenode = {
+        services.holochain.edgenode = {
           package = p.holochain-0_6;
           hcPackage = inputs.holonix.packages.${system}.hc;
         };
@@ -140,7 +139,7 @@
 
     "line 0.6 with the 0.7 conductor is refused, naming both lines" = let
       c = edge {
-        services.holochain-edgenode = {
+        services.holochain.edgenode = {
           line = "0.6";
           package = inputs.holonix.packages.${system}.holochain;
         };
@@ -150,7 +149,7 @@
 
     "a 0.7 node with the 0.6 gateway is refused, naming both lines" = let
       c = edge {
-        services.holochain-http-gateway = {
+        services.holochain.gateway = {
           enable = true;
           package = p.holochain-http-gateway-0_6;
         };
@@ -167,18 +166,18 @@
       (m c).line == "moss-0.15" && same (m c).package p.wdocker-0_15 && failed c == [];
 
     "line = \"moss-0.16\" selects the 0.16 wdocker" = let
-      c = moss {services.holochain-moss-node.line = "moss-0.16";};
+      c = moss {services.holochain.moss.nodes.moss-node.line = "moss-0.16";};
     in
       same (m c).package p.wdocker-0_16 && failed c == [];
 
     "a Moss node that sets the 0.16 wdocker and no line evaluates unchanged on moss-0.16" = let
-      c = moss {services.holochain-moss-node.package = p.wdocker-0_16;};
+      c = moss {services.holochain.moss.nodes.moss-node.package = p.wdocker-0_16;};
     in
       (m c).line == "moss-0.16" && failed c == [];
 
     "line moss-0.15 with the 0.16 wdocker is refused, naming both lines" = let
       c = moss {
-        services.holochain-moss-node = {
+        services.holochain.moss.nodes.moss-node = {
           line = "moss-0.15";
           package = p.wdocker-0_16;
         };

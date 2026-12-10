@@ -24,14 +24,13 @@
       memorySize = 4096;
       diskSize = 8192;
     };
-    services.holochain-edgenode = {
+    services.holochain.edgenode = {
       enable = true;
       package = inputs.holonix-0_6.packages.${system}.holochain;
       hcPackage = inputs.holonix-0_6.packages.${system}.hc;
-      metricsExporter.enable = true;
+      nodeExporter.enable = true;
     };
-    services.holochain-moss-node = {
-      enable = true;
+    services.holochain.moss.nodes.moss-node = {
       name = "vmtest";
       passwordFile = "/etc/moss-node-password";
     };

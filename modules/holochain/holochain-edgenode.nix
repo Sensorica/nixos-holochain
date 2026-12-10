@@ -24,7 +24,7 @@
   holochainLines,
   ...
 }: let
-  cfg = config.services.holochain-edgenode;
+  cfg = config.services.holochain.edgenode;
 
   # The conductor line a package is on, or null for a build no line names.
   lineOf = role: pkg: let
@@ -39,7 +39,7 @@
   # line is then the one its conductor is on, so it evaluates unchanged.
   # `highestPrio` reads which definitions exist without forcing a value.
   packageLine =
-    if options.services.holochain-edgenode.package.highestPrio < (lib.mkOptionDefault null).priority
+    if options.services.holochain.edgenode.package.highestPrio < (lib.mkOptionDefault null).priority
     then lineOf "holochain" cfg.package
     else null;
 
@@ -235,7 +235,7 @@
   # that file on a timer. The alternative, a long-lived exporter process holding
   # an admin websocket open, would be one more thing to supervise for no gain.
 
-  textfileDir = cfg.metricsExporter.textfileDirectory;
+  textfileDir = cfg.nodeExporter.textfileDirectory;
   conductorMetricsFile = "${textfileDir}/holochain-conductor.prom";
   # [.] rather than an escaped dot: the flag reaches ExecStart unquoted, and
   # systemd would parse a backslash as an escape sequence of its own.
@@ -280,9 +280,9 @@
   '';
 in {
   # The services this node runs, by name, for the dashboards.
-  imports = [./holochain-services.nix];
+  imports = [./holochain-services.nix (import ../renamed-options.nix {inherit lib;}).edgenode];
 
-  options.services.holochain-edgenode = {
+  options.services.holochain.edgenode = {
     enable = lib.mkEnableOption "Holochain edgenode (conductor + lair + hApp installer)";
 
     line = lib.mkOption {
@@ -422,7 +422,7 @@ in {
         `https://use1-1.relay.n0.iroh-canary.iroh.link./`, the default both
         0.6.3 and 0.7.0 write for themselves.
 
-        For a `services.holochain-bootstrap` server this is
+        For a `services.holochain.bootstrap` server this is
         `http(s)://<host>:<port>/relay`: the same server as `bootstrapUrl`,
         on the `/relay` path. A plain `http://` relay also needs
         `relayAllowPlainText`.
@@ -436,7 +436,7 @@ in {
         Let the iroh transport use a plain-HTTP relay, by rendering
         `network.advanced.irohTransport.relayAllowPlainText: true`. Kitsune2
         refuses an `http://` relay URL without it, so the conductor would not
-        start. Needed for a LAN `services.holochain-bootstrap` server without
+        start. Needed for a LAN `services.holochain.bootstrap` server without
         TLS; leave it off for an `https://` relay. Works on both lines.
       '';
     };
@@ -570,7 +570,7 @@ in {
       '';
     };
 
-    metricsExporter = {
+    nodeExporter = {
       enable = lib.mkEnableOption "Prometheus node_exporter for fleet observability";
 
       port = lib.mkOption {
@@ -613,7 +613,7 @@ in {
         `role` and `dna`, and names every app and DHT in `holochain_app_info`
         and `holochain_dht_info` from `displayName` and `roleNames`. Every
         line carries `conductor`, from `name`. Requires
-        `metricsExporter.enable`
+        `nodeExporter.enable`
       '';
 
       name = lib.mkOption {
@@ -675,15 +675,15 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    services.holochain-edgenode.conductorConfigFile = conductorConfig;
+    services.holochain.edgenode.conductorConfigFile = conductorConfig;
 
     warnings =
       lib.optional (!isPre07 && cfg.signalUrl != null)
-      "services.holochain-edgenode.signalUrl is set, but network.signal_url was removed from the Holochain 0.7 config schema and is ignored. Use services.holochain-edgenode.relayUrl instead."
+      "services.holochain.edgenode.signalUrl is set, but network.signal_url was removed from the Holochain 0.7 config schema and is ignored. Use services.holochain.edgenode.relayUrl instead."
       ++ lib.optional (isPre07 && cfg.dbSyncLevel != null)
-      "services.holochain-edgenode.dbSyncLevel is set, but db_sync_level exists only from Holochain 0.7 and is ignored on ${cfg.package.version}."
+      "services.holochain.edgenode.dbSyncLevel is set, but db_sync_level exists only from Holochain 0.7 and is ignored on ${cfg.package.version}."
       ++ lib.optional (isPre07 && cfg.wasmBackend != null)
-      "services.holochain-edgenode.wasmBackend is set, but wasm_backend exists only from Holochain 0.7 and is ignored on ${cfg.package.version}.";
+      "services.holochain.edgenode.wasmBackend is set, but wasm_backend exists only from Holochain 0.7 and is ignored on ${cfg.package.version}.";
 
     nix.settings = lib.mkIf cfg.binaryCache.enable {
       extra-substituters = ["https://holochain-ci.cachix.org"];
@@ -772,15 +772,15 @@ in {
         assertion = mixedLines == [];
         message =
           lib.concatMapStrings (x: ''
-            services.holochain-edgenode takes pieces from two Holochain lines: its line is "${cfg.line}", but ${x.option} (${lib.getName x.pkg} ${lib.getVersion x.pkg}) is on line "${x.on}".
-            Set services.holochain-edgenode.line = "${x.on}" and drop the overrides, or set ${x.option} to a package of line "${cfg.line}".
+            services.holochain.edgenode takes pieces from two Holochain lines: its line is "${cfg.line}", but ${x.option} (${lib.getName x.pkg} ${lib.getVersion x.pkg}) is on line "${x.on}".
+            Set services.holochain.edgenode.line = "${x.on}" and drop the overrides, or set ${x.option} to a package of line "${cfg.line}".
           '')
           mixedLines;
       }
       {
         assertion = lib.hasPrefix "/var/lib/" (toString cfg.dataDir);
         message = ''
-          services.holochain-edgenode.dataDir must live under /var/lib/: it is
+          services.holochain.edgenode.dataDir must live under /var/lib/: it is
           created as the units' systemd StateDirectory, which systemd only
           creates there. Got ${toString cfg.dataDir}.
         '';
@@ -791,16 +791,16 @@ in {
         # the conductor never comes up; better to fail at evaluation.
         assertion = lib.hasPrefix "http://" relayUrl -> cfg.relayAllowPlainText;
         message = ''
-          services.holochain-edgenode.relayUrl is plain HTTP (${relayUrl}),
+          services.holochain.edgenode.relayUrl is plain HTTP (${relayUrl}),
           which the conductor refuses unless
-          services.holochain-edgenode.relayAllowPlainText = true.
+          services.holochain.edgenode.relayAllowPlainText = true.
         '';
       }
       {
-        assertion = cfg.conductorMetrics.enable -> cfg.metricsExporter.enable;
+        assertion = cfg.conductorMetrics.enable -> cfg.nodeExporter.enable;
         message = ''
-          services.holochain-edgenode.conductorMetrics.enable needs
-          services.holochain-edgenode.metricsExporter.enable: the conductor
+          services.holochain.edgenode.conductorMetrics.enable needs
+          services.holochain.edgenode.nodeExporter.enable: the conductor
           gauges are published through node_exporter's textfile collector, so
           without the exporter the timer would write a file nothing reads.
         '';
@@ -815,7 +815,7 @@ in {
     # the three read as one thing; under the default name it is just
     # "Holochain conductor". Versions come from the packages the units run,
     # so the home page never has to ask the conductor.
-    services.holochain-services = {
+    services.holochain.services = {
       units = {
         "holochain-conductor.service" = {
           name =
@@ -838,12 +838,12 @@ in {
         # The service sits idle between runs; its timer stays active.
         "holochain-conductor-metrics.timer" = lib.mkIf cfg.conductorMetrics.enable "Holochain readings (timer)";
       };
-      textfileDirectory = lib.mkIf cfg.metricsExporter.enable (toString textfileDir);
+      textfileDirectory = lib.mkIf cfg.nodeExporter.enable (toString textfileDir);
     };
 
-    services.prometheus.exporters.node = lib.mkIf cfg.metricsExporter.enable {
+    services.prometheus.exporters.node = lib.mkIf cfg.nodeExporter.enable {
       enable = true;
-      port = cfg.metricsExporter.port;
+      port = cfg.nodeExporter.port;
       enabledCollectors = ["systemd" "textfile"];
       extraFlags = [
         "--collector.textfile.directory=${textfileDir}"
@@ -861,7 +861,7 @@ in {
       ];
     };
 
-    systemd.tmpfiles.rules = lib.mkIf cfg.metricsExporter.enable [
+    systemd.tmpfiles.rules = lib.mkIf cfg.nodeExporter.enable [
       "d ${textfileDir} 0755 ${cfg.user} ${cfg.user} - -"
     ];
 
@@ -900,7 +900,7 @@ in {
     networking.firewall = lib.mkIf cfg.openFirewall {
       allowedTCPPorts =
         [cfg.appPort]
-        ++ lib.optional cfg.metricsExporter.enable cfg.metricsExporter.port;
+        ++ lib.optional cfg.nodeExporter.enable cfg.nodeExporter.port;
     };
   };
 }

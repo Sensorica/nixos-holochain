@@ -27,6 +27,12 @@
       # evaluates unchanged, and pieces from two lines are refused by an
       # assertion naming both (tests/lines.nix).
       lines = import ../tests/lines.nix args;
+      # The one option namespace (AD13, #92): every option path of the
+      # modules before the move still evaluates through its alias
+      # (modules/renamed-options.nix), every path of the accepted contracts
+      # exists, and a host written with the old paths is the same system as
+      # with the new ones (tests/option-aliases.nix).
+      optionAliases = import ../tests/option-aliases.nix args;
       edgenodeBinaryCache = import ../tests/edgenode-binary-cache.nix args;
       edgenodeConfigRender = import ../tests/edgenode-config-render.nix args;
       conductorMetricsJq = import ../tests/conductor-metrics-jq.nix args;
@@ -66,7 +72,7 @@
       holochainRules = import ../tests/rules.nix {
         inherit pkgs;
         rules = holochainRulesFile;
-        overviewRulesFor = units: builtins.head (monitor [{services.holochain-grafana.overviewUnits = units;}]).services.prometheus.ruleFiles;
+        overviewRulesFor = units: builtins.head (monitor [{services.holochain.fleet.grafana.overviewUnits = units;}]).services.prometheus.ruleFiles;
         textfiles = fixtureTextfiles;
       };
       # What the grafana module renders, from evaluated systems: node and

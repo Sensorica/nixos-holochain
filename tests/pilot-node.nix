@@ -72,8 +72,7 @@
     networking.extraHosts = "${nodes.hub.networking.primaryIPAddress} ${host}";
     # The conductor trusts the system's certificate store.
     security.pki.certificateFiles = ["${cert}/ca.pem"];
-    services.holochain-moss-node = {
-      enable = true;
+    services.holochain.moss.nodes.moss-node = {
       package = wdocker;
       name = "pilot";
       passwordFile = "/etc/moss-node-password";
@@ -122,13 +121,13 @@ in {
       hub = {nodes, ...}: {
         imports = [nixos-holochain.nixosModules.holochain-bootstrap];
         networking.extraHosts = "127.0.0.1 ${host}";
-        services.holochain-bootstrap = {
+        services.holochain.bootstrap = {
           enable = true;
           package = bootstrapSrv;
           openFirewall = true;
           nginx = {
             enable = true;
-            inherit host;
+            domain = host;
           };
         };
         # The module asks for a Let's Encrypt certificate; the test has none to
@@ -241,12 +240,12 @@ in {
   acmeWiring = let
     system = pkgs.nixos {
       imports = [nixos-holochain.nixosModules.holochain-bootstrap];
-      services.holochain-bootstrap = {
+      services.holochain.bootstrap = {
         enable = true;
         package = bootstrapSrv;
         nginx = {
           enable = true;
-          host = "bootstrap.example.org";
+          domain = "bootstrap.example.org";
         };
       };
       security.acme = {

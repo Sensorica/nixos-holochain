@@ -19,7 +19,7 @@ pkgs.testers.nixosTest {
   inherit name;
   nodes.machine = {
     imports = [edgenodeNode hcOnPath roomToWork nodeExtra];
-    services.holochain-edgenode = {
+    services.holochain.edgenode = {
       enable = true;
       appPort = 8888;
       happs.${appId} = {
@@ -28,7 +28,7 @@ pkgs.testers.nixosTest {
       };
       # The per-DHT series need an installed app to have a DHT at
       # all, so they are asserted here rather than in metricsTest.
-      metricsExporter.enable = true;
+      nodeExporter.enable = true;
       conductorMetrics.enable = true;
     };
   };

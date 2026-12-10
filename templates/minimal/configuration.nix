@@ -1,5 +1,5 @@
 # The machine itself. Everything Holochain-specific is under
-# `services.holochain-edgenode`; see docs/module-options.md in the module
+# `services.holochain.edgenode`; see docs/module-options.md in the module
 # repository for the full option reference.
 {config, ...}: {
   imports = [./hardware-configuration.nix];
@@ -31,14 +31,14 @@
 
   # `hc`, matched to the conductor's Holochain line, for talking to the admin
   # interface on the node itself: `hc client call --port 4444 list-apps`.
-  environment.systemPackages = [config.services.holochain-edgenode.hcPackage];
+  environment.systemPackages = [config.services.holochain.edgenode.hcPackage];
 
-  services.holochain-edgenode = {
+  services.holochain.edgenode = {
     enable = true;
 
     # Both websockets bind to loopback and the admin port is never opened. Set
     # `openFirewall = true` to open the app port (8888) and, with
-    # `metricsExporter.enable`, the node_exporter port (9100) to the LAN.
+    # `nodeExporter.enable`, the node_exporter port (9100) to the LAN.
 
     # hApp bundles are fetched by hash and installed once, at first boot.
     # Uncomment and point `src` at a `.happ` file or a `pkgs.fetchurl` of one.

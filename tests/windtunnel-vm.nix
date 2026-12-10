@@ -12,7 +12,7 @@ pkgs.testers.nixosTest {
   name = "holochain-windtunnel-unit";
   nodes.machine = {
     imports = [self.nixosModules.holochain-windtunnel];
-    services.holochain-windtunnel = {
+    services.holochain.windtunnel = {
       enable = true;
       # No registry is reachable from the sandbox, so the unit is
       # generated but never started.

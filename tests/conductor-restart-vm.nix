@@ -21,7 +21,7 @@ pkgs.testers.nixosTest {
   inherit name;
   nodes.machine = {
     imports = [edgenodeNode hcOnPath roomToWork nodeExtra];
-    services.holochain-edgenode.enable = true;
+    services.holochain.edgenode.enable = true;
   };
   testScript = ''
     import json

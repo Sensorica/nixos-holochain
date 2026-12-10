@@ -22,9 +22,9 @@
     modules = [
       edgenodeNode
       {
-        services.holochain-edgenode = {
+        services.holochain.edgenode = {
           enable = true;
-          metricsExporter.enable = true;
+          nodeExporter.enable = true;
           conductorMetrics = {
             enable = true;
             name = "The Workshop";

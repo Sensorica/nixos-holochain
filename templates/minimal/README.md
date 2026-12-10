@@ -5,7 +5,7 @@ One conductor on one machine, built from the [`nixos-holochain`](https://github.
 ## Files
 
 - `flake.nix` — inputs and the `edgenode` NixOS configuration.
-- `configuration.nix` — the machine: hostname, operator account, `services.holochain-edgenode`.
+- `configuration.nix` — the machine: hostname, operator account, `services.holochain.edgenode`.
 - `hardware-configuration.nix` — a placeholder so the flake evaluates before the machine exists.
 
 ## First steps
@@ -31,7 +31,7 @@ One conductor on one machine, built from the [`nixos-holochain`](https://github.
 Uncomment the `happs` block in `configuration.nix`. Bundles are installed once, on first boot, by an idempotent installer service; `networkSeed` puts the app on its own network.
 
 ```nix
-services.holochain-edgenode.happs.my-app = {
+services.holochain.edgenode.happs.my-app = {
   src = ./my-app.happ;
   networkSeed = "my-network-2026";
 };
@@ -44,7 +44,7 @@ systemctl status holochain-conductor.service
 hc client call --port 4444 list-apps
 ```
 
-The admin interface listens on 4444 on loopback. The app interface on 8888, also on loopback, is attached by the hApp installer, so it exists only once a hApp is configured. The admin port is never opened in the firewall; `openFirewall = true` opens the app port and, with `metricsExporter.enable`, the node_exporter port.
+The admin interface listens on 4444 on loopback. The app interface on 8888, also on loopback, is attached by the hApp installer, so it exists only once a hApp is configured. The admin port is never opened in the firewall; `openFirewall = true` opens the app port and, with `nodeExporter.enable`, the node_exporter port.
 
 ## More
 

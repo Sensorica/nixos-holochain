@@ -21,7 +21,7 @@
         edgenodeNode
         extra
         {
-          services.holochain-edgenode = {
+          services.holochain.edgenode = {
             enable = true;
             bootstrapUrl = "http://bootstrap.invalid";
             relayUrl = "http://bootstrap.invalid/relay";
@@ -35,7 +35,8 @@
     })
     .config
     .services
-    .holochain-edgenode;
+    .holochain
+    .edgenode;
   e07 = render {};
   e06 = render on06;
 in

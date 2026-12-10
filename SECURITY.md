@@ -20,7 +20,7 @@ Please do not open a public issue, pull request or discussion for a vulnerabilit
 
 A useful report says:
 
-- which module and which options are involved (`services.holochain-edgenode`, `services.holochain-grafana`, `services.holochain-http-gateway`, `services.holochain-windtunnel`, `services.holochain-bootstrap` or `services.holochain-moss-node`),
+- which module and which options are involved (`services.holochain.edgenode`, `services.holochain.fleet.grafana`, `services.holochain.gateway`, `services.holochain.windtunnel`, `services.holochain.bootstrap`, `services.holochain.moss`, `services.holochain.fleet.adminPlane` or `services.holochain.fleet.remoteAccess`),
 - the nixos-holochain commit your flake is locked to (`nix flake metadata` lists it under Inputs),
 - what an attacker can do, from where, and what they need first,
 - the steps or configuration that reproduce it.
@@ -29,7 +29,7 @@ A useful report says:
 
 Anything in this repository that weakens the machines it configures, for example:
 
-- a secret (lair passphrase, Grafana admin password or secret key, private key) written into the world-readable Nix store or into git when the options say it stays out of them; the Grafana admin password has no default and is only read from `services.holochain-grafana.adminPasswordFile`, so a password that reaches the store is a bug,
+- a secret (lair passphrase, Grafana admin password or secret key, private key) written into the world-readable Nix store or into git when the options say it stays out of them; the Grafana admin password has no default and is only read from `services.holochain.fleet.grafana.adminPasswordFile`, so a password that reaches the store is a bug,
 - a default or an option combination that exposes the conductor admin interface, or another local-only interface, beyond the machine,
 - a firewall port opened that the options did not ask for,
 - a generated systemd unit, file or directory with broader permissions than it needs.

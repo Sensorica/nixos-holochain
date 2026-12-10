@@ -44,6 +44,6 @@
   namesOf = kind: builtins.attrNames (inputs.nixpkgs.lib.filterAttrs (_: l: l.kind == kind) lines);
 in {
   inherit lines;
-  conductorLines = namesOf "conductor"; # the enum of services.holochain-edgenode.line
-  mossLines = namesOf "moss"; # the enum of services.holochain-moss-node.line
+  conductorLines = namesOf "conductor"; # the enum of services.holochain.edgenode.line
+  mossLines = namesOf "moss"; # the enum of services.holochain.moss.nodes.<name>.line
 }

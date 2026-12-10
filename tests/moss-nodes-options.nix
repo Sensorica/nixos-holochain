@@ -44,9 +44,9 @@
           edgenodeNode
           self.nixosModules.holochain-moss-node
           {
-            services.holochain-edgenode = {
+            services.holochain.edgenode = {
               enable = true;
-              metricsExporter.enable = true;
+              nodeExporter.enable = true;
             };
           }
         ]
@@ -139,8 +139,8 @@
     "an instance's readings carry its own conductor label and file" =
       has "--conductor 'Moss commons'" (metricsScript two "holochain-moss-commons-metrics")
       && has "${textfiles}/holochain-moss-commons.prom" (metricsScript two "holochain-moss-commons-metrics")
-      && two.services.holochain-services.units."holochain-moss-commons.service".conductor == "Moss commons"
-      && two.services.holochain-services.units."holochain-moss-pilot.service".conductor == "Moss pilot";
+      && two.services.holochain.services.units."holochain-moss-commons.service".conductor == "Moss commons"
+      && two.services.holochain.services.units."holochain-moss-pilot.service".conductor == "Moss pilot";
 
     "each instance has its own helper command" = let
       names = map lib.getName two.environment.systemPackages;

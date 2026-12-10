@@ -52,13 +52,13 @@ in {
   services.displayManager.sddm.enable = true;
   environment.systemPackages = with pkgs; [git kdePackages.kate kdePackages.konsole firefox];
 
-  services.holochain-edgenode = {
+  services.holochain.edgenode = {
     enable = true;
     openFirewall = true;
     # node_exporter for the host series, and the conductor metrics timer for
     # the holochain_* series the fleet dashboard is built around. Every node
     # runs both; node-01 additionally scrapes and draws them.
-    metricsExporter.enable = true;
+    nodeExporter.enable = true;
     conductorMetrics.enable = true;
 
     # hApp bundles are fetched by hash and installed once, at first boot.
@@ -73,7 +73,7 @@ in {
   # source: it joins the machine to the Holochain Foundation's Nomad cluster
   # and runs the Foundation's scenarios, which is a donation of the machine,
   # not observability for this fleet. Turn it on per host if you mean to.
-  services.holochain-windtunnel.enable = false;
+  services.holochain.windtunnel.enable = false;
 
   system.stateVersion = "26.05";
 }

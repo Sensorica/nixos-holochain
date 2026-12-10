@@ -36,9 +36,9 @@ in
         self.nixosModules.admin-plane
         self.nixosModules.holochain-grafana
       ];
-      services.holochain-grafana.enable = true;
-      services.holochain-grafana.adminPasswordFile = "/var/lib/secrets/grafana-admin-password";
-      services.admin-plane = {
+      services.holochain.fleet.grafana.enable = true;
+      services.holochain.fleet.grafana.adminPasswordFile = "/var/lib/secrets/grafana-admin-password";
+      services.holochain.fleet.adminPlane = {
         enable = true;
         headscale = {
           domain = hsName;
@@ -64,7 +64,7 @@ in
       environment.systemPackages = [pkgs.curl];
       # The service list and health readings go where a fleet
       # host's node_exporter would read them.
-      services.holochain-services.textfileDirectory = "/var/lib/node-text";
+      services.holochain.services.textfileDirectory = "/var/lib/node-text";
       # Grafana will not start without its credential file.
       systemd.tmpfiles.rules = [
         "d /var/lib/node-text 0755 root root - -"

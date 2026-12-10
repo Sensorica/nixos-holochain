@@ -18,7 +18,7 @@
   pkgs,
   ...
 }: let
-  cfg = config.services.admin-plane;
+  cfg = config.services.holochain.fleet.adminPlane;
   hs = config.services.headscale;
   grafanaPort = config.services.grafana.settings.server.http_port;
 
@@ -86,9 +86,9 @@
     '';
   };
 in {
-  imports = [../holochain/holochain-services.nix];
+  imports = [../holochain/holochain-services.nix (import ../renamed-options.nix {inherit lib;}).adminPlane];
 
-  options.services.admin-plane = {
+  options.services.holochain.fleet.adminPlane = {
     enable = lib.mkEnableOption "the fleet's admin plane: Headscale (and optionally Grafana) on public names behind nginx with ACME";
 
     acmeEmail = lib.mkOption {
@@ -145,7 +145,7 @@ in {
         When set, Grafana (from `holochain-grafana`) also answers on this
         public name over HTTPS, with secure cookies and its root URL rewritten
         to match. Its login page becomes the only gate, so set
-        `services.holochain-grafana.adminPasswordFile` to a strong password
+        `services.holochain.fleet.grafana.adminPasswordFile` to a strong password
         before enabling this; anonymous access and sign-up stay off. `null`
         keeps Grafana on the LAN and the tailnet only.
       '';
@@ -206,11 +206,11 @@ in {
         # The directory the edgenode's metrics exporter or the monitor's
         # node_exporter reads, from the one option both set (#88).
         default =
-          if config.services.holochain-services.textfileDirectory != null
-          then config.services.holochain-services.textfileDirectory
+          if config.services.holochain.services.textfileDirectory != null
+          then config.services.holochain.services.textfileDirectory
           else "/var/lib/prometheus-node-exporter-text-files";
-        defaultText = lib.literalMD "`services.holochain-services.textfileDirectory`, which the edgenode's metrics exporter and `services.holochain-grafana` set to the directory their node_exporter reads, else `/var/lib/prometheus-node-exporter-text-files`";
-        description = "Directory node_exporter's textfile collector reads; it must already exist (the edgenode's metrics exporter and `services.holochain-grafana` create it). Pointing it elsewhere writes a file nobody scrapes, and a missing directory fails the check in the journal.";
+        defaultText = lib.literalMD "`services.holochain.services.textfileDirectory`, which the edgenode's metrics exporter and `services.holochain.fleet.grafana` set to the directory their node_exporter reads, else `/var/lib/prometheus-node-exporter-text-files`";
+        description = "Directory node_exporter's textfile collector reads; it must already exist (the edgenode's metrics exporter and `services.holochain.fleet.grafana` create it). Pointing it elsewhere writes a file nobody scrapes, and a missing directory fails the check in the journal.";
       };
 
       interval = lib.mkOption {
@@ -238,11 +238,11 @@ in {
       assertions = [
         {
           assertion = !(lib.hasSuffix ".${cfg.headscale.baseDomain}" cfg.headscale.domain);
-          message = "services.admin-plane: headscale.domain must not sit under headscale.baseDomain.";
+          message = "services.holochain.fleet.adminPlane: headscale.domain must not sit under headscale.baseDomain.";
         }
         {
           assertion = cfg.grafana.domain == null || config.services.grafana.enable;
-          message = "services.admin-plane: grafana.domain is set but Grafana is not enabled (enable services.holochain-grafana).";
+          message = "services.holochain.fleet.adminPlane: grafana.domain is set but Grafana is not enabled (enable services.holochain.fleet.grafana).";
         }
       ];
 
@@ -301,7 +301,7 @@ in {
       # the public names and verify the certificate, so a service reads Not
       # answering while nginx still serves the self-signed placeholder, which
       # is exactly the state a failed Let's Encrypt order leaves behind.
-      services.holochain-services = {
+      services.holochain.services = {
         units = {
           "headscale.service" = {
             name = "Remote access (Headscale)";
@@ -374,7 +374,7 @@ in {
           ReadWritePaths = [cfg.dnsDrift.textfileDirectory];
         };
       };
-      services.holochain-services.units."admin-plane-dns-drift.timer" = "Public DNS check (timer)";
+      services.holochain.services.units."admin-plane-dns-drift.timer" = "Public DNS check (timer)";
       systemd.timers.admin-plane-dns-drift = {
         wantedBy = ["timers.target"];
         timerConfig = {

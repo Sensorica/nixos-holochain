@@ -2,8 +2,8 @@
 #
 # Prometheus + Grafana observability module for a Holochain fleet.
 # Enable on the designated monitor node; all peer nodes should set
-#   services.holochain-edgenode.metricsExporter.enable = true;
-#   services.holochain-edgenode.conductorMetrics.enable = true;
+#   services.holochain.edgenode.nodeExporter.enable = true;
+#   services.holochain.edgenode.conductorMetrics.enable = true;
 # the first gives the host series, the second the holochain_* series the
 # provisioned dashboard is built around. Prometheus names each node from
 # scrapeTargets and computes every state the dashboards show once, in the
@@ -14,7 +14,7 @@
   pkgs,
   ...
 }: let
-  cfg = config.services.holochain-grafana;
+  cfg = config.services.holochain.fleet.grafana;
 
   # A dashboard's variable defaults and value mappings live in its JSON, and
   # the JSON reaches Grafana read-only, so the only way a module option can set
@@ -250,21 +250,39 @@
   # so its own services (Prometheus, Grafana) reach the dashboards too. An
   # edgenode's own setting replaces this one.
   defaultTextfileDirectory = "/var/lib/prometheus-node-exporter-text-files";
-  edgenodeExports = (config.services.holochain-edgenode.enable or false) && (config.services.holochain-edgenode.metricsExporter.enable or false);
+  edgenodeExports = (config.services.holochain.edgenode.enable or false) && (config.services.holochain.edgenode.nodeExporter.enable or false);
+
+  # A scrape target in the attribute set form of `scrapeTargets`.
+  scrapeTarget = lib.types.attrsOf (lib.types.submodule {
+    options = {
+      address = lib.mkOption {
+        type = lib.types.str;
+        example = "node-01:9100";
+        description = "The node's node_exporter, as host:port.";
+      };
+      site = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        example = "Main lab";
+        description = "Where the node is, shown beside its name. Left out of its series when null.";
+      };
+    };
+  });
 in {
   # The services this node runs, by name, for the dashboards.
   imports = [
     ../holochain/holochain-services.nix
+    (import ../renamed-options.nix {inherit lib;}).grafana
     # A password option kept the password in the world-readable store and
     # defaulted to the workshop's shared one (#87).
     (lib.mkRemovedOptionModule ["services" "holochain-grafana" "adminPassword"] ''
       Grafana's administrator password is read from a file only: set
-      services.holochain-grafana.adminPasswordFile to a root-owned file
+      services.holochain.fleet.grafana.adminPasswordFile to a root-owned file
       outside the Nix store.
     '')
   ];
 
-  options.services.holochain-grafana = {
+  options.services.holochain.fleet.grafana = {
     enable = lib.mkEnableOption "Prometheus + Grafana observability for Holochain fleet";
 
     grafanaPort = lib.mkOption {
@@ -280,21 +298,13 @@ in {
     };
 
     scrapeTargets = lib.mkOption {
-      type = lib.types.either (lib.types.listOf lib.types.str) (lib.types.attrsOf (lib.types.submodule {
-        options = {
-          address = lib.mkOption {
-            type = lib.types.str;
-            example = "node-01:9100";
-            description = "The node's node_exporter, as host:port.";
-          };
-          site = lib.mkOption {
-            type = lib.types.nullOr lib.types.str;
-            default = null;
-            example = "Main lab";
-            description = "Where the node is, shown beside its name. Left out of its series when null.";
-          };
-        };
-      }));
+      # `either` hides the fields of its submodule from the option
+      # reference; lending it the attribute set form's sub-options lists
+      # `scrapeTargets.<name>.address` and `.site` there. Checking and merging
+      # are `either`'s own.
+      type =
+        lib.types.either (lib.types.listOf lib.types.str) scrapeTarget
+        // {inherit (scrapeTarget) getSubOptions;};
       default = [];
       description = ''
         The node_exporter of every node Prometheus scrapes, and the name each
@@ -523,7 +533,7 @@ in {
         of a plain list of units, is shown by its unit name.
 
         Every node lists its own services in
-        `services.holochain-services.units`, filled from the modules enabled
+        `services.holochain.services.units`, filled from the modules enabled
         on it (the conductor, the HTTP gateway, the local bootstrap and relay,
         the Wind Tunnel runner, Prometheus, Grafana, and the services beside
         them), and publishes that list through node_exporter. This option is
@@ -716,7 +726,7 @@ in {
 
     warnings =
       map (target: ''
-        services.holochain-grafana.scrapeTargets: the node at ${target.address} goes by the address "${target.node}" on the dashboards, since a list names each node after its host. Give it a name with the attribute set form: scrapeTargets = { <name> = { address = "${target.address}"; }; }.
+        services.holochain.fleet.grafana.scrapeTargets: the node at ${target.address} goes by the address "${target.node}" on the dashboards, since a list names each node after its host. Give it a name with the attribute set form: scrapeTargets = { <name> = { address = "${target.address}"; }; }.
       '')
       addressNamed;
 
@@ -724,20 +734,20 @@ in {
       {
         assertion = cfg.adminPasswordFile != null;
         message = ''
-          services.holochain-grafana.adminPasswordFile must be set: Grafana has no default administrator password. Point it at a root-owned file outside the Nix store, for example /var/lib/secrets/grafana-admin-password; the option's description gives the commands to create it.
+          services.holochain.fleet.grafana.adminPasswordFile must be set: Grafana has no default administrator password. Point it at a root-owned file outside the Nix store, for example /var/lib/secrets/grafana-admin-password; the option's description gives the commands to create it.
         '';
       }
       {
         assertion = sharedNodeNames == [];
         message = ''
-          services.holochain-grafana.scrapeTargets: more than one target goes by the node name ${lib.concatMapStringsSep ", " (name: "\"${name}\"") sharedNodeNames}. The dashboards aggregate by node, so they would read as one machine. Name each target with the attribute set form: scrapeTargets = { <name> = { address = "host:port"; }; }.
+          services.holochain.fleet.grafana.scrapeTargets: more than one target goes by the node name ${lib.concatMapStringsSep ", " (name: "\"${name}\"") sharedNodeNames}. The dashboards aggregate by node, so they would read as one machine. Name each target with the attribute set form: scrapeTargets = { <name> = { address = "host:port"; }; }.
         '';
       }
     ];
 
     # Monitor node also exports its own system metrics. `mkDefault` throughout,
     # because a monitor node that is also an edgenode has these set by
-    # holochain-edgenode's metricsExporter, which knows about the textfile
+    # holochain-edgenode's nodeExporter, which knows about the textfile
     # collector this module has no business configuring.
     services.prometheus.exporters.node = {
       enable = lib.mkDefault true;
@@ -762,7 +772,7 @@ in {
     # This machine's own services, by name. Its textfile directory is the one
     # the node_exporter defaults above read; an edgenode's replaces it, with
     # the flags.
-    services.holochain-services = {
+    services.holochain.services = {
       units = {
         "prometheus.service" = {
           name = "Metrics database";

@@ -33,7 +33,7 @@ These are the design decisions behind `nixos-holochain`, one file per ADR. ADR-0
 | [027](0027-fleet-secrets.md) | What is sensitive in a fleet, and how it is kept | Accepted | 2026-11-15 | AD10, #98 |
 | [028](0028-keep-public-history.md) | The public history is kept | Accepted | 2026-11-15 | AD11, #98 |
 | [029](0029-v0-1-0-community-release.md) | v0.1.0 is the first community release | Accepted | 2026-11-15 | AD12, #98 |
-| [030](0030-option-prefix.md) | The option prefix | Proposed | 2026-11-15 | AD13, #98 |
+| [030](0030-option-prefix.md) | The option prefix | Accepted | 2026-11-15 | AD13, #98 |
 
 Every ADR number that the repository, #1 or #15 refers to from 005 to 017 has its text here. ADR-001 to ADR-004 are cited only by number: in #1, which continues their numbering, and in the title of [#8](https://github.com/Sensorica/nixos-holochain/issues/8) (ADR-003).
 

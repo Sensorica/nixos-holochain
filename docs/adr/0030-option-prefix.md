@@ -1,6 +1,6 @@
 # ADR-030: The option prefix
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-08, the interfaces review, [#86](https://github.com/Sensorica/nixos-holochain/issues/86))
 - **Date:** 2026-11-15
 - **Source:** AD13 of the architecture review of 2026-11-07 and 2026-11-15, summarised in [#98](https://github.com/Sensorica/nixos-holochain/issues/98)
 
@@ -22,7 +22,7 @@ nixpkgs has no `services.holochain` module today, but if it added one, two defin
 
 ## Decision
 
-Proposed, not yet settled: `services.holochain.*`, the default until the interfaces review decides.
+`services.holochain.*`, settled by the interfaces review on 2026-12-08 ([#86](https://github.com/Sensorica/nixos-holochain/issues/86)) and implemented with its aliases in [#92](https://github.com/Sensorica/nixos-holochain/issues/92).
 
 ### Why
 

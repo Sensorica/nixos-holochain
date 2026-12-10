@@ -20,9 +20,9 @@ pkgs.testers.nixosTest {
   inherit name;
   nodes.machine = {
     imports = [edgenodeNode hcOnPath roomToWork nodeExtra];
-    services.holochain-edgenode = {
+    services.holochain.edgenode = {
       enable = true;
-      metricsExporter.enable = true;
+      nodeExporter.enable = true;
       conductorMetrics.enable = true;
     };
   };

@@ -20,7 +20,7 @@
   holochainLines,
   ...
 }: let
-  cfg = config.services.holochain-bootstrap;
+  cfg = config.services.holochain.bootstrap;
 
   tls = cfg.tlsCertFile != null;
   proxied = cfg.nginx.enable;
@@ -67,15 +67,15 @@
   healthUrl = "${scheme}://${healthHost}:${toString port}/health";
 in {
   # The services this node runs, by name, for the dashboards.
-  imports = [./holochain-services.nix];
+  imports = [./holochain-services.nix (import ../renamed-options.nix {inherit lib;}).bootstrap];
 
-  options.services.holochain-bootstrap = {
+  options.services.holochain.bootstrap = {
     enable = lib.mkEnableOption ''
       the Kitsune2 bootstrap and relay server (`kitsune2-bootstrap-srv`).
 
       One process serves peer discovery at `/bootstrap/{space}` and an iroh
       relay at `/relay` on the same port. Point conductors at it with
-      `services.holochain-edgenode.bootstrapUrl = "http(s)://<host>:<port>"`
+      `services.holochain.edgenode.bootstrapUrl = "http(s)://<host>:<port>"`
       and `relayUrl = "http(s)://<host>:<port>/relay"`.
 
       The relay is open: it has no authentication by default, so anyone who
@@ -154,7 +154,7 @@ in {
         Without it the server speaks plain HTTP, and QUIC uses a self-signed
         certificate it generates at start. That is enough for a LAN of
         edgenodes, which then need
-        `services.holochain-edgenode.relayAllowPlainText = true`. It is not
+        `services.holochain.edgenode.relayAllowPlainText = true`. It is not
         enough for a packaged Moss desktop: Moss enables plain-text relays only
         in development builds, so a laptop running stock Moss needs this server
         on HTTPS with a certificate it trusts.
@@ -211,27 +211,27 @@ in {
 
     nginx = {
       enable = lib.mkEnableOption ''
-        nginx in front of the server, on `nginx.host`, with a Let's Encrypt
+        nginx in front of the server, on `nginx.domain`, with a Let's Encrypt
         certificate. The server then listens on the loopback only, in plain
         HTTP, on `nginx.backendPort`; `port`, `listenAddresses` and the TLS
         options are ignored. nginx forwards `/relay` as a WebSocket, which is
         how the iroh relay talks.
 
         Needs `security.acme.acceptTerms` and an address in
-        `security.acme.defaults.email`, and a public DNS name for `nginx.host`
+        `security.acme.defaults.email`, and a public DNS name for `nginx.domain`
         that reaches this machine on ports 80 and 443. The QUIC address
         discovery endpoint cannot sit behind a TCP proxy: it stays on
         `quicPort`, UDP, directly on this machine, with the server's
         self-signed certificate
       '';
 
-      host = lib.mkOption {
+      domain = lib.mkOption {
         type = lib.types.str;
         example = "bootstrap.example.org";
         description = ''
           The public DNS name nginx serves and requests the certificate for.
-          Conductors use `https://<host>` as their bootstrap URL and
-          `https://<host>/relay` as their relay URL.
+          Conductors use `https://<domain>` as their bootstrap URL and
+          `https://<domain>/relay` as their relay URL.
         '';
       };
 
@@ -248,18 +248,18 @@ in {
       {
         assertion = (cfg.tlsCertFile == null) == (cfg.tlsKeyFile == null);
         message = ''
-          services.holochain-bootstrap: set tlsCertFile and tlsKeyFile together,
+          services.holochain.bootstrap: set tlsCertFile and tlsKeyFile together,
           or neither. The server refuses one without the other.
         '';
       }
       {
         assertion = cfg.listenAddresses != [];
-        message = "services.holochain-bootstrap.listenAddresses must name at least one address.";
+        message = "services.holochain.bootstrap.listenAddresses must name at least one address.";
       }
       {
         assertion = !proxied || !tls;
         message = ''
-          services.holochain-bootstrap: nginx.enable and tlsCertFile are two
+          services.holochain.bootstrap: nginx.enable and tlsCertFile are two
           ways to terminate TLS. With nginx in front the server speaks plain HTTP
           on the loopback, so drop tlsCertFile and tlsKeyFile.
         '';
@@ -269,7 +269,7 @@ in {
     # Listed among the node's services, with a health reading: the 0.4.1
     # server can stay active while it listens on nothing (see
     # listenAddresses), so the unit's state alone would not show it.
-    services.holochain-services = {
+    services.holochain.services = {
       units."holochain-bootstrap.service" = {
         name = "Local bootstrap and relay";
         version = lib.getVersion cfg.package;
@@ -341,7 +341,7 @@ in {
     services.nginx = lib.mkIf proxied {
       enable = true;
       recommendedProxySettings = true;
-      virtualHosts.${cfg.nginx.host} = {
+      virtualHosts.${cfg.nginx.domain} = {
         enableACME = true;
         forceSSL = true;
         locations."/" = {

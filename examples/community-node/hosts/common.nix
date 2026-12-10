@@ -43,13 +43,13 @@ in {
 
   # `hc`, matched to the conductor's line, for the admin interface on the
   # node itself: `hc client call --port 4444 list-apps`.
-  environment.systemPackages = [config.services.holochain-edgenode.hcPackage];
+  environment.systemPackages = [config.services.holochain.edgenode.hcPackage];
 
-  services.holochain-edgenode = {
+  services.holochain.edgenode = {
     enable = true;
     # Opens the app port, and node_exporter's port for node-01's Prometheus.
     openFirewall = true;
-    metricsExporter.enable = true;
+    nodeExporter.enable = true;
     conductorMetrics.enable = true;
 
     # Dino Adventure is the Holochain Foundation's own demo app for the 0.7

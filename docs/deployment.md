@@ -260,7 +260,7 @@ nix build .#nixosConfigurations.minimal-vm.config.system.build.vm
 ./result/bin/run-*-vm
 ```
 
-A host that imports the `holochain-edgenode` module gets the Holochain Foundation's binary cache in its `nix.settings` (`services.holochain-edgenode.binaryCache.enable`, on by default), so `holochain` and `hc` download prebuilt. That setting reaches `nix.conf` only once a switch has activated it: the first `nixos-rebuild switch` that brings the module still compiles Holochain from source (the `cargo-src-*` and `holochain-deps` derivations are the sign) unless you pass the cache for that one run:
+A host that imports the `holochain-edgenode` module gets the Holochain Foundation's binary cache in its `nix.settings` (`services.holochain.edgenode.binaryCache.enable`, on by default), so `holochain` and `hc` download prebuilt. That setting reaches `nix.conf` only once a switch has activated it: the first `nixos-rebuild switch` that brings the module still compiles Holochain from source (the `cargo-src-*` and `holochain-deps` derivations are the sign) unless you pass the cache for that one run:
 
 ```bash
 sudo nixos-rebuild switch --flake .#<host> --option extra-substituters https://holochain-ci.cachix.org --option extra-trusted-public-keys holochain-ci.cachix.org-1:5IUSkZc0aoRS53rfkvH9Kid40NpyjwCMCzwRTXy+QN8=
@@ -310,9 +310,9 @@ Every app part reads one of six words, worst first: **Not running**, **No fresh 
 
 Each machine lists the services it runs, from the modules enabled on it: the conductor, the app installer, the readings timer, the HTTP gateway, the local bootstrap and relay, the Wind Tunnel runner, Prometheus and Grafana on the monitor, and beside them node_exporter, sshd, Tailscale and the Nix daemon when they are enabled. The home page lists them by name with their state, the version of the package each runs (from Nix, a dash where a unit declares none) and when each last started; the node page lists them by name with their state; the fleet page lists the ones that are not running; a machine's tile on the room screen reads "A service is down" while one has failed, keeps failing and restarting, has stopped or does not answer. The table of every service and where its name and state come from is in [architecture.md](architecture.md#services-from-what-each-node-runs). A machine needs node_exporter's textfile collector for its list to reach the pages; an edgenode and a monitor have it already.
 
-Two options feed the pages. `overviewUnits`, on the monitor, adds units to watch on every machine that runs them, with the name a person reads for each: `overviewUnits = { "caddy.service" = "Web server"; };` (a list, `[ "caddy.service" ]`, still works and shows the unit name). A service of your own on one machine goes in that machine's own list instead: `services.holochain-services.units."caddy.service" = "Web server";`. `room` (`app`, `part`, `label`) picks the one app part whose writes the room screen follows; left unset, that chart says so. Temperatures are empty in this VM and on any machine without hardware sensors; that is expected.
+Two options feed the pages. `overviewUnits`, on the monitor, adds units to watch on every machine that runs them, with the name a person reads for each: `overviewUnits = { "caddy.service" = "Web server"; };` (a list, `[ "caddy.service" ]`, still works and shows the unit name). A service of your own on one machine goes in that machine's own list instead: `services.holochain.services.units."caddy.service" = "Web server";`. `room` (`app`, `part`, `label`) picks the one app part whose writes the room screen follows; left unset, that chart says so. Temperatures are empty in this VM and on any machine without hardware sensors; that is expected.
 
-The thresholds behind the words (readings older than 90 s, 10 minutes without contact, 95% of the best peer's data) are `services.holochain-grafana.states`. The provisioned dashboards follow them: every colour step that stands for a state threshold, and every sentence that quotes one, is rewritten from the option on its way into the store. A dashboards directory outside the store is not rewritten, so it keeps the defaults.
+The thresholds behind the words (readings older than 90 s, 10 minutes without contact, 95% of the best peer's data) are `services.holochain.fleet.grafana.states`. The provisioned dashboards follow them: every colour step that stands for a state threshold, and every sentence that quotes one, is rewritten from the option on its way into the store. A dashboards directory outside the store is not rewritten, so it keeps the defaults.
 
 The dashboards are provisioned, not saved by hand. Editing one in the browser will appear to work and will be discarded on the next rebuild; change the JSON in `observability/dashboards/` instead, and run `checks.dashboardLabels` and `checks.dashboardQueries`.
 
@@ -339,7 +339,7 @@ journalctl -u holochain-conductor -f
 systemctl status holochain-happ-installer
 journalctl -u holochain-happ-installer
 
-# Conductor metrics (metricsExporter.enable + conductorMetrics.enable)
+# Conductor metrics (nodeExporter.enable + conductorMetrics.enable)
 systemctl list-timers holochain-conductor-metrics
 curl -s localhost:9100/metrics | grep '^holochain_'
 ```
@@ -391,7 +391,7 @@ On the machine that serves it (a Holoport, say), in its NixOS configuration:
 
 ```nix
 imports = [nixos-holochain.nixosModules.holochain-bootstrap];
-services.holochain-bootstrap = { enable = true; openFirewall = true; };
+services.holochain.bootstrap = { enable = true; openFirewall = true; };
 ```
 
 That listens on TCP 443 over plain HTTP and on UDP 7842 for QUIC address discovery. The server keeps nothing on disk: its agent list lives in the unit's private `/tmp` and empties on restart, and conductors re-publish on their own within minutes. Run one server per network; two instances do not share state.
@@ -399,7 +399,7 @@ That listens on TCP 443 over plain HTTP and on UDP 7842 for QUIC address discove
 On every edgenode, the three options that point it there (`bootstrap-host` stands for that machine's name or LAN address):
 
 ```nix
-services.holochain-edgenode = { bootstrapUrl = "http://bootstrap-host:443"; relayUrl = "http://bootstrap-host:443/relay"; relayAllowPlainText = true; };
+services.holochain.edgenode = { bootstrapUrl = "http://bootstrap-host:443"; relayUrl = "http://bootstrap-host:443/relay"; relayAllowPlainText = true; };
 ```
 
 `relayAllowPlainText` is required for an `http://` relay: the conductor refuses one without it, and the module fails evaluation rather than ship a conductor that will not start. All nodes that should see each other must use the same bootstrap server.
@@ -410,7 +410,7 @@ Check it from any node:
 curl -sf http://bootstrap-host:443/health
 ```
 
-On the dashboards the server is "Local bootstrap and relay", among the services of the machine that runs it. A timer asks its `/health` every 30 seconds, so a server that runs and does not answer reads Not answering, not Running, and turns that machine's tile on the room screen to A service is down. This needs node_exporter's textfile collector on that machine: an edgenode or a monitor has one; on a machine that runs only the server, point `services.holochain-services.textfileDirectory` at the directory its node_exporter reads.
+On the dashboards the server is "Local bootstrap and relay", among the services of the machine that runs it. A timer asks its `/health` every 30 seconds, so a server that runs and does not answer reads Not answering, not Running, and turns that machine's tile on the room screen to A service is down. This needs node_exporter's textfile collector on that machine: an edgenode or a monitor has one; on a machine that runs only the server, point `services.holochain.services.textfileDirectory` at the directory its node_exporter reads.
 
 ```bash
 journalctl -u holochain-bootstrap -f
