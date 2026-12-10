@@ -10,17 +10,18 @@ One conductor on one machine, built from the [`nixos-holochain`](https://github.
 
 ## First steps
 
-1. Paste your SSH public key into `users.users.operator.openssh.authorizedKeys.keys` in `configuration.nix`.
-2. On the target machine, replace the placeholder hardware configuration with the real one. Nothing in the placeholder needs keeping: the boot loader is set in `configuration.nix`.
+1. Pin the modules to a release: in `flake.nix`, set `nixos-holochain.url` to `github:Sensorica/nixos-holochain/v0.1.0-rc.1`.
+2. Paste your SSH public key into `users.users.operator.openssh.authorizedKeys.keys` in `configuration.nix`.
+3. On the target machine, replace the placeholder hardware configuration with the real one. Nothing in the placeholder needs keeping: the boot loader is set in `configuration.nix`.
    ```bash
    sudo nixos-generate-config --show-hardware-config > hardware-configuration.nix
    ```
-3. Check it evaluates, then deploy:
+4. Check it evaluates, then deploy:
    ```bash
    nix flake check --no-build
    sudo nixos-rebuild switch --flake .#edgenode
    ```
-4. Give `operator` a password on the console (`sudo passwd operator`) if you want it to use sudo over SSH.
+5. Give `operator` a password on the console (`sudo passwd operator`) if you want it to use sudo over SSH.
 
 ## Firmware assumption
 

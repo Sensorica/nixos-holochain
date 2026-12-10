@@ -10,6 +10,8 @@
 
 - [Getting started](getting-started.md)
 - [Architecture](architecture.md)
+- [Observability](observability.md)
+- [The HTTP gateway](http-gateway.md)
 - [Module options](module-options.md)
 - [Starting from a template]()
   - [One edgenode](templates/minimal.md)
