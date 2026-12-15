@@ -8,7 +8,16 @@ Every tag has its own section, release candidates included, and the release work
 
 ## [Unreleased]
 
-Nothing has been released yet. This section records what `main` holds after the pull requests merged in September 2026 (#13 to #68), compared with the May 2026 tree (`aa7a5a8`) that anyone following `main` before them had.
+## [0.1.0-rc.1] - 2026-12-24
+
+This is the first release candidate of v0.1.0, and the first release of nixos-holochain.
+It records what `main` holds after the pull requests merged in September 2026 (#13 to #68) and since, compared with the May 2026 tree (`aa7a5a8`) that anyone following `main` before them had.
+
+Frozen surface at this candidate, the three parts that versions follow:
+
+- Option names and defaults: [`docs/module-options.md`](docs/module-options.md), generated from the module declarations, which CI checks against them on every commit.
+- Flake outputs: `nixosModules` `admin-plane`, `default`, `holochain-bootstrap`, `holochain-edgenode`, `holochain-grafana`, `holochain-http-gateway`, `holochain-moss-node`, `holochain-windtunnel` and `remote-access`; `templates` `default`, `fleet` and `minimal`; `packages.<system>` `bootstrap-srv`, `bootstrap-srv-0_6`, `bootstrap-srv-0_7_1`, `hc-0_6`, `holochain-0_6`, `holochain-conductor-exporter`, `holochain-conductor-exporter-0_6`, `holochain-http-gateway`, `holochain-http-gateway-0_6`, `holoport-install`, `options-doc`, `wdocker-0_15` and `wdocker-0_16`, on `x86_64-linux` and `aarch64-linux`; `nixosConfigurations` `minimal-vm` and `observability-vm`.
+- Dashboard uids: `holochain-fleet`, `holochain-home`, `holochain-network`, `holochain-node` and `holochain-now`, and `moss-node` for the Moss page.
 
 ### Breaking
 
@@ -119,4 +128,5 @@ Nothing has been released yet. This section records what `main` holds after the 
 - The metrics timer no longer hands the whole `list-apps` reply to jq as one argument, which Linux caps at 128 KiB: a large reply stopped the script before it wrote anything. (#47)
 - `services.admin-plane.dnsDrift.textfileDirectory` defaults to `services.holochain-services.textfileDirectory`, the directory the edgenode's or the monitor's node_exporter reads, else `/var/lib/prometheus-node-exporter-text-files`. Its old fallback, `/var/lib/prometheus-node-exporter-text`, is a directory no collector reads, so on an admin plane without an edgenode the drift metric was never scraped. (#88)
 
-[Unreleased]: https://github.com/Sensorica/nixos-holochain/commits/main
+[Unreleased]: https://github.com/Sensorica/nixos-holochain/compare/v0.1.0-rc.1...HEAD
+[0.1.0-rc.1]: https://github.com/Sensorica/nixos-holochain/releases/tag/v0.1.0-rc.1
