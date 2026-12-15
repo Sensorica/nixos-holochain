@@ -10,23 +10,18 @@
   inputs = {
     nixos-holochain.url = "github:Sensorica/nixos-holochain";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
-    # The edgenode module takes its default conductor and `hc` packages from
-    # `inputs.holonix`, so an input under that name has to reach it. Following
-    # the module repository keeps this node on the Holochain line the modules
-    # are tested against (0.7); point it at `github:holochain/holonix/main-0.6`
-    # instead to run the 0.6 line.
-    holonix.follows = "nixos-holochain/holonix";
   };
 
-  outputs = inputs @ {
+  outputs = {
     nixpkgs,
     nixos-holochain,
     ...
   }: {
     nixosConfigurations.edgenode = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
-      # The module reads `inputs.holonix`; specialArgs is how it gets there.
-      specialArgs = {inherit inputs;};
+      # No holonix input and no specialArgs: the module brings its own
+      # packages. It runs the Holochain 0.7 line by default; set
+      # `services.holochain.edgenode.line = "0.6"` in configuration.nix to run 0.6.
       modules = [
         nixos-holochain.nixosModules.holochain-edgenode
         ./configuration.nix

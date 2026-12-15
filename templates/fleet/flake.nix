@@ -12,16 +12,13 @@
   inputs = {
     nixos-holochain.url = "github:Sensorica/nixos-holochain";
     # The fleet pins its own nixpkgs, as any downstream fleet does; the
-    # Holochain toolchain comes from the module repository.
+    # Holochain toolchain comes from the module repository, so there is no
+    # holonix input. The fleet runs the Holochain 0.7 line by default; set
+    # `services.holochain.edgenode.line = "0.6"` in hosts/common.nix to run 0.6.
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
-    # The edgenode module takes its default conductor and `hc` packages from
-    # `inputs.holonix`. Following the module repository keeps the fleet on the
-    # Holochain line the modules are tested against (0.7); point it at
-    # `github:holochain/holonix/main-0.6` instead to run the 0.6 line.
-    holonix.follows = "nixos-holochain/holonix";
   };
 
-  outputs = inputs @ {
+  outputs = {
     nixpkgs,
     nixos-holochain,
     ...
@@ -31,9 +28,6 @@
     pkgs = import nixpkgs {inherit system;};
 
     hosts = ["node-01" "node-02" "node-03" "node-04" "node-05"];
-
-    # Passed to every host: the module reads inputs.holonix for its packages.
-    specialArgs = {inherit inputs;};
 
     fleetModules = [
       nixos-holochain.nixosModules.holochain-edgenode
@@ -45,7 +39,7 @@
 
     mkNode = name:
       lib.nixosSystem {
-        inherit system specialArgs;
+        inherit system;
         modules = fleetModules ++ [./hosts/${name}/configuration.nix];
       };
   in {
@@ -64,7 +58,6 @@
       {
         meta = {
           nixpkgs = pkgs;
-          inherit specialArgs;
         };
       }
       // lib.genAttrs hosts (name: {
