@@ -8,7 +8,16 @@ Every tag has its own section, release candidates included, and the release work
 
 ## [Unreleased]
 
-Nothing has been released yet. This section records what `main` holds after the pull requests merged in September 2026 (#13 to #68), compared with the May 2026 tree (`aa7a5a8`) that anyone following `main` before them had.
+## [0.1.0-rc.1] - 2026-12-19
+
+This is the first release candidate of v0.1.0, and the first release of nixos-holochain.
+It records what `main` holds after the pull requests merged in September 2026 (#13 to #68) and since, compared with the May 2026 tree (`aa7a5a8`) that anyone following `main` before them had.
+
+Frozen surface at this candidate, the three parts that versions follow:
+
+- Option names and defaults: [`docs/module-options.md`](docs/module-options.md), generated from the module declarations, which CI checks against them on every commit.
+- Flake outputs: `nixosModules` `admin-plane`, `default`, `holochain-bootstrap`, `holochain-edgenode`, `holochain-grafana`, `holochain-http-gateway`, `holochain-moss-node`, `holochain-windtunnel` and `remote-access`; `templates` `default`, `fleet` and `minimal`; `packages.<system>` `bootstrap-srv`, `bootstrap-srv-0_6`, `bootstrap-srv-0_7_1`, `hc-0_6`, `holochain-0_6`, `holochain-conductor-exporter`, `holochain-conductor-exporter-0_6`, `holochain-http-gateway`, `holochain-http-gateway-0_6`, `holoport-install`, `options-doc`, `wdocker-0_15` and `wdocker-0_16`, on `x86_64-linux` and `aarch64-linux`; `nixosConfigurations` `minimal-vm` and `observability-vm`.
+- Dashboard uids: `holochain-fleet`, `holochain-home`, `holochain-network`, `holochain-node` and `holochain-now`, and `moss-node` for the Moss page.
 
 ### Breaking
 
@@ -109,6 +118,7 @@ Nothing has been released yet. This section records what `main` holds after the 
 
 ### Fixed
 
+- Grafana no longer exits on its first start while its start-up services hold the database: SQLite runs in WAL mode and its queries and transactions retry for about ten seconds, so dashboard provisioning no longer meets `SQLITE_BUSY` on a loaded host. `vmTestGrafana` now fails if Grafana restarted. (#129)
 - The Moss dashboard lists every Moss instance, not only the one whose conductor label is `Moss`: its queries select `Moss` and `Moss NAME`, and its status tile shows the worst conductor of each node. The new check `moss-dashboard-instances` proves it with promtool on two instances. (#130)
 - A Moss group the join left disabled is enabled before the node restarts. On a slow machine `join-group` installs the group app and then fails to enable it, so the group stayed `DISABLED` for good and the pilot test failed on CI. Until the join's restart is recorded, the join unit runs `enable-group` on every disabled group; after that a disabled group is the operator's choice and stays so. (#120)
 - The Moss node's join unit restarts the node once after the group is installed, whichever way it got there. `join-group` can exit with an error after installing the group, and the retry then found the group and skipped the restart, so Moss did not see the node online. The reason wdocker gave now reaches the journal, with the invite and long tokens redacted. (#106)
@@ -119,4 +129,5 @@ Nothing has been released yet. This section records what `main` holds after the 
 - The metrics timer no longer hands the whole `list-apps` reply to jq as one argument, which Linux caps at 128 KiB: a large reply stopped the script before it wrote anything. (#47)
 - `services.admin-plane.dnsDrift.textfileDirectory` defaults to `services.holochain-services.textfileDirectory`, the directory the edgenode's or the monitor's node_exporter reads, else `/var/lib/prometheus-node-exporter-text-files`. Its old fallback, `/var/lib/prometheus-node-exporter-text`, is a directory no collector reads, so on an admin plane without an edgenode the drift metric was never scraped. (#88)
 
-[Unreleased]: https://github.com/Sensorica/nixos-holochain/commits/main
+[Unreleased]: https://github.com/Sensorica/nixos-holochain/compare/v0.1.0-rc.1...HEAD
+[0.1.0-rc.1]: https://github.com/Sensorica/nixos-holochain/releases/tag/v0.1.0-rc.1
