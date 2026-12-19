@@ -8,6 +8,10 @@ Every tag has its own section, release candidates included, and the release work
 
 ## [Unreleased]
 
+### Fixed
+
+- `holoport-install` no longer stops at a root password prompt: it passes `--no-root-passwd` to `nixos-install`, since the installed host is reached with SSH keys. Its closing message says to take the installer's USB key out only once the screen goes black, because the live system runs from the key and cannot reboot without it.
+
 Nothing has been released yet. This section records what `main` holds after the pull requests merged in September 2026 (#13 to #68), compared with the May 2026 tree (`aa7a5a8`) that anyone following `main` before them had.
 
 ### Breaking
