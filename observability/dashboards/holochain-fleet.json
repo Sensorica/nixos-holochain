@@ -22,6 +22,18 @@
   "links": [
     {
       "type": "link",
+      "title": "Home: this machine",
+      "url": "/d/holochain-home/holochain-home",
+      "asDropdown": false,
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "icon": "dashboard",
+      "tags": [],
+      "tooltip": "What is this machine running?"
+    },
+    {
+      "type": "link",
       "title": "Room view",
       "url": "/d/holochain-now/holochain-now",
       "asDropdown": false,
