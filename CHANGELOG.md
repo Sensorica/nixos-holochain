@@ -8,6 +8,10 @@ Every tag has its own section, release candidates included, and the release work
 
 ## [Unreleased]
 
+### Fixed
+
+- Importing the HTTP gateway or Moss nodes on their own now brings in the edgenode options. If the local conductor or exporter is disabled, the error explains which settings to enable (#142).
+
 ## [0.1.0-rc.1] - 2026-12-19
 
 This is the first release candidate of v0.1.0, and the first release of nixos-holochain.

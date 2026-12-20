@@ -611,7 +611,11 @@
       }
       {
         assertion = !cfg.metrics.enable || (edge.enable && edge.nodeExporter.enable);
-        message = "${opt} needs services.holochain.edgenode with its nodeExporter: the Moss readings go through the same exporter and textfile directory. Set ${opt}.metrics.enable = false to run the node without them.";
+        message = ''
+          ${opt} uses the node exporter from nixosModules.holochain-edgenode for its readings.
+          Set services.holochain.edgenode.enable and services.holochain.edgenode.nodeExporter.enable to true,
+          or set ${opt}.metrics.enable = false to run the node without readings.
+        '';
       }
       {
         assertion = (cfg.bootstrapUrl == null && cfg.relayUrl == null) || (cfg.package.overridesBootstrap or false);
@@ -695,9 +699,10 @@
       ${../../observability/dashboards-moss/moss-node.json} > $out/moss-node.json
   '';
 in {
-  # The node page's unit list, for a machine that runs this module without the
-  # edgenode (the module that otherwise brings it).
-  imports = [../holochain/holochain-services.nix];
+  imports = [
+    ../holochain/holochain-edgenode.nix
+    ../holochain/holochain-services.nix
+  ];
 
   options.services.holochain.moss = {
     nodes = lib.mkOption {
