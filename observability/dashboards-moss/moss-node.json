@@ -91,6 +91,20 @@
   },
   "panels": [
     {
+      "id": 20,
+      "type": "row",
+      "title": "Is the node working?",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "description": "The node's own health: running, fresh readings, every tool held. Green here means the node does its job even when nobody else is online."
+    },
+    {
       "id": 1,
       "type": "stat",
       "title": "Readings",
@@ -101,8 +115,8 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 0,
-        "w": 4,
+        "y": 1,
+        "w": 6,
         "h": 4
       },
       "targets": [
@@ -186,9 +200,9 @@
         "uid": "holochain-prometheus"
       },
       "gridPos": {
-        "x": 4,
-        "y": 0,
-        "w": 4,
+        "x": 6,
+        "y": 1,
+        "w": 6,
         "h": 4
       },
       "targets": [
@@ -262,18 +276,255 @@
       }
     },
     {
-      "id": 3,
+      "id": 5,
       "type": "stat",
-      "title": "Group reaches others",
-      "description": "How many other computers the node reaches in the group itself, counting its weakest part. 0 means nobody else in the group is online, or the node cannot reach them.",
+      "title": "Tools hosted",
+      "description": "How many of the group's tools, not counting the group itself, are installed and running on the node. Green as soon as the node holds one: it keeps their data whether or not anyone else is online.",
       "datasource": {
         "type": "prometheus",
         "uid": "holochain-prometheus"
       },
       "gridPos": {
-        "x": 8,
-        "y": 0,
-        "w": 4,
+        "x": 12,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "holochain-prometheus"
+          },
+          "expr": "count(holochain_app_info{conductor=~\"Moss( .+)?\", node=~\"$node\", app_kind!=\"Group\", status=\"enabled\"}) or vector(0)",
+          "legendFormat": "Tools",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 21,
+      "type": "stat",
+      "title": "Not running on the node",
+      "description": "The group or tools the node should hold and does not run: 0 is what we want. This says nothing about other members; the second half of the page does.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "holochain-prometheus"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "holochain-prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "expr": "count(holochain:app_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"} == 0) or vector(0)",
+          "legendFormat": "Not running"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 22,
+      "type": "state-timeline",
+      "title": "Has the node kept each tool running?",
+      "description": "For the group and each tool, over the time range: whether the node runs it, whatever other members do. Green is the node doing its job; red means the node stopped holding it.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "holochain-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "holochain-prometheus"
+          },
+          "legendFormat": "{{app_name}}",
+          "expr": "min by (app_name) (clamp_max(holochain:app_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"}, 2))",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#8e8e8e",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Not running",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "No fresh readings",
+                  "color": "orange",
+                  "index": 1
+                },
+                "2": {
+                  "text": "Running",
+                  "color": "green",
+                  "index": 2
+                }
+              }
+            }
+          ],
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "alignValue": "left",
+        "rowHeight": 0.9,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 23,
+      "type": "row",
+      "title": "Who else is online?",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 24,
+        "h": 1
+      },
+      "description": "Which members are online with the node right now, per tool. Grey means the node is alone, which is normal outside meetings."
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Others online in the group",
+      "description": "How many other computers the node reaches in the group itself, counting its weakest part. 0 is normal when no member has Moss open: the node keeps running and waits for them.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "holochain-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 8,
         "h": 4
       },
       "targets": [
@@ -300,7 +551,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "#8e8e8e",
                 "value": null
               },
               {
@@ -309,7 +560,19 @@
               }
             ]
           },
-          "noValue": "No group reported"
+          "noValue": "No group reported",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Nobody else now",
+                  "color": "#8e8e8e",
+                  "index": 0
+                }
+              }
+            }
+          ]
         },
         "overrides": []
       },
@@ -340,9 +603,9 @@
         "uid": "holochain-prometheus"
       },
       "gridPos": {
-        "x": 12,
-        "y": 0,
-        "w": 4,
+        "x": 8,
+        "y": 12,
+        "w": 8,
         "h": 4
       },
       "targets": [
@@ -416,82 +679,18 @@
       }
     },
     {
-      "id": 5,
+      "id": 6,
       "type": "stat",
-      "title": "Tools hosted",
-      "description": "How many of the group's tools, not counting the group itself, are installed and running on the node.",
+      "title": "Tools only the node has open",
+      "description": "How many tools have a part with nobody else to talk to right now. Normal while members are offline: the node keeps the data safe until they come back. A tool that is not running is counted in the first half of the page, not here.",
       "datasource": {
         "type": "prometheus",
         "uid": "holochain-prometheus"
       },
       "gridPos": {
         "x": 16,
-        "y": 0,
-        "w": 4,
-        "h": 4
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "holochain-prometheus"
-          },
-          "expr": "count(holochain_app_info{conductor=~\"Moss( .+)?\", node=~\"$node\", app_kind!=\"Group\", status=\"enabled\"}) or vector(0)",
-          "legendFormat": "Tools",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 0,
-          "unit": "none",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "blue",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "textMode": "value",
-        "wideLayout": true,
-        "showPercentChange": false
-      }
-    },
-    {
-      "id": 6,
-      "type": "stat",
-      "title": "Tools with nobody else online",
-      "description": "How many tools have a part with nobody to talk to: lost contact, or no one else has opened it yet. A tool only the node runs keeps its data safe but shares it with nobody. A tool that is not running is not counted here; the Moss node tile and the timeline below show it.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "holochain-prometheus"
-      },
-      "gridPos": {
-        "x": 20,
-        "y": 0,
-        "w": 4,
+        "y": 12,
+        "w": 8,
         "h": 4
       },
       "targets": [
@@ -522,7 +721,7 @@
                 "value": null
               },
               {
-                "color": "orange",
+                "color": "#8e8e8e",
                 "value": 1
               }
             ]
@@ -551,14 +750,14 @@
       "id": 7,
       "type": "table",
       "title": "Is each tool connected and complete?",
-      "description": "One row per part of each tool and of the group, by the names members use: its state, how many other computers it sees, what share of its best peer's data it holds, when it last heard from anyone, and how many items it is still fetching. A part nobody else has opened reads grey, not red. Click a tool to see this machine in detail.",
+      "description": "One row per part of each tool and of the group, by the names members use: whether others are with the node in it, how many other computers it sees, what share of its best peer's data it holds, when it last heard from anyone, and how many items it is still fetching. A part with nobody else online reads grey, not red: the node still holds it. Click a tool to see this machine in detail.",
       "datasource": {
         "type": "prometheus",
         "uid": "holochain-prometheus"
       },
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 16,
         "w": 24,
         "h": 9
       },
@@ -569,7 +768,7 @@
             "type": "prometheus",
             "uid": "holochain-prometheus"
           },
-          "expr": "holochain:dht_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"} + 0",
+          "expr": "(((holochain:dht_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"} == 2) and on (instance, conductor, app_id, role, dna) (holochain_dht_peers{conductor=~\"Moss( .+)?\", node=~\"$node\"} == 0)) * 0 + 3 or holochain:dht_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"}) + 0",
           "format": "table",
           "instant": true,
           "range": false
@@ -738,7 +937,7 @@
                         "index": 2
                       },
                       "3": {
-                        "text": "No one else yet",
+                        "text": "Only the node, others offline",
                         "color": "#8e8e8e",
                         "index": 3
                       },
@@ -984,15 +1183,15 @@
     {
       "id": 8,
       "type": "state-timeline",
-      "title": "Has each tool stayed connected?",
-      "description": "For each tool and the group, over the time range: alone, catching up or in step. A tool takes the state of its worst part.",
+      "title": "Who else has each tool open?",
+      "description": "For each tool and the group, over the time range: in step with other members, catching up, or only the node while members are offline. Lost contact (red) is kept for a node that sees peers and hears nothing from them. A tool takes the state of its worst part.",
       "datasource": {
         "type": "prometheus",
         "uid": "holochain-prometheus"
       },
       "gridPos": {
         "x": 0,
-        "y": 13,
+        "y": 25,
         "w": 24,
         "h": 7
       },
@@ -1003,7 +1202,7 @@
             "type": "prometheus",
             "uid": "holochain-prometheus"
           },
-          "expr": "min by (app_name) (holochain:app_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"})",
+          "expr": "min by (app_name) (((holochain:dht_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"} == 2) and on (instance, conductor, app_id, role, dna) (holochain_dht_peers{conductor=~\"Moss( .+)?\", node=~\"$node\"} == 0)) * 0 + 3 or holochain:dht_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"}) or min by (app_name) (holochain:app_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"})",
           "legendFormat": "{{app_name}}",
           "instant": false,
           "range": true
@@ -1043,7 +1242,7 @@
                   "index": 2
                 },
                 "3": {
-                  "text": "No one else yet",
+                  "text": "Only the node, others offline",
                   "color": "#8e8e8e",
                   "index": 3
                 },
@@ -1090,7 +1289,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 20,
+        "y": 32,
         "w": 24,
         "h": 1
       },
