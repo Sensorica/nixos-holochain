@@ -13,6 +13,7 @@ Every tag has its own section, release candidates included, and the release work
 - The Moss page answers two questions in turn: whether the node works, then who else is online.
   The first half adds a "Not running on the node" tile and a timeline of whether the node kept each tool running, green whatever other members do.
   In the second half, a part whose peers all went offline reads "Node alone" in grey instead of red Lost contact, which stays for a node that sees peers and hears nothing; "Others online in the group" at 0 reads "Nobody else now" in grey.
+- The Moss page's two timelines show their words and colours again: with `mergeValues` on, Grafana 13 coloured them by threshold (grey, "-∞+") and ignored the value mappings.
 
 ## [0.1.0-rc.1] - 2026-12-19
 
