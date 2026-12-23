@@ -158,6 +158,7 @@ jobs:
             .#checks.x86_64-linux.mossNodesOptions \
             .#checks.x86_64-linux.pilotNodeAcmeWiring \
             .#checks.x86_64-linux.moss-dashboard \
+            .#checks.x86_64-linux.moss-dashboard-alone \
             .#checks.x86_64-linux.moss-names \
             .#checks.x86_64-linux.vmTestBootstrap \
             .#checks.x86_64-linux.vmTestBootstrap-0_7 \

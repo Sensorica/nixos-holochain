@@ -6,8 +6,10 @@
 # rule tests on the file that module renders.
 #
 # Every state is computed here once, so no two dashboards can disagree about
-# what "In step" means. Codes run from worst to best, so `min` over any set of
-# them picks the worst item:
+# what "In step" means. The Moss page alone rewords one of them: a DHT whose
+# peers all went offline, and that no other node of the fleet runs, reads Node
+# alone there instead of Lost contact. Codes run from worst to best, so `min`
+# over any set of them picks the worst item:
 #
 #   DHT (one DNA of one app on one conductor), and app (its worst DHT):
 #     0 Not running         the app should be here and Holochain does not report it

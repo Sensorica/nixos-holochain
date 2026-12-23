@@ -61,6 +61,7 @@
       # The Moss page and the names program, without a VM (tests/moss.nix).
       checks.moss-dashboard = mossChecks.mossDashboard;
       checks.moss-dashboard-instances = mossChecks.mossDashboardInstances;
+      checks.moss-dashboard-alone = mossChecks.mossDashboardAlone;
       checks.moss-names = mossChecks.mossNames;
     };
 }

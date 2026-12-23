@@ -750,7 +750,7 @@
       "id": 7,
       "type": "table",
       "title": "Is each tool connected and complete?",
-      "description": "One row per part of each tool and of the group, by the names members use: whether others are with the node in it, how many other computers it sees, what share of its best peer's data it holds, when it last heard from anyone, and how many items it is still fetching. A part with nobody else online reads grey, not red: the node still holds it. Click a tool to see this machine in detail.",
+      "description": "One row per part of each tool and of the group, by the names members use: whether others are with the node in it, how many other computers it sees, what share of its best peer's data it holds, when it last heard from anyone, and how many items it is still fetching. A part with nobody else online reads Node alone in grey, not red: the node still holds it. Lost contact (red) means the node sees peers and hears nothing from them, or another machine of the fleet runs the same part and cannot be reached. Click a tool to see this machine in detail.",
       "datasource": {
         "type": "prometheus",
         "uid": "holochain-prometheus"
@@ -768,7 +768,7 @@
             "type": "prometheus",
             "uid": "holochain-prometheus"
           },
-          "expr": "(((holochain:dht_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"} == 2) and on (instance, conductor, app_id, role, dna) (holochain_dht_peers{conductor=~\"Moss( .+)?\", node=~\"$node\"} == 0)) * 0 + 3 or holochain:dht_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"}) + 0",
+          "expr": "(((holochain:dht_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"} == 2) and on (instance, conductor, app_id, role, dna) (holochain_dht_peers{conductor=~\"Moss( .+)?\", node=~\"$node\"} == 0) unless on (dna) (holochain:dna_nodes > 1)) * 0 + 3 or holochain:dht_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"}) + 0",
           "format": "table",
           "instant": true,
           "range": false
@@ -1184,7 +1184,7 @@
       "id": 8,
       "type": "state-timeline",
       "title": "Who else has each tool open?",
-      "description": "For each tool and the group, over the time range: in step with other members, catching up, or only the node while members are offline. Lost contact (red) is kept for a node that sees peers and hears nothing from them. A tool takes the state of its worst part.",
+      "description": "For each tool and the group, over the time range: in step with other members, catching up, or only the node while members are offline. Lost contact (red) is kept for a node that sees peers and hears nothing from them, or that cannot reach another machine of the fleet running the same tool. A tool takes the state of its worst part.",
       "datasource": {
         "type": "prometheus",
         "uid": "holochain-prometheus"
@@ -1202,7 +1202,7 @@
             "type": "prometheus",
             "uid": "holochain-prometheus"
           },
-          "expr": "min by (app_name) (((holochain:dht_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"} == 2) and on (instance, conductor, app_id, role, dna) (holochain_dht_peers{conductor=~\"Moss( .+)?\", node=~\"$node\"} == 0)) * 0 + 3 or holochain:dht_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"}) or min by (app_name) (holochain:app_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"})",
+          "expr": "min by (app_name) (((holochain:dht_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"} == 2) and on (instance, conductor, app_id, role, dna) (holochain_dht_peers{conductor=~\"Moss( .+)?\", node=~\"$node\"} == 0) unless on (dna) (holochain:dna_nodes > 1)) * 0 + 3 or holochain:dht_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"}) or min by (app_name) (holochain:app_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\"})",
           "legendFormat": "{{app_name}}",
           "instant": false,
           "range": true
