@@ -8,6 +8,10 @@ Every tag has its own section, release candidates included, and the release work
 
 ## [Unreleased]
 
+### Changed
+
+- nixpkgs moves from `nixos-26.05` to `nixos-26.11` in the root flake, both templates and the example, because 26.05 stops receiving security fixes after 2026-12-31. The templates and the example set `system.stateVersion = "26.11"` for new machines; a machine already running keeps its own value, since it names the release that machine was installed with. NixOS 26.11 also changes the default ACME key type to `ec384`, which reissues every certificate at the first switch; set `security.acme.defaults.keyType = "ec256"` to keep the current ones.
+
 ## [0.1.0-rc.1] - 2026-12-19
 
 This is the first release candidate of v0.1.0, and the first release of nixos-holochain.

@@ -13,7 +13,7 @@
   };
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     # Both supported Holochain lines, so the module's version switch is exercised
     # by real binaries rather than asserted (ADR-007 amended).
     holonix.url = "github:holochain/holonix/main-0.7";

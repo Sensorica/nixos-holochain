@@ -12,7 +12,7 @@ Every command here uses the tag `v0.1.0-rc.1`, so your node builds from a fixed 
 
 ## 1. Start from NixOS
 
-Install NixOS 26.05 with the official installer.
+Install NixOS 26.11 with the official installer.
 The template boots with systemd-boot, which is what the installer sets up on a UEFI machine.
 On a legacy-BIOS machine, read [the template's README](templates/minimal.md#firmware-assumption) before you switch.
 

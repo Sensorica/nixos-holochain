@@ -49,7 +49,7 @@ The module brings its packages with it, so your flake needs no holonix input and
 ```nix
 {
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixos-holochain.url = "github:Sensorica/nixos-holochain/v0.1.0-rc.1";
   };
 

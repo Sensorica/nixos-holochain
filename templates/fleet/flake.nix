@@ -15,7 +15,7 @@
     # Holochain toolchain comes from the module repository, so there is no
     # holonix input. The fleet runs the Holochain 0.7 line by default; set
     # `services.holochain.edgenode.line = "0.6"` in hosts/common.nix to run 0.6.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   };
 
   outputs = {
