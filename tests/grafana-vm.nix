@@ -211,21 +211,34 @@ pkgs.testers.nixosTest {
     assert not the_five("/api/search?tag=holochain&limit=4")
 
     # Grafana's home page is "What is this machine running?".
-    # Grafana answers with the dashboard itself, or with a redirect
-    # to it when the home page is a saved preference.
+    # Grafana answers with the dashboard itself, or with a redirect to
+    # it: given a home file, 13.3 imports it as a dashboard of its own
+    # and redirects there. Either way it is the dashboard a person ends
+    # up reading that has to be the home page.
+    def landing(answer):
+        if "dashboard" in answer:
+            return answer["dashboard"]
+        match = re.search(r"/d/([^/?]+)", answer.get("redirectUri", ""))
+        assert match, "neither a dashboard nor a redirect to one: " + json.dumps(answer)[:500]
+        return grafana(f"/api/dashboards/uid/{match.group(1)}")["dashboard"]
+
+
     def is_home(answer):
-        uid = answer.get("dashboard", {}).get("uid")
-        machine.log(f"dashboard: uid {uid!r}, redirect {answer.get('redirectUri')!r}")
-        return uid == "holochain-home" or "/d/holochain-home" in answer.get("redirectUri", "")
+        dashboard = landing(answer)
+        machine.log(f"dashboard: uid {dashboard.get('uid')!r}, title {dashboard.get('title')!r}, redirect {answer.get('redirectUri')!r}")
+        return dashboard.get("title") == "What is this machine running?"
 
 
-    home = grafana("/api/dashboards/home")
-    assert is_home(home), "the home page is not What is this machine running?: " + json.dumps(home)[:500]
-    # Another dashboard, in the same shape of answer, must not pass.
+    answer = grafana("/api/dashboards/home")
+    assert is_home(answer), "the home page is not What is this machine running?: " + json.dumps(answer)[:500]
+    # Another dashboard, in either shape of answer, must not pass.
     assert not is_home(grafana("/api/dashboards/uid/holochain-now"))
+    assert not is_home({"redirectUri": "/d/holochain-now"})
     # It opens on this machine, the target on loopback, named machine.
-    home_node = next(v for v in home["dashboard"]["templating"]["list"] if v["name"] == "node")["current"]
+    home_node = next(v for v in landing(answer)["templating"]["list"] if v["name"] == "node")["current"]
     assert home_node.get("value") == "machine", home_node
+    # What a search for that title shows, for the log.
+    machine.log("search for the home page: " + json.dumps(grafana("/api/search?query=What%20is%20this%20machine")))
 
     # A provisioned dashboard that Grafana cannot bind to a data
     # source renders empty panels, which a search hit would not show.

@@ -82,7 +82,7 @@ Both have Ethernet and no Wi-Fi, HDMI and a USB keyboard, no DMI data, and legac
 
 ### 1. Boot an installer and get network
 
-Write the live ISO (above) or the stock NixOS 26.05 minimal ISO to a USB stick with `dd`, plug the Holoport into the lab router with Ethernet, and boot the stick from the boot menu. Use a USB 2 port: from a USB 3 port the base HoloPort's live system fails with `SQUASHFS error: Unable to read page` and freezes. Prefer a text console to a graphical ISO, whose desktop freezes on the base HoloPort's Intel HD 610; if you booted one and it froze, Ctrl+Alt+F1 then Ctrl+Alt+F3 reaches a console logged in as `nixos`, and `sudo systemctl stop display-manager` stops the frozen session. Then, in a root shell (`sudo -i` on either ISO):
+Write the live ISO (above) or the stock NixOS 26.11 minimal ISO to a USB stick with `dd`, plug the Holoport into the lab router with Ethernet, and boot the stick from the boot menu. Use a USB 2 port: from a USB 3 port the base HoloPort's live system fails with `SQUASHFS error: Unable to read page` and freezes. Prefer a text console to a graphical ISO, whose desktop freezes on the base HoloPort's Intel HD 610; if you booted one and it froze, Ctrl+Alt+F1 then Ctrl+Alt+F3 reaches a console logged in as `nixos`, and `sudo systemctl stop display-manager` stops the frozen session. Then, in a root shell (`sudo -i` on either ISO):
 
 ```bash
 ip -br -4 a
@@ -175,14 +175,16 @@ A Moss node hosts no group until it joins one. Once per machine, as root on the 
 ## Rescuing an install from another machine
 
 When the graphical installer fails on a machine in front of you (a Holoport, a homelab box), take it over from a laptop on the same network instead of debugging at its console. Every step below was run on 2026-09-26, rescuing a homelab install of NixOS 26.05.
+The commands now name the 26.11 image, which has not been through these steps.
 
 ### Making the USB stick
 
-Write the ISO directly to the stick and check it byte for byte. Do not boot a NixOS 26.05 ISO through Ventoy: the initrd waits for the ISO's filesystem label (`/dev/disk/by-label/nixos-graphical-26.05-x86_64`), Ventoy never exposes it, and the boot drops to emergency mode. Ventoy's GRUB2 mode (Ctrl+R) did not help either.
+Download the ISO, write it directly to the stick and check it byte for byte. Do not boot it through Ventoy: with the 26.05 ISO, the initrd waited for the ISO's filesystem label (`/dev/disk/by-label/nixos-graphical-26.05-x86_64`), Ventoy never exposed it, and the boot dropped to emergency mode. Ventoy's GRUB2 mode (Ctrl+R) did not help either.
 
 ```bash
-sudo dd if=nixos-graphical-26.05-x86_64-linux.iso of=/dev/sdX bs=4M status=progress conv=fsync
-sudo cmp -n "$(stat -c %s nixos-graphical-26.05-x86_64-linux.iso)" nixos-graphical-26.05-x86_64-linux.iso /dev/sdX && echo VERIFIED
+curl -LO https://channels.nixos.org/nixos-26.11/latest-nixos-graphical-x86_64-linux.iso
+sudo dd if=latest-nixos-graphical-x86_64-linux.iso of=/dev/sdX bs=4M status=progress conv=fsync
+sudo cmp -n "$(stat -c %s latest-nixos-graphical-x86_64-linux.iso)" latest-nixos-graphical-x86_64-linux.iso /dev/sdX && echo VERIFIED
 ```
 
 `dd` returns only once `conv=fsync` has flushed everything, which on a slow stick is minutes after the copy counter reaches 100%. A red `Failed to start Load Kernel Modules` during the live boot is harmless when the boot carries on.

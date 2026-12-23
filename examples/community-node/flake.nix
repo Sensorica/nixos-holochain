@@ -14,7 +14,7 @@
     #   --override-input nixos-holochain <path-to-checkout>
     # which is what its CI does.
     nixos-holochain.url = "github:Sensorica/nixos-holochain";
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     # The edgenode module takes its default conductor and `hc` from
     # `inputs.holonix`; following the module repository keeps both nodes on
     # the Holochain line the modules are tested against (0.7).
