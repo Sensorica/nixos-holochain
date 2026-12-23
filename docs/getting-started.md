@@ -165,6 +165,7 @@ sudo passwd operator
 ## Where to go next
 
 - **Several machines.** `nix flake init -t github:Sensorica/nixos-holochain/v0.1.0-rc.1#fleet` gives five nodes, Grafana on the first, a Colmena hive and a live ISO.
+  On NixOS 26.11, Grafana at this tag downloads its Prometheus data source at start, so the dashboards need internet on that first start; `main` installs it from the Nix store.
   Its README walks through deploying it, and [Fleet (Colmena)](deployment.md#fleet-colmena) has the commands.
   [Two community nodes](examples/community-node.md) is a smaller worked example.
 - **Observability.**

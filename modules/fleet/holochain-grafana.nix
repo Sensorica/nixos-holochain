@@ -636,8 +636,10 @@ in {
       # Grafana 13.3 no longer ships the Prometheus data source and would
       # download it at start, so it comes from the store. The option is a
       # list: plugins of your own are added to this one, and lib.mkForce
-      # replaces it.
-      declarativePlugins = [pkgs.grafanaPlugins.prometheus];
+      # replaces it. nixpkgs 26.05 has no such package and its Grafana still
+      # ships the data source: there the option stays unset, since an empty
+      # list would switch the other plugins off.
+      declarativePlugins = lib.mkIf (pkgs.grafanaPlugins ? prometheus) [pkgs.grafanaPlugins.prometheus];
       settings = {
         server = {
           http_port = cfg.grafanaPort;
