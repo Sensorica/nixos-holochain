@@ -20,6 +20,7 @@ Every tag has its own section, release candidates included, and the release work
 ### Fixed
 
 - The Moss page's two timelines show their words and colours again: with `mergeValues` on, Grafana 13 coloured them by threshold (grey, "-∞+") and ignored the value mappings.
+- Importing the HTTP gateway or Moss nodes on their own now brings in the edgenode options. If the local conductor or exporter is disabled, the error explains which settings to enable (#142).
 
 ## [0.1.0-rc.1] - 2026-12-19
 
