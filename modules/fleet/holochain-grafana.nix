@@ -156,23 +156,47 @@
   # Grafana's home page is "What is this machine running?", copied from the
   # provisioned dashboards so it opens on this machine's node. A directory
   # without it falls back to the room screen, with its room constants, and a
-  # directory with neither gets a copy of Grafana's own home page, since
-  # Grafana answers a home path that does not exist with an error. The choice
-  # is made while building, not by looking into the directory while
+  # directory with neither gets a page listing the dashboards Grafana has,
+  # since Grafana answers a home path that does not exist with an error. That
+  # page is written here: what Grafana ships as its own home page is not a
+  # file the package promises to keep (13.3 dropped it). The choice is made
+  # while building, not by looking into the directory while
   # evaluating: a directory inside a package would otherwise be built during
   # evaluation, which fails where import-from-derivation is disabled.
-  homeDashboard =
-    pkgs.runCommand "holochain-grafana-home.json" {
-      grafanaHome = "${config.services.grafana.package}/share/grafana/public/dashboards/home.json";
-    } ''
-      if [ -e ${provisionedDashboards}/holochain-home.json ]; then
-        cp ${provisionedDashboards}/holochain-home.json $out
-      elif [ -e ${provisionedDashboards}/holochain-now.json ]; then
-        cp ${provisionedDashboards}/holochain-now.json $out
-      else
-        cp "$grafanaHome" $out
-      fi
-    '';
+  dashboardList = pkgs.writeText "holochain-grafana-dashboard-list.json" (builtins.toJSON {
+    title = "Which dashboards are here?";
+    schemaVersion = 41;
+    panels = [
+      {
+        id = 1;
+        type = "dashlist";
+        title = "Dashboards";
+        gridPos = {
+          h = 20;
+          w = 24;
+          x = 0;
+          y = 0;
+        };
+        options = {
+          showSearch = true;
+          showStarred = false;
+          showRecentlyViewed = false;
+          showHeadings = false;
+          query = "";
+          maxItems = 100;
+        };
+      }
+    ];
+  });
+  homeDashboard = pkgs.runCommand "holochain-grafana-home.json" {} ''
+    if [ -e ${provisionedDashboards}/holochain-home.json ]; then
+      cp ${provisionedDashboards}/holochain-home.json $out
+    elif [ -e ${provisionedDashboards}/holochain-now.json ]; then
+      cp ${provisionedDashboards}/holochain-now.json $out
+    else
+      cp ${dashboardList} $out
+    fi
+  '';
 
   # The dashboard JSON refers to its data source by this uid rather than by
   # name, so the file stays valid whatever the datasource is called.
@@ -493,7 +517,8 @@ in {
         defaulting to this machine (the name of the scrape target on a
         loopback address, or at this machine's host name or FQDN, else
         `networking.hostName`), else its
-        `holochain-now.json`, otherwise a copy of Grafana's own home page.
+        `holochain-now.json`, otherwise a page that lists the dashboards Grafana
+        has.
         The choice is made while building, so a directory inside a package is
         not built during evaluation.
 
@@ -608,6 +633,13 @@ in {
   config = lib.mkIf cfg.enable {
     services.grafana = {
       enable = true;
+      # Grafana 13.3 no longer ships the Prometheus data source and would
+      # download it at start, so it comes from the store. The option is a
+      # list: plugins of your own are added to this one, and lib.mkForce
+      # replaces it. nixpkgs 26.05 has no such package and its Grafana still
+      # ships the data source: there the option stays unset, since an empty
+      # list would switch the other plugins off.
+      declarativePlugins = lib.mkIf (pkgs.grafanaPlugins ? prometheus) [pkgs.grafanaPlugins.prometheus];
       settings = {
         server = {
           http_port = cfg.grafanaPort;
