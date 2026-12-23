@@ -169,7 +169,13 @@ The layers follow who a module serves.
 `nixosModules.default` imports the node layer and the Grafana module.
 The admin plane, remote access and the Moss nodes are exported on their own, because one machine per fleet runs the admin plane and opens ports 80 and 443, and each Moss node runs a conductor of its own.
 
-Modules are independent: import only what you need.
+Import only the modules you need. The HTTP gateway and Moss nodes import
+`holochain-edgenode` for its options without starting a conductor.
+Set `services.holochain.edgenode.enable = true` for the gateway. Moss readings
+also require `services.holochain.edgenode.nodeExporter.enable = true`. A Moss
+node can run alone with `metrics.enable = false`.
+
+`checks.nixosModulesEval` evaluates each export on its own, first with its defaults and then with a minimal enabled configuration.
 `checks.layout` fails when an exported module lives outside the three directories, or when its path names an organisation.
 
 ## One option namespace
