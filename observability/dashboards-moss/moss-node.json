@@ -442,7 +442,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "fixed",
+            "fixedColor": "#8e8e8e"
           },
           "thresholds": {
             "mode": "absolute",
@@ -483,7 +484,7 @@
         "overrides": []
       },
       "options": {
-        "mergeValues": false,
+        "mergeValues": true,
         "showValue": "auto",
         "alignValue": "left",
         "rowHeight": 0.9,
@@ -1216,7 +1217,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "fixed",
+            "fixedColor": "#8e8e8e"
           },
           "thresholds": {
             "mode": "absolute",
@@ -1272,7 +1274,7 @@
         "overrides": []
       },
       "options": {
-        "mergeValues": false,
+        "mergeValues": true,
         "showValue": "auto",
         "alignValue": "left",
         "rowHeight": 0.9,

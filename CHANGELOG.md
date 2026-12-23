@@ -19,7 +19,7 @@ Every tag has its own section, release candidates included, and the release work
 
 ### Fixed
 
-- The Moss page's two timelines show their words and colours again: with `mergeValues` on, Grafana 13 coloured them by threshold (grey, "-∞+") and ignored the value mappings.
+- The Moss page's two timelines show their words and colours again, one word per stretch of a state: Grafana 13 merged their values by threshold (grey, "-∞+") and ignored the value mappings.
 - The fleet page's "Node status over time" and "Worst shared app, per node", and the network page's "Status on each node", show their words and colours again, for the same reason. The new check `dashboardTimelines` keeps every timeline that way.
 - The Moss page's "Tools only the node has open" (before, "Tools with nobody else online") counts only the tools that read Node alone, no longer the ones that lost contact.
 

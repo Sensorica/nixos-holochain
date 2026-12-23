@@ -126,10 +126,13 @@ in {
       touch $out
     '';
 
-  # Grafana 13 merges a timeline's equal neighbours by threshold, not by value:
-  # with mergeValues on, which is also the default when the option is absent,
-  # every state takes the threshold's colour and the label "-∞+", and the value
-  # mappings are ignored. So a timeline with mappings must turn it off.
+  # A timeline shows one word per stretch of a state only when Grafana merges
+  # equal neighbours by value. With mergeValues off, each sample is a block of
+  # its own: its word is cut short, or missing over a day. With mergeValues on
+  # and the colour mode "thresholds", Grafana 13 merges by threshold: every
+  # state is grey, reads "-∞+", and the value mappings are ignored. So a
+  # timeline with mappings sets mergeValues to true and a fixed colour, which
+  # the mappings' own colours replace.
   dashboardTimelines =
     pkgs.runCommand "dashboard-timelines" {
       nativeBuildInputs = [pkgs.jq];
@@ -137,30 +140,36 @@ in {
       check() {
         jq -n -r '[inputs | .uid as $uid | .panels[] | ., (.panels // [])[] | select(.type == "state-timeline")
             | select([.fieldConfig.defaults.mappings, (.fieldConfig.overrides[]?.properties[] | select(.id == "mappings") | .value)] | map(. // [] | length) | add > 0)
-            | {uid: $uid, title, merges: (.options.mergeValues != false)}]
+            | {uid: $uid, title,
+               faults: [(select(.options.mergeValues != true) | "does not merge equal values"),
+                        (select(.fieldConfig.defaults.color.mode != "fixed") | "has no fixed colour")]}]
           | if length == 0 then error("no timeline with mappings to check") else . end
-          | (.[] | select(.merges) | "\(.uid): \"\(.title)\" merges values, so Grafana 13 ignores its mappings"),
-            (if any(.merges) then error("a timeline merges its values") else "\(length) timelines show their mappings" end)' "$@"
+          | (.[] | .uid as $uid | .title as $title | .faults[] | "\($uid): \"\($title)\" \(.)"),
+            (if any(.faults != []) then error("a timeline hides its words") else "\(length) timelines show their words" end)' "$@"
       }
       check ${dashboards}/*.json ${mossDashboards}/*.json
 
-      # Each timeline in turn with the option on, then with it absent.
+      # Each timeline in turn, with one fault at a time.
+      broken() {
+        local file=$1 title=$2 edit=$3 says=$4
+        jq --arg title "$title" "(.. | objects | select(.type? == \"state-timeline\" and .title == \$title)) |= ($edit)" "$file" > copy.json
+        if check copy.json > broken.log 2>&1; then
+          echo "still passes with $edit on \"$title\"" >&2
+          exit 1
+        fi
+        if ! grep -qF -- "\"$title\" $says" broken.log; then
+          echo "failed, but not saying \"$title\" $says:" >&2
+          cat broken.log >&2
+          exit 1
+        fi
+        echo "fails as it should: \"$title\" with $edit"
+      }
       for file in ${dashboards}/*.json ${mossDashboards}/*.json; do
         jq -r '.panels[] | ., (.panels // [])[] | select(.type == "state-timeline") | .title' "$file" > titles.txt
         while read -r title; do
-          for edit in '.options.mergeValues = true' 'del(.options.mergeValues)'; do
-            jq --arg title "$title" "(.. | objects | select(.type? == \"state-timeline\" and .title == \$title)) |= ($edit)" "$file" > copy.json
-            if check copy.json > broken.log 2>&1; then
-              echo "still passes with $edit on \"$title\"" >&2
-              exit 1
-            fi
-            if ! grep -qF -- "\"$title\" merges values" broken.log; then
-              echo "failed, but not for \"$title\":" >&2
-              cat broken.log >&2
-              exit 1
-            fi
-            echo "fails as it should: \"$title\" with $edit"
-          done
+          broken "$file" "$title" '.options.mergeValues = false' "does not merge equal values"
+          broken "$file" "$title" '.fieldConfig.defaults.color = {mode: "thresholds"}' "has no fixed colour"
+          broken "$file" "$title" 'del(.fieldConfig.defaults.color)' "has no fixed colour"
         done < titles.txt
       done
       touch $out
