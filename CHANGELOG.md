@@ -16,12 +16,14 @@ Every tag has its own section, release candidates included, and the release work
 - nixpkgs moves from `nixos-26.05` to `nixos-26.11` in the root flake, both templates and the example, because 26.05 stops receiving security fixes after 2026-12-31. The templates and the example set `system.stateVersion = "26.11"` for new machines; a machine already running keeps its own value, since it names the release that machine was installed with. NixOS 26.11 reissues every ACME certificate at the first switch, whatever the key type, because its module names each certificate's state directory after the account too; for a certificate validated over HTTP, port 80 has to be reachable then. The default key type also changes to `ec384`; set `security.acme.defaults.keyType = "ec256"` to stay on P-256. After a rollback to 26.05, renewals fail, because the newer lego rewrites the account state: copy `/var/lib/acme/.lego` before the switch (`sudo cp -a /var/lib/acme/.lego /root/acme-lego-26.05`), and put that copy back if you roll back.
 - Grafana 13.3 no longer ships the Prometheus data source, so `holochain-grafana` installs it from the Nix store through `services.grafana.declarativePlugins`; entries of your own are added to it. With that option set, NixOS loads plugins from the store only, so a plugin installed from Grafana's interface, or one Grafana used to preinstall, is no longer loaded until you name it there. On nixpkgs 26.05, whose Grafana still ships the data source, nothing changes.
 - A `dashboards` directory with neither `holochain-home.json` nor `holochain-now.json` opens on a page listing the dashboards, in place of a copy of Grafana's own home page, which Grafana 13.3 no longer ships.
+- Every dashboard other than the home page now opens its link bar with "Home: this machine", back to `holochain-home`. In Grafana 13.3 the link bar stays on screen in kiosk mode, and the link keeps the kiosk.
 
 ### Fixed
 
 - The Moss page's two timelines show their words and colours again, one word per stretch of a state: Grafana 13 merged their values by threshold (grey, "-∞+") and ignored the value mappings.
 - The fleet page's "Node status over time" and "Worst shared app, per node", and the network page's "Status on each node", show their words and colours again, for the same reason. The new check `dashboardTimelines` keeps every timeline that way.
 - The Moss page's "Tools only the node has open" (before, "Tools with nobody else online") counts only the tools that read Node alone, no longer the ones that lost contact.
+- Importing the HTTP gateway or Moss nodes on their own now brings in the edgenode options. If the local conductor or exporter is disabled, the error explains which settings to enable (#142).
 
 ## [0.1.0-rc.1] - 2026-12-19
 

@@ -2,10 +2,9 @@
 # `services.holochain.<part>` (AD13, ADR-0030) for one release (AD8, ADR-0025).
 # The aliases go in the release after v0.1.0.
 #
-# One group per module file, which that file imports, so a host that imports
-# one exported module gets the aliases of that module and of no other. A
-# group is a module with a `key`, so it is merged once however many files
-# bring it (holochain-services.nix, say, is imported by every module).
+# One group per module file, so a host gets the aliases of the modules it
+# imports and their dependencies. Each group has a `key` so it is merged
+# only once, even when several modules import the same dependency.
 #
 # Each alias is `lib.mkRenamedOptionModule`: a definition at the old path
 # reaches the new one with its priority (`mkDefault`, `mkForce`) kept, reading
