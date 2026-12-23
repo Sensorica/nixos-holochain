@@ -608,6 +608,11 @@ in {
   config = lib.mkIf cfg.enable {
     services.grafana = {
       enable = true;
+      # Grafana 13.3 no longer ships the Prometheus data source and would
+      # download it at start, so it comes from the store. The option is a
+      # list: plugins of your own are added to this one, and lib.mkForce
+      # replaces it.
+      declarativePlugins = [pkgs.grafanaPlugins.prometheus];
       settings = {
         server = {
           http_port = cfg.grafanaPort;
