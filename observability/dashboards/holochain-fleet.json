@@ -1285,7 +1285,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "fixed",
+            "fixedColor": "#8e8e8e"
           },
           "thresholds": {
             "mode": "absolute",
@@ -1387,7 +1388,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "fixed",
+            "fixedColor": "#8e8e8e"
           },
           "thresholds": {
             "mode": "absolute",

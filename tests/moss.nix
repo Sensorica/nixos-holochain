@@ -11,8 +11,8 @@
 # are not Moss ones, and requires the page's series selectors to select the
 # two instances and nothing else.
 #
-# mossDashboardAlone runs the page's two state queries on a tool whose peers all
-# went offline: grey Node alone when no other node of the fleet runs its DNA,
+# mossDashboardAlone runs the page's two state queries, and its tiles that count
+# the tools and the members alone, on a tool whose peers all went offline: grey Node alone when no other node of the fleet runs its DNA,
 # red Lost contact when one does (two always-online nodes cut off from each
 # other) or when peers are known and silent.
 #
@@ -150,77 +150,99 @@
     pkgs.runCommand "moss-dashboard-alone" {
       nativeBuildInputs = [pkgs.jq pkgs.prometheus.cli];
     } ''
-      # The promtool tests for one copy of the page: the State column of the
-      # tool table and the timeline, on one tool, "Chat", with every node picked.
-      # Codes: 2 Lost contact, 3 Node alone, 5 In step.
+      # The promtool tests for one copy of the page, with every node picked: the
+      # State column of the tool table, the timeline, and the tiles "Tools only
+      # the node has open" and "Others online in the group", on nodes that hold
+      # one tool, "Chat", and the group, "Commons", with the same readings.
+      # Codes: 2 Lost contact, 3 Node alone, 5 In step. The group's tile reads
+      # -1 when a fleet node in the group is not reached.
       tests() {
         jq '
           def query($title): [.panels[] | select(.title == $title) | .targets[] | select(.refId == "A") | .expr
             | gsub("\\$node"; ".*")] | if length == 1 then .[0] else error("no single query for \($title)") end;
           query("Is each tool connected and complete?") as $table
           | query("Who else has each tool open?") as $timeline
-          # Chat on a node: how many peers it sees, and the seconds since it
-          # heard from one.
-          | def chat($node; $peers; $gossip):
+          | query("Tools only the node has open") as $alone
+          | query("Others online in the group") as $others
+          # A node: how many peers it sees, and the seconds since it heard
+          # from one.
+          | def node($node; $peers; $gossip):
               "instance=\"\($node):9100\",job=\"holochain-nodes\",node=\"\($node)\",conductor=\"Moss\"" as $at
-              | "\($at),app_id=\"chat\",role=\"rVines\",dna=\"dnaC\"" as $key
               | [ {series: "up{instance=\"\($node):9100\",job=\"holochain-nodes\",node=\"\($node)\"}", values: "1+0x60"},
                   {series: "holochain_conductor_up{\($at)}", values: "1+0x60"},
-                  {series: "holochain_conductor_metrics_scrape_timestamp_seconds{\($at)}", values: "0+60x60"},
-                  {series: "holochain_dht_info{\($key),app_name=\"Chat\",app_kind=\"Vines\",part_name=\"Messages\",network_label=\"Chat: Messages\"}", values: "1+0x60"},
-                  {series: "holochain_dht_peers{\($key)}", values: $peers},
-                  {series: "holochain_dht_local_ops{\($key)}", values: "50+0x60"},
-                  {series: "holochain_dht_peer_ops{\($key)}", values: "50+0x60"},
-                  {series: "holochain_dht_seconds_since_gossip{\($key)}", values: $gossip} ];
-            def reads($nodes; $time; $code): [
+                  {series: "holochain_conductor_metrics_scrape_timestamp_seconds{\($at)}", values: "0+60x60"} ]
+                + [ ({id: "chat", role: "rVines", dna: "dnaC", name: "Chat", kind: "Vines", part: "Messages"},
+                     {id: "group", role: "group", dna: "dnaG", name: "Commons", kind: "Group", part: "Members and tools"})
+                  | "\($at),app_id=\"\(.id)\",role=\"\(.role)\",dna=\"\(.dna)\"" as $key
+                  | {series: "holochain_dht_info{\($key),app_name=\"\(.name)\",app_kind=\"\(.kind)\",part_name=\"\(.part)\",network_label=\"\(.name): \(.part)\"}", values: "1+0x60"},
+                    {series: "holochain_dht_peers{\($key)}", values: $peers},
+                    {series: "holochain_dht_local_ops{\($key)}", values: "50+0x60"},
+                    {series: "holochain_dht_peer_ops{\($key)}", values: "50+0x60"},
+                    {series: "holochain_dht_seconds_since_gossip{\($key)}", values: $gossip} ];
+            def reads($nodes; $time; $code; $tools; $members): [
               {expr: "max by (node) (\($table))", eval_time: $time,
                exp_samples: [$nodes[] | {labels: "{node=\"\(.)\"}", value: $code}]},
               {expr: $timeline, eval_time: $time,
-               exp_samples: [{labels: "{app_name=\"Chat\"}", value: $code}]} ];
+               exp_samples: [("Chat", "Commons") | {labels: "{app_name=\"\(.)\"}", value: $code}]},
+              {expr: $alone, eval_time: $time, exp_samples: [{labels: "{}", value: $tools}]},
+              {expr: $others, eval_time: $time, exp_samples: [{labels: "{}", value: $members}]} ];
           {rule_files: ["${rules}"], evaluation_interval: "1m",
            tests: [
              {name: "alone, the members gone: Node alone", interval: "1m",
-              input_series: chat("lab-1"; "1x10 0x50"; "5+0x10 60+60x50"),
-              promql_expr_test: (reads(["lab-1"]; "5m"; 5) + reads(["lab-1"]; "30m"; 3))},
+              input_series: node("lab-1"; "1x10 0x50"; "5+0x10 60+60x50"),
+              promql_expr_test: (reads(["lab-1"]; "5m"; 5; 0; 1) + reads(["lab-1"]; "30m"; 3; 1; 0))},
              {name: "two fleet nodes cut off from each other: Lost contact", interval: "1m",
-              input_series: (chat("lab-1"; "1x10 0x50"; "5+0x10 60+60x50") + chat("lab-2"; "1x10 0x50"; "5+0x10 60+60x50")),
-              promql_expr_test: (reads(["lab-1", "lab-2"]; "5m"; 5) + reads(["lab-1", "lab-2"]; "30m"; 2))},
+              input_series: (node("lab-1"; "1x10 0x50"; "5+0x10 60+60x50") + node("lab-2"; "1x10 0x50"; "5+0x10 60+60x50")),
+              promql_expr_test: (reads(["lab-1", "lab-2"]; "5m"; 5; 0; 1) + reads(["lab-1", "lab-2"]; "30m"; 2; 0; -1))},
              {name: "peers known and nothing heard: Lost contact", interval: "1m",
-              input_series: chat("lab-1"; "1+0x60"; "900+60x60"),
-              promql_expr_test: reads(["lab-1"]; "30m"; 2)}
+              input_series: node("lab-1"; "1+0x60"; "900+60x60"),
+              promql_expr_test: reads(["lab-1"]; "30m"; 2; 0; 1)}
            ]}' "$1"
       }
       tests ${dashboard} > tests.json
       echo "expressions under test: $(jq '[.tests[].promql_expr_test[]] | length' tests.json)"
       promtool test rules tests.json
 
-      # Broken on purpose, in one query at a time: a page that calls every node
-      # with no peers alone, whoever else in the fleet runs the tool. It must
-      # fail, and only on the two fleet nodes.
-      for title in "Is each tool connected and complete?" "Who else has each tool open?"; do
+      # Broken on purpose, one query at a time. Each must fail in the cases
+      # named, and in no other.
+      broken() {
+        local reason=$1 title=$2 edit=$3 cases=$4
         jq --arg title "$title" \
-          '(.panels[] | select(.title == $title) | .targets[] | select(.refId == "A") | .expr) |= sub(" unless on [(]dna[)] [(]holochain:dna_nodes > 1[)]"; "")' \
+          "(.panels[] | select(.title == \$title) | .targets[] | select(.refId == \"A\") | .expr) |= $edit" \
           ${dashboard} > copy.json
         jq . ${dashboard} > same.json
         if cmp -s same.json copy.json; then
-          echo "the edit of \"$title\" changed nothing" >&2
+          echo "the edit for $reason changed nothing in \"$title\"" >&2
           exit 1
         fi
         tests copy.json > copy-tests.json
-        if promtool test rules copy-tests.json > broken.log 2>&1; then
-          echo "still passes with two cut-off fleet nodes reading as alone in \"$title\"" >&2
-          exit 1
-        fi
-        cat broken.log
-        jq 'del(.tests[] | select(.name | startswith("two fleet nodes")))' copy-tests.json > others.json
-        test "$(jq '.tests | length' others.json)" = 2
-        if ! promtool test rules others.json > others.log 2>&1; then
-          echo "failed, but not only on the two fleet nodes:" >&2
-          cat others.log >&2
-          exit 1
-        fi
-        echo "fails as it should: \"$title\" without the fleet nodes clause"
+        for i in 0 1 2; do
+          jq --argjson i "$i" '.tests |= [.[$i]]' copy-tests.json > one.json
+          name=$(jq -r '.tests[0].name' one.json)
+          if promtool test rules one.json > broken.log 2>&1; then got=passes; else got=fails; fi
+          case " $cases " in *" $i "*) want=fails ;; *) want=passes ;; esac
+          if [ "$got" != "$want" ]; then
+            echo "\"$title\" with $reason $got on \"$name\", expected: $want" >&2
+            cat broken.log >&2
+            exit 1
+          fi
+          if [ "$got" = fails ]; then
+            grep -E 'exp:|got:' broken.log
+            echo "fails as it should: \"$title\" with $reason, on \"$name\""
+          fi
+        done
+      }
+      # A node with no peers called alone, whoever else in the fleet runs the
+      # tool: wrong on the two fleet nodes only.
+      for title in "Is each tool connected and complete?" "Who else has each tool open?" "Tools only the node has open"; do
+        broken "no fleet nodes clause" "$title" 'sub(" unless on [(]dna[)] [(]holochain:dna_nodes > 1[)]"; "")' "1"
       done
+      # The tiles as they were: one counted Lost contact as alone, the other
+      # read a fleet node cut off as nobody online.
+      broken "its old query" "Tools only the node has open" \
+        '("count(holochain:app_state:named{app_kind!=\"Group\"} == 2 or holochain:app_state:named{app_kind!=\"Group\"} == 3) or vector(0)")' "1 2"
+      broken "its old query" "Others online in the group" \
+        '("min(holochain:dht_peers:named{app_kind=\"Group\"})")' "1"
       touch $out
     '';
 
