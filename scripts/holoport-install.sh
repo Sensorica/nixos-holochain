@@ -134,10 +134,13 @@ mount -o umask=077 "$(part 2)" /mnt/efi-boot
 swapon "$(part 4)"
 
 echo "==> installing $source"
+# --no-root-passwd: a host built from these modules is reached with SSH keys,
+# and nixos-install would otherwise stop at a root password prompt halfway
+# through an unattended install.
 if [ "$mode" = flake ]; then
   # The target has no nix.conf yet, so the Holochain cache is passed here or
   # the conductor is compiled from source on the machine.
-  nixos-install --no-channel-copy "${holochain_cache[@]}" --flake "$source"
+  nixos-install --no-channel-copy --no-root-passwd "${holochain_cache[@]}" --flake "$source"
 else
   if ! nix-store --check-validity "$source" 2>/dev/null &&
     ! nix-store --store /mnt --check-validity "$source" 2>/dev/null; then
@@ -151,7 +154,7 @@ else
       sleep 10
     done
   fi
-  nixos-install --no-channel-copy --system "$source"
+  nixos-install --no-channel-copy --no-root-passwd --system "$source"
 fi
 
 # NixOS installs the UEFI half (device = "nodev", efiInstallAsRemovable) during
@@ -164,3 +167,4 @@ grub-install --target=i386-pc --boot-directory=/mnt/boot "$disk"
 echo
 echo "Installed on $disk. /mnt is still mounted: write anything the system needs before its first boot under /mnt now, then run"
 echo "  umount -R /mnt && swapoff $(part 4) && reboot"
+echo "Take the installer's USB key out only once the screen goes black: the live system runs from it, and without it reboot itself can no longer start."
