@@ -444,7 +444,7 @@ The commit history is kept as it is ([ADR-028](adr/0028-keep-public-history.md))
 
 ## Templates and the example
 
-`nix flake init -t github:Sensorica/nixos-holochain/v0.1.0-rc.1#minimal` writes one edgenode, and `#fleet` writes five nodes with Grafana on the first, a Colmena hive and a live ISO.
+`nix flake init -t github:Sensorica/nixos-holochain/v0.1.0-rc.2#minimal` writes one edgenode, and `#fleet` writes five nodes with Grafana on the first, a Colmena hive and a live ISO.
 `examples/community-node` is two nodes on one network seed with Grafana on the first, written as a flake of its own that takes this repository as an input.
 It is also the system `checks.vmTestHoloportInstall` installs on a virtual disk and boots under SeaBIOS, so the example is tested, not just written.
 
