@@ -20,6 +20,7 @@ Every tag has its own section, release candidates included, and the release work
 ### Fixed
 
 - The Moss page's two timelines show their words and colours again: with `mergeValues` on, Grafana 13 coloured them by threshold (grey, "-∞+") and ignored the value mappings.
+- The fleet page's "Node status over time" and "Worst shared app, per node", and the network page's "Status on each node", show their words and colours again, for the same reason. The new check `dashboardTimelines` keeps every timeline that way.
 
 ## [0.1.0-rc.1] - 2026-12-19
 

@@ -597,7 +597,7 @@
         "overrides": []
       },
       "options": {
-        "mergeValues": true,
+        "mergeValues": false,
         "showValue": "auto",
         "alignValue": "left",
         "rowHeight": 0.9,

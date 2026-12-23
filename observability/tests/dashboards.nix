@@ -18,6 +18,8 @@
   # The exporter's jq programs, for the clone cell's textfile.
   jqLib,
   dashboards ? ../dashboards,
+  # The Moss page's directory, for dashboardTimelines.
+  mossDashboards ? ../dashboards-moss,
 }: let
   labelsJq = ./dashboard-labels.jq;
 in {
@@ -121,6 +123,46 @@ in {
         '(.. | objects | select(.title? == "Is each app part connected, complete and recent?") | .fieldConfig.overrides[]
           | select(.matcher.options == "Last heard") | .properties[] | select(.id == "mappings") | .value[0].options.from) = 0' \
         'column "Last heard" shows 42 as {"text":"never"'
+      touch $out
+    '';
+
+  # Grafana 13 merges a timeline's equal neighbours by threshold, not by value:
+  # with mergeValues on, which is also the default when the option is absent,
+  # every state takes the threshold's colour and the label "-∞+", and the value
+  # mappings are ignored. So a timeline with mappings must turn it off.
+  dashboardTimelines =
+    pkgs.runCommand "dashboard-timelines" {
+      nativeBuildInputs = [pkgs.jq];
+    } ''
+      check() {
+        jq -n -r '[inputs | .uid as $uid | .panels[] | ., (.panels // [])[] | select(.type == "state-timeline")
+            | select([.fieldConfig.defaults.mappings, (.fieldConfig.overrides[]?.properties[] | select(.id == "mappings") | .value)] | map(. // [] | length) | add > 0)
+            | {uid: $uid, title, merges: (.options.mergeValues != false)}]
+          | if length == 0 then error("no timeline with mappings to check") else . end
+          | (.[] | select(.merges) | "\(.uid): \"\(.title)\" merges values, so Grafana 13 ignores its mappings"),
+            (if any(.merges) then error("a timeline merges its values") else "\(length) timelines show their mappings" end)' "$@"
+      }
+      check ${dashboards}/*.json ${mossDashboards}/*.json
+
+      # Each timeline in turn with the option on, then with it absent.
+      for file in ${dashboards}/*.json ${mossDashboards}/*.json; do
+        jq -r '.panels[] | ., (.panels // [])[] | select(.type == "state-timeline") | .title' "$file" > titles.txt
+        while read -r title; do
+          for edit in '.options.mergeValues = true' 'del(.options.mergeValues)'; do
+            jq --arg title "$title" "(.. | objects | select(.type? == \"state-timeline\" and .title == \$title)) |= ($edit)" "$file" > copy.json
+            if check copy.json > broken.log 2>&1; then
+              echo "still passes with $edit on \"$title\"" >&2
+              exit 1
+            fi
+            if ! grep -qF -- "\"$title\" merges values" broken.log; then
+              echo "failed, but not for \"$title\":" >&2
+              cat broken.log >&2
+              exit 1
+            fi
+            echo "fails as it should: \"$title\" with $edit"
+          done
+        done < titles.txt
+      done
       touch $out
     '';
 

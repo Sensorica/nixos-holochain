@@ -49,7 +49,8 @@
       # label but a human one reaches a legend, a display name, a table
       # column or a stat's field, no text shows a variable holding a key,
       # every panel is described and every uid is its own; every stand-in
-      # value (1e9, an empty cell) reads as its word in its colour; and
+      # value (1e9, an empty cell) reads as its word in its colour; no
+      # timeline merges its values, which hides its words in Grafana 13; and
       # every Holochain query of every dashboard answers, through the rule
       # file, on the homelab's two conductors plus a clone cell, the node
       # reading its worst conductor, with every series it reads there and
@@ -63,6 +64,7 @@
         })
         dashboardLabels
         dashboardWords
+        dashboardTimelines
         dashboardQueries
         ;
       # The recording rules every dashboard reads, under promtool's rule
