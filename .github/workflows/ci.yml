@@ -44,7 +44,7 @@ jobs:
           nixpkgs_ref=$(jq -r '.locks.nodes[.locks.nodes.root.inputs.nixpkgs].original.ref' <<<"$meta")
           echo "holonix: $holonix_ref, nixpkgs: $nixpkgs_ref"
           test "$holonix_ref" = main-0.7
-          test "$nixpkgs_ref" = nixos-26.05
+          test "$nixpkgs_ref" = nixos-26.11
 
       - name: Example against this checkout
         working-directory: examples/community-node

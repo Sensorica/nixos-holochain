@@ -25,6 +25,8 @@ nix flake init -t github:Sensorica/nixos-holochain/v0.1.0-rc.1#minimal
 ```
 
 That writes a flake with one `nixosConfigurations.edgenode`, a `configuration.nix` to edit, and a placeholder `hardware-configuration.nix` to replace with `nixos-generate-config --show-hardware-config` from the target machine.
+The templates at this tag were written for NixOS 26.05: on a machine installed with 26.11, set `nixpkgs.url` to `github:NixOS/nixpkgs/nixos-26.11` and `system.stateVersion` to `"26.11"`.
+A fleet built from this tag on 26.11 has Grafana download its Prometheus data source at start, so its dashboards stay empty without internet; `main` installs it from the Nix store.
 Set the template's `nixos-holochain.url` to `github:Sensorica/nixos-holochain/v0.1.0-rc.1` too, so the node builds from the tag, then:
 
 ```bash
@@ -49,7 +51,7 @@ The module brings its packages with it, so your flake needs no holonix input and
 ```nix
 {
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixos-holochain.url = "github:Sensorica/nixos-holochain/v0.1.0-rc.1";
   };
 
