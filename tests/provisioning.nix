@@ -244,7 +244,6 @@
       units = named.services.holochain.fleet.grafana.overviewUnits;
       ruleFiles = map toString named.services.prometheus.ruleFiles;
       home = homeOf named;
-      grafanaHome = "${named.services.grafana.package}/share/grafana/public/dashboards/home.json";
     };
     # Its string alone: with its context, this check would build the package.
     unbuilt.home = builtins.unsafeDiscardStringContext (homeOf unbuilt);
@@ -458,8 +457,8 @@ in
 
     # Grafana's home page is "What is this machine running?" as provisioned,
     # so with its node set to this machine. A dashboards directory without it
-    # falls back to the room screen, and one with neither gets a copy of
-    # Grafana's own home page. Making that choice builds nothing while
+    # falls back to the room screen, and one with neither gets a page listing
+    # the dashboards Grafana has. Making that choice builds nothing while
     # evaluating: a package's directory that cannot be built still yields a
     # home path.
     is_home() {
@@ -491,10 +490,10 @@ in
       fi
       echo "fails as it should: the $kind copy is not the home page"
     done
-    # Without the home page, the room screen; with neither, Grafana's own.
+    # Without the home page, the room screen; with neither, the dashboard list.
     cmp "$(jq -r .homes.withoutHome.home ${facts})" "$(jq -r .homes.withoutHome.dashboards ${facts})/holochain-now.json"
     jq -e '.uid == "holochain-now"' "$(jq -r .homes.withoutHome.home ${facts})"
-    cmp "$(jq -r .named.home ${facts})" "$(jq -r .named.grafanaHome ${facts})"
+    jq -e '.title == "Which dashboards are here?" and [.panels[].type] == ["dashlist"]' "$(jq -r .named.home ${facts})"
     check '.unbuilt.home | type == "string" and endswith("-holochain-grafana-home.json")'
 
     # The rule file: evaluated every scrape, with the states given.
