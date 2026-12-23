@@ -516,7 +516,7 @@
       "id": 3,
       "type": "stat",
       "title": "Others online in the group",
-      "description": "How many other computers the node reaches in the group itself, counting its weakest part. 0 is normal when no member has Moss open: the node keeps running and waits for them.",
+      "description": "How many other computers the node reaches in the group itself, counting its weakest part. 0 is normal when no member has Moss open: the node keeps running and waits for them. Red means another machine of the fleet runs the same group and the node reaches nobody in it.",
       "datasource": {
         "type": "prometheus",
         "uid": "holochain-prometheus"
@@ -534,7 +534,7 @@
             "type": "prometheus",
             "uid": "holochain-prometheus"
           },
-          "expr": "min(holochain:dht_peers:named{conductor=~\"Moss( .+)?\", node=~\"$node\", app_kind=\"Group\"})",
+          "expr": "min((holochain:dht_peers:named{conductor=~\"Moss( .+)?\", node=~\"$node\", app_kind=\"Group\"} == 0 and on (dna) (holochain:dna_nodes > 1)) - 1 or holochain:dht_peers:named{conductor=~\"Moss( .+)?\", node=~\"$node\", app_kind=\"Group\"})",
           "legendFormat": "Others in the group",
           "instant": true,
           "range": false
@@ -569,6 +569,11 @@
                   "text": "Nobody else now",
                   "color": "#8e8e8e",
                   "index": 0
+                },
+                "-1": {
+                  "text": "Fleet node not reached",
+                  "color": "red",
+                  "index": 1
                 }
               }
             }
@@ -682,7 +687,7 @@
       "id": 6,
       "type": "stat",
       "title": "Tools only the node has open",
-      "description": "How many tools have a part with nobody else to talk to right now. Normal while members are offline: the node keeps the data safe until they come back. A tool that is not running is counted in the first half of the page, not here.",
+      "description": "How many tools read Node alone: nobody else to talk to right now. Normal while members are offline: the node keeps the data safe until they come back. A tool that lost contact (red in the table below) or is not running (first half of the page) is not counted here.",
       "datasource": {
         "type": "prometheus",
         "uid": "holochain-prometheus"
@@ -700,7 +705,7 @@
             "type": "prometheus",
             "uid": "holochain-prometheus"
           },
-          "expr": "count(holochain:app_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\", app_kind!=\"Group\"} == 2 or holochain:app_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\", app_kind!=\"Group\"} == 3) or vector(0)",
+          "expr": "count(min by (instance, conductor, app_id) (((holochain:dht_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\", app_kind!=\"Group\"} == 2) and on (instance, conductor, app_id, role, dna) (holochain_dht_peers{conductor=~\"Moss( .+)?\", node=~\"$node\"} == 0) unless on (dna) (holochain:dna_nodes > 1)) * 0 + 3 or holochain:dht_state:named{conductor=~\"Moss( .+)?\", node=~\"$node\", app_kind!=\"Group\"}) == 3) or vector(0)",
           "legendFormat": "Tools alone",
           "instant": true,
           "range": false
