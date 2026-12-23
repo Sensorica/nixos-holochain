@@ -75,7 +75,7 @@ A change that someone running these modules would notice gets a line under `## [
 ## Commits and PRs
 
 - Conventional commits (`feat(edgenode): …`, `fix(grafana): …`, `docs: …`), one logical change per commit.
-- No AI-tool attribution lines in commit messages.
+- When an AI assistant wrote a substantial part of a commit, you may say so in one trailer that names it: `Assisted-by: <assistant>`. It is optional. No vendor signature (`Generated with …`), no `Co-Authored-By` for a tool, and no link to a chat session.
 - Nothing binary and nothing secret in git. hApp bundles are fetched by hash with `pkgs.fetchurl`; private keys, tokens and passphrases never enter the repository. Public SSH keys are not secrets and are committed in the example fleet on purpose.
 - A PR body says what commands prove the change, and what they printed.
 
