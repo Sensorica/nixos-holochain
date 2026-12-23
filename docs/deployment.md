@@ -103,7 +103,7 @@ nano examples/community-node/hosts/common.nix
 nix --extra-experimental-features 'nix-command flakes' run --accept-flake-config .#holoport-install -- /dev/sda ./examples/community-node#node-01
 ```
 
-Type `/dev/sda` when it asks. It asks once more at the end, for a root password for the console, but only when it runs in a terminal: `nixos-install` skips that prompt when its input is not one (a background or piped SSH session), and then `passwd`, run in the shell `nixos-enter --root /mnt` opens, sets it before the reboot. On the base HoloPort, with its slow disk and two cores, expect this to take a while; path 2b moves the work to a laptop.
+Type `/dev/sda` when it asks. It sets no root password: the installed machine is reached with the SSH keys in its configuration. For a console password, run `nixos-enter --root /mnt -c passwd` before the reboot. On the base HoloPort, with its slow disk and two cores, expect this to take a while; path 2b moves the work to a laptop.
 
 Before the first boot, keep the checkout (with your key) on the installed disk, so the machine can rebuild from it later. Here it goes to `/etc/nixos-holochain`, owned by root and the `wheel` group so the `operator` account can edit it:
 
@@ -155,7 +155,7 @@ printf '%s' "$(systemd-ask-password 'Moss conductor password:')" | install -m 04
 umount -R /mnt && swapoff -a && reboot
 ```
 
-Remove the USB stick while the Holoport restarts. It boots from its disk through the BIOS GRUB.
+Remove the USB stick only once the screen goes black: the live system runs from it. The Holoport then boots from its disk through the BIOS GRUB.
 
 ### 4. Verify
 
