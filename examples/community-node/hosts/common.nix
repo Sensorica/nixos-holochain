@@ -6,6 +6,7 @@
   pkgs,
   ...
 }: let
+  # Pasted once, used for the operator account and for root below.
   # Public keys are not secrets, and a flake only sees git-tracked files, so
   # they live here. Paste your `ssh-ed25519 ...` line before deploying; with
   # this list empty the nodes have no way in over SSH.
@@ -40,6 +41,11 @@ in {
     extraGroups = ["wheel"];
     openssh.authorizedKeys.keys = operatorKeys;
   };
+
+  # `operator` has no password, so sudo cannot let it in: root takes the same
+  # keys. PermitRootLogin stays at its NixOS default, prohibit-password: keys
+  # only.
+  users.users.root.openssh.authorizedKeys.keys = operatorKeys;
 
   # `hc`, matched to the conductor's line, for the admin interface on the
   # node itself: `hc client call --port 4444 list-apps`.

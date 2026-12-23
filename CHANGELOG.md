@@ -16,7 +16,7 @@ Every tag has its own section, release candidates included, and the release work
 
 ### Fixed
 
-- `holoport-install` no longer stops at a root password prompt: it passes `--no-root-passwd` to `nixos-install`, since the installed host is reached with SSH keys. Its closing message says to take the installer's USB key out only once the screen goes black, because the live system runs from the key and cannot reboot without it.
+- `holoport-install` no longer stops at a root password prompt: it passes `--no-root-passwd` to `nixos-install`, since the installed host is reached with SSH keys. The `community-node` example now puts its `operatorKeys` on root too, as the fleet template does, because `operator` has no password for sudo. Its closing message says to take the installer's USB key out only once the screen goes black, because the live system runs from the key and cannot reboot without it.
 
 ## [0.1.0-rc.1] - 2026-12-19
 
