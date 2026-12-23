@@ -14,6 +14,10 @@ Every tag has its own section, release candidates included, and the release work
 - Grafana 13.3 no longer ships the Prometheus data source, so `holochain-grafana` installs it from the Nix store through `services.grafana.declarativePlugins`; entries of your own are added to it. With that option set, NixOS loads plugins from the store only, so a plugin installed from Grafana's interface, or one Grafana used to preinstall, is no longer loaded until you name it there. On nixpkgs 26.05, whose Grafana still ships the data source, nothing changes.
 - A `dashboards` directory with neither `holochain-home.json` nor `holochain-now.json` opens on a page listing the dashboards, in place of a copy of Grafana's own home page, which Grafana 13.3 no longer ships.
 
+### Fixed
+
+- Importing the HTTP gateway or Moss nodes on their own now brings in the edgenode options. If the local conductor or exporter is disabled, the error explains which settings to enable (#142).
+
 ## [0.1.0-rc.1] - 2026-12-19
 
 This is the first release candidate of v0.1.0, and the first release of nixos-holochain.

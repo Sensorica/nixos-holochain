@@ -70,7 +70,11 @@
           --port ${toString cfg.port}
     '');
 in {
-  imports = [./holochain-services.nix (import ../renamed-options.nix {inherit lib;}).gateway];
+  imports = [
+    ./holochain-edgenode.nix
+    ./holochain-services.nix
+    (import ../renamed-options.nix {inherit lib;}).gateway
+  ];
 
   options.services.holochain.gateway = {
     enable = lib.mkEnableOption "the Holochain HTTP gateway in front of the local conductor";
@@ -199,9 +203,9 @@ in {
       {
         assertion = edgenode.enable;
         message = ''
-          services.holochain.gateway.enable requires
-          services.holochain.edgenode.enable: the gateway drives a local
-          conductor through its admin websocket.
+          services.holochain.gateway.enable requires the local conductor
+          from nixosModules.holochain-edgenode.
+          Set services.holochain.edgenode.enable = true to start it.
         '';
       }
       {

@@ -1,14 +1,6 @@
-# Called from nix/checks.nix with the per-system arguments of
-# nix/shared.nix.
-# Every exported nixosModule, imported into a minimal system beside
-# holochain-edgenode (the companion modules read its options, which is how a
-# consumer imports them), evaluates: its imports resolve and its options and
-# services merge. Nothing is enabled and nothing is built. This is what a consumer does first, and on
-# 2026-11-15 nixosModules.default stopped evaluating (an import pointing at a
-# path that no longer existed) while every other check stayed green, because
-# no check imported it.
+# Evaluate each export on its own, first with its defaults, then enabled.
+# Importing the edgenode alongside every module used to hide missing imports.
 {
-  inputs,
   nixpkgs,
   pkgs,
   self,
@@ -16,31 +8,72 @@
   ...
 }: let
   inherit (pkgs) lib;
-  evalModule = name: module: let
-    cfg =
-      (nixpkgs.lib.nixosSystem {
-        inherit system;
-        modules = [
-          self.nixosModules.holochain-edgenode
-          module
-          {
-            _module.args.inputs = inputs;
-            fileSystems."/" = {
-              device = "none";
-              fsType = "ext4";
-            };
-            boot.loader.grub.enable = false;
-            system.stateVersion = "26.05";
-          }
-        ];
-      }).config;
+
+  host = name: settings:
+    (nixpkgs.lib.nixosSystem {
+      inherit system;
+      modules = [
+        self.nixosModules.${name}
+        {
+          fileSystems."/" = {
+            device = "none";
+            fsType = "ext4";
+          };
+          boot.loader.grub.enable = false;
+          system.stateVersion = "26.05";
+          services.holochain = settings;
+        }
+      ];
+    }).config;
+
+  # Set companion options through the export under test. The gateway drives
+  # a local conductor, while a Moss node can run without its readings.
+  enabled = {
+    default.edgenode.enable = true;
+    holochain-edgenode.edgenode.enable = true;
+    holochain-http-gateway = {
+      gateway.enable = true;
+      edgenode.enable = true;
+    };
+    holochain-bootstrap.bootstrap.enable = true;
+    holochain-windtunnel.windtunnel.enable = true;
+    holochain-grafana.fleet.grafana = {
+      enable = true;
+      adminPasswordFile = "/var/lib/secrets/grafana-admin-password";
+    };
+    admin-plane.fleet.adminPlane = {
+      enable = true;
+      headscale.domain = "hs.example.org";
+    };
+    remote-access.fleet.remoteAccess = {
+      enable = true;
+      loginServer = "https://hs.example.org";
+    };
+    # wdocker is packaged only on x86_64. The dashboard also runs on ARM.
+    holochain-moss-node =
+      if system == "x86_64-linux"
+      then {moss.nodes.example = mossNode // {metrics.enable = false;};}
+      else {moss.dashboard.enable = true;};
+  };
+  mossNode.passwordFile = "/var/lib/secrets/moss-node-password";
+
+  # Without the companion service, the module must explain what to enable.
+  needsEdgenode = name: settings: let
+    cfg = host name settings;
   in
-    # Forcing the service names merges every module the import pulls in.
-    builtins.seq (builtins.length (builtins.attrNames cfg.systemd.services)) name;
+    lib.any (a: !a.assertion && lib.hasInfix "holochain-edgenode" a.message) cfg.assertions
+    && !(builtins.tryEval cfg.system.build.toplevel.drvPath).success;
+
   names = builtins.attrNames self.nixosModules;
-  evaluated = lib.mapAttrsToList evalModule self.nixosModules;
+  # Force the derivations without adding the systems to the check's build inputs.
+  evaluate = name: let
+    toplevel = settings: (host name settings).system.build.toplevel.drvPath;
+  in
+    builtins.deepSeq [(toplevel {}) (toplevel enabled.${name})] name;
 in
-  assert lib.assertMsg (names != []) "no nixosModules exported";
+  assert lib.assertMsg (names == builtins.attrNames enabled) "provide an enabled configuration for each nixosModule";
+  assert lib.assertMsg (needsEdgenode "holochain-http-gateway" {gateway.enable = true;}) "the gateway must require a local edgenode";
+  assert lib.assertMsg (system == "x86_64-linux" -> needsEdgenode "holochain-moss-node" {moss.nodes.example = mossNode;}) "Moss readings must require the edgenode exporter";
     pkgs.runCommand "nixos-modules-eval" {} ''
-      printf '%s\n' ${lib.escapeShellArgs evaluated} > $out
+      printf '%s\n' ${lib.escapeShellArgs (map evaluate names)} > $out
     ''
