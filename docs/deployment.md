@@ -175,14 +175,16 @@ A Moss node hosts no group until it joins one. Once per machine, as root on the 
 ## Rescuing an install from another machine
 
 When the graphical installer fails on a machine in front of you (a Holoport, a homelab box), take it over from a laptop on the same network instead of debugging at its console. Every step below was run on 2026-09-26, rescuing a homelab install of NixOS 26.05.
+The commands now name the 26.11 image, which has not been through these steps.
 
 ### Making the USB stick
 
-Write the ISO directly to the stick and check it byte for byte. Do not boot a NixOS 26.05 ISO through Ventoy: the initrd waits for the ISO's filesystem label (`/dev/disk/by-label/nixos-graphical-26.05-x86_64`), Ventoy never exposes it, and the boot drops to emergency mode. Ventoy's GRUB2 mode (Ctrl+R) did not help either.
+Download the ISO, write it directly to the stick and check it byte for byte. Do not boot it through Ventoy: with the 26.05 ISO, the initrd waited for the ISO's filesystem label (`/dev/disk/by-label/nixos-graphical-26.05-x86_64`), Ventoy never exposed it, and the boot dropped to emergency mode. Ventoy's GRUB2 mode (Ctrl+R) did not help either.
 
 ```bash
-sudo dd if=nixos-graphical-26.05-x86_64-linux.iso of=/dev/sdX bs=4M status=progress conv=fsync
-sudo cmp -n "$(stat -c %s nixos-graphical-26.05-x86_64-linux.iso)" nixos-graphical-26.05-x86_64-linux.iso /dev/sdX && echo VERIFIED
+curl -LO https://channels.nixos.org/nixos-26.11/latest-nixos-graphical-x86_64-linux.iso
+sudo dd if=latest-nixos-graphical-x86_64-linux.iso of=/dev/sdX bs=4M status=progress conv=fsync
+sudo cmp -n "$(stat -c %s latest-nixos-graphical-x86_64-linux.iso)" latest-nixos-graphical-x86_64-linux.iso /dev/sdX && echo VERIFIED
 ```
 
 `dd` returns only once `conv=fsync` has flushed everything, which on a slow stick is minutes after the copy counter reaches 100%. A red `Failed to start Load Kernel Modules` during the live boot is harmless when the boot carries on.

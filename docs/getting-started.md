@@ -53,6 +53,22 @@ In `flake.nix`, change this line:
 nixos-holochain.url = "github:Sensorica/nixos-holochain/v0.1.0-rc.1";
 ```
 
+The template at this tag was written for NixOS 26.05, and step 1 installed 26.11.
+Set both of its release numbers to 26.11.
+In `flake.nix`:
+
+```nix
+nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+```
+
+In `configuration.nix`:
+
+```nix
+system.stateVersion = "26.11";
+```
+
+On a machine you installed with an earlier release, leave `system.stateVersion` at that release.
+
 Then replace the placeholder hardware configuration with this machine's.
 Without that, the next boot looks for disks by labels this machine may not have:
 
