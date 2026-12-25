@@ -25,7 +25,7 @@ One `nixos-rebuild` brings up a conductor with its keystore, installs your hApps
   Every option lives under `services.holochain.<part>`.
 
 - **Two flake templates.**
-  `nix flake init -t github:Sensorica/nixos-holochain/v0.1.0-rc.1#minimal` writes one edgenode, and `#fleet` writes five nodes with Grafana, a Colmena hive and a live ISO.
+  `nix flake init -t github:Sensorica/nixos-holochain/v0.1.0-rc.2#minimal` writes one edgenode, and `#fleet` writes five nodes with Grafana, a Colmena hive and a live ISO.
 
 - **A worked example.**
   `examples/community-node` is a flake of two nodes that share one hApp on one network seed, with Grafana on the first.

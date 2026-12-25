@@ -8,7 +8,7 @@ At the end, the machine runs `holochain-conductor.service` at boot, with its adm
 If you name a hApp, it is installed on first boot and the app interface is attached on port 8888, also on loopback.
 A node with no hApp has no app interface.
 
-Every command here uses the tag `v0.1.0-rc.1`, so your node builds from a fixed version of the modules and not from whatever `main` holds today.
+Every command here uses the tag `v0.1.0-rc.2`, so your node builds from a fixed version of the modules and not from whatever `main` holds today.
 
 ## 1. Start from NixOS
 
@@ -36,7 +36,7 @@ Work in a new directory that is not a git repository:
 
 ```bash
 mkdir edgenode && cd edgenode
-nix flake init -t github:Sensorica/nixos-holochain/v0.1.0-rc.1#minimal
+nix flake init -t github:Sensorica/nixos-holochain/v0.1.0-rc.2#minimal
 ```
 
 Before it writes anything, Nix asks whether to trust the binary cache settings the module repository declares (`extra-substituters` and `extra-trusted-public-keys`).
@@ -50,24 +50,11 @@ Pin it to the tag you initialised from.
 In `flake.nix`, change this line:
 
 ```nix
-nixos-holochain.url = "github:Sensorica/nixos-holochain/v0.1.0-rc.1";
+nixos-holochain.url = "github:Sensorica/nixos-holochain/v0.1.0-rc.2";
 ```
 
-The template at this tag was written for NixOS 26.05, and step 1 installed 26.11.
-Set both of its release numbers to 26.11.
-In `flake.nix`:
-
-```nix
-nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-```
-
-In `configuration.nix`:
-
-```nix
-system.stateVersion = "26.11";
-```
-
-On a machine you installed with an earlier release, leave `system.stateVersion` at that release.
+The template sets `system.stateVersion = "26.11"` in `configuration.nix`, the release step 1 installed.
+On a machine you installed with an earlier release, set it to that release.
 
 Then replace the placeholder hardware configuration with this machine's.
 Without that, the next boot looks for disks by labels this machine may not have:
@@ -164,8 +151,7 @@ sudo passwd operator
 
 ## Where to go next
 
-- **Several machines.** `nix flake init -t github:Sensorica/nixos-holochain/v0.1.0-rc.1#fleet` gives five nodes, Grafana on the first, a Colmena hive and a live ISO.
-  On NixOS 26.11, Grafana at this tag downloads its Prometheus data source at start, so the dashboards need internet on that first start; `main` installs it from the Nix store.
+- **Several machines.** `nix flake init -t github:Sensorica/nixos-holochain/v0.1.0-rc.2#fleet` gives five nodes, Grafana on the first, a Colmena hive and a live ISO.
   Its README walks through deploying it, and [Fleet (Colmena)](deployment.md#fleet-colmena) has the commands.
   [Two community nodes](examples/community-node.md) is a smaller worked example.
 - **Observability.**

@@ -8,6 +8,8 @@ Every tag has its own section, release candidates included, and the release work
 
 ## [Unreleased]
 
+## [0.1.0-rc.2] - 2026-12-23
+
 ### Changed
 
 - nixpkgs moves from `nixos-26.05` to `nixos-26.11` in the root flake, both templates and the example, because 26.05 stops receiving security fixes after 2026-12-31. The templates and the example set `system.stateVersion = "26.11"` for new machines; a machine already running keeps its own value, since it names the release that machine was installed with. NixOS 26.11 reissues every ACME certificate at the first switch, whatever the key type, because its module names each certificate's state directory after the account too; for a certificate validated over HTTP, port 80 has to be reachable then. The default key type also changes to `ec384`; set `security.acme.defaults.keyType = "ec256"` to stay on P-256. After a rollback to 26.05, renewals fail, because the newer lego rewrites the account state: copy `/var/lib/acme/.lego` before the switch (`sudo cp -a /var/lib/acme/.lego /root/acme-lego-26.05`), and put that copy back if you roll back.
@@ -147,5 +149,6 @@ Frozen surface at this candidate, the three parts that versions follow:
 - The metrics timer no longer hands the whole `list-apps` reply to jq as one argument, which Linux caps at 128 KiB: a large reply stopped the script before it wrote anything. (#47)
 - `services.admin-plane.dnsDrift.textfileDirectory` defaults to `services.holochain-services.textfileDirectory`, the directory the edgenode's or the monitor's node_exporter reads, else `/var/lib/prometheus-node-exporter-text-files`. Its old fallback, `/var/lib/prometheus-node-exporter-text`, is a directory no collector reads, so on an admin plane without an edgenode the drift metric was never scraped. (#88)
 
-[Unreleased]: https://github.com/Sensorica/nixos-holochain/compare/v0.1.0-rc.1...HEAD
+[Unreleased]: https://github.com/Sensorica/nixos-holochain/compare/v0.1.0-rc.2...HEAD
+[0.1.0-rc.2]: https://github.com/Sensorica/nixos-holochain/compare/v0.1.0-rc.1...v0.1.0-rc.2
 [0.1.0-rc.1]: https://github.com/Sensorica/nixos-holochain/releases/tag/v0.1.0-rc.1

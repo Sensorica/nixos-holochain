@@ -7,7 +7,7 @@ One `nixos-rebuild` brings it up, and every change is a NixOS generation you can
 This is for anyone who runs Holochain nodes on NixOS, or wants to: one always-on node at home, a fleet for a team or a workshop, a community node serving a hApp's DHT.
 It sits between Holonix, which gives developers a Nix environment, and HolOS, an appliance image you flash and run but do not author.
 
-**Release:** v0.1.0 is the first community release, and its first candidate is `v0.1.0-rc.1`.
+**Release:** v0.1.0 is the first community release, and its current candidate is `v0.1.0-rc.2`.
 Every example below pins it.
 See the [CHANGELOG](CHANGELOG.md).
 **License:** [MIT](LICENSE), the license of nixpkgs, so any module here can be reused in other flakes or proposed upstream.
@@ -21,13 +21,11 @@ The hApps these modules run keep their own licenses.
 On a machine already running NixOS with flakes enabled:
 
 ```bash
-nix flake init -t github:Sensorica/nixos-holochain/v0.1.0-rc.1#minimal
+nix flake init -t github:Sensorica/nixos-holochain/v0.1.0-rc.2#minimal
 ```
 
 That writes a flake with one `nixosConfigurations.edgenode`, a `configuration.nix` to edit, and a placeholder `hardware-configuration.nix` to replace with `nixos-generate-config --show-hardware-config` from the target machine.
-The templates at this tag were written for NixOS 26.05: on a machine installed with 26.11, set `nixpkgs.url` to `github:NixOS/nixpkgs/nixos-26.11` and `system.stateVersion` to `"26.11"`.
-A fleet built from this tag on 26.11 has Grafana download its Prometheus data source at start, so its dashboards stay empty without internet; `main` installs it from the Nix store.
-Set the template's `nixos-holochain.url` to `github:Sensorica/nixos-holochain/v0.1.0-rc.1` too, so the node builds from the tag, then:
+Set the template's `nixos-holochain.url` to `github:Sensorica/nixos-holochain/v0.1.0-rc.2` too, so the node builds from the tag, then:
 
 ```bash
 nix flake check --no-build
@@ -40,7 +38,7 @@ The first switch compiles Holochain from source unless it is given the Holochain
 A fleet of five, with Grafana on the first node, a Colmena hive and a live ISO:
 
 ```bash
-nix flake init -t github:Sensorica/nixos-holochain/v0.1.0-rc.1#fleet
+nix flake init -t github:Sensorica/nixos-holochain/v0.1.0-rc.2#fleet
 ```
 
 ### Adding the modules to a flake you already have
@@ -52,7 +50,7 @@ The module brings its packages with it, so your flake needs no holonix input and
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-    nixos-holochain.url = "github:Sensorica/nixos-holochain/v0.1.0-rc.1";
+    nixos-holochain.url = "github:Sensorica/nixos-holochain/v0.1.0-rc.2";
   };
 
   outputs = {nixpkgs, nixos-holochain, ...}: {
@@ -84,11 +82,11 @@ Pin the tag, and your `flake.lock` holds the exact revision it resolved.
 No hardware needed:
 
 ```bash
-nixos-rebuild build-vm --flake github:Sensorica/nixos-holochain/v0.1.0-rc.1#minimal-vm
+nixos-rebuild build-vm --flake github:Sensorica/nixos-holochain/v0.1.0-rc.2#minimal-vm
 ./result/bin/run-*-vm
 
 # or the observability stack, with Grafana forwarded to http://localhost:13000
-nixos-rebuild build-vm --flake github:Sensorica/nixos-holochain/v0.1.0-rc.1#observability-vm
+nixos-rebuild build-vm --flake github:Sensorica/nixos-holochain/v0.1.0-rc.2#observability-vm
 ./result/bin/run-observability-vm-vm
 ```
 
